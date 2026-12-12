@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Lykaris · il cielo di BaCCaNo92</title>
+<meta name="description" content="Ogni sub del canale Twitch di BaCCaNo92 è una stella. Cerca la tua e scarica il tuo certificato.">
+<meta property="og:title" content="Lykaris · il cielo di BaCCaNo92">
+<meta property="og:description" content="Ogni sub è una stella. Cerca la tua e scarica il certificato!">
+<style>
+@font-face { font-family: 'Bernoru'; src: url('fonts/bernoru-blackultraexpanded.otf') format('opentype'); }
+@font-face { font-family: 'Space Mono'; font-weight: 700; src: url('fonts/space-mono-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Space Mono'; font-weight: 400; src: url('fonts/space-mono-latin-400-normal.woff2') format('woff2'); }
+:root { --oro: #E7A622; --crema: #fff6d6; --nero: #07070f; --vetro: rgba(12,10,24,0.82); --bordo: rgba(231,166,34,0.45); }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--nero); color: #e8e6e1; font: 14px/1.45 'Space Mono', Consolas, monospace; overflow: hidden; }
+canvas#cielo { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+canvas#cielo.trascino { cursor: grabbing; }
+header { position: fixed; top: 0; left: 0; right: 0; padding: 14px 18px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; pointer-events: none; z-index: 2;
+  background: linear-gradient(180deg, rgba(7,7,15,0.92), rgba(7,7,15,0)); }
+header > * { pointer-events: auto; }
+h1 { font-family: 'Bernoru'; font-weight: normal; font-size: 26px; margin: 0; color: var(--crema); letter-spacing: 1px;
+  text-shadow: 0 0 3px #140d05, 0 2px 0 #140d05, 0 0 10px #FFB21E, 0 0 22px #FFB21E; white-space: nowrap; }
+.sotto { font-size: 12px; color: #bdb7a8; }
+.cerca { display: flex; gap: 6px; flex: 1; min-width: 240px; max-width: 460px; margin-left: auto; position: relative; }
+.cerca input { flex: 1; background: var(--vetro); border: 1px solid var(--bordo); color: #fff; border-radius: 10px; padding: 10px 14px; font: inherit; font-size: 15px; outline: none; }
+.cerca input:focus { border-color: var(--oro); box-shadow: 0 0 0 3px rgba(231,166,34,0.2); }
+button { font: inherit; font-weight: 700; background: var(--oro); color: #111; border: 0; border-radius: 10px; padding: 10px 14px; cursor: pointer; }
+button.vuoto { background: var(--vetro); color: var(--crema); border: 1px solid var(--bordo); }
+button:hover { filter: brightness(1.1); }
+#suggerimenti { position: absolute; top: 46px; left: 0; right: 0; background: var(--vetro); border: 1px solid var(--bordo); border-radius: 10px; overflow: hidden; display: none; backdrop-filter: blur(6px); max-height: 50vh; overflow-y: auto; }
+#suggerimenti div { padding: 9px 14px; cursor: pointer; display: flex; justify-content: space-between; gap: 10px; }
+#suggerimenti div:hover, #suggerimenti div.sel { background: rgba(231,166,34,0.18); }
+#scheda { position: fixed; right: 18px; bottom: 18px; width: min(380px, calc(100% - 36px)); background: var(--vetro); border: 1px solid var(--bordo); border-radius: 16px;
+  padding: 18px; z-index: 3; backdrop-filter: blur(8px); box-shadow: 0 10px 40px rgba(0,0,0,0.6); display: none; }
+#scheda .nome { font-family: 'Bernoru'; font-size: 24px; color: var(--crema); text-shadow: 0 0 10px #FFB21E, 0 0 2px #140d05; word-break: break-all; margin: 4px 0 10px; }
+#scheda .riga { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.07); font-size: 13px; }
+#scheda .riga span:first-child { color: #a9a294; }
+#scheda .chiudi { position: absolute; top: 10px; right: 12px; background: none; color: #aaa; padding: 4px 8px; font-size: 18px; }
+#scheda .bottoni { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+#lato { position: fixed; left: 18px; bottom: 18px; width: min(320px, calc(100% - 36px)); background: var(--vetro); border: 1px solid var(--bordo); border-radius: 16px; padding: 14px 16px; z-index: 2; backdrop-filter: blur(8px); max-height: 46vh; display: flex; flex-direction: column; }
+#lato h2 { font-family: 'Bernoru'; font-weight: normal; font-size: 13px; color: var(--oro); margin: 0 0 8px; letter-spacing: 1px; cursor: pointer; user-select: none; }
+#lato.chiuso #listaCost { display: none; }
+#listaCost { overflow-y: auto; }
+#listaCost div { padding: 6px 4px; border-bottom: 1px solid rgba(255,255,255,0.06); cursor: pointer; font-size: 13px; }
+#listaCost div:hover { color: var(--crema); background: rgba(231,166,34,0.1); }
+#listaCost small { color: #8f8a7f; display: block; font-size: 11px; }
+#numeri { font-size: 12px; color: #bdb7a8; }
+#aiuto { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); font-size: 12px; color: #8f8a7f; z-index: 1; pointer-events: none; text-align: center; }
+#vuoto { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; z-index: 1; padding: 30px; color: #bdb7a8; }
+.legenda { display: flex; gap: 10px; flex-wrap: wrap; font-size: 11px; color: #bdb7a8; margin-top: 8px; }
+.legenda i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
+#legg { position: fixed; inset: 0; z-index: 5; display: none; align-items: center; justify-content: center; background: rgba(3,3,8,0.75); backdrop-filter: blur(4px); padding: 18px; }
+#legg .box { position: relative; max-width: 620px; max-height: 88vh; overflow-y: auto; background: var(--vetro); border: 1px solid var(--bordo); border-radius: 18px; padding: 26px 28px; box-shadow: 0 10px 50px rgba(0,0,0,0.7); line-height: 1.65; }
+#legg p { margin: 0 0 12px; } #legg h3 { font-family: 'Bernoru'; font-weight: normal; color: var(--oro); font-size: 14px; letter-spacing: 1px; margin: 18px 0 8px; }
+#legg a { color: var(--oro); } #legg b { color: var(--crema); }
+#legg .chiudi { position: absolute; top: 12px; right: 14px; background: none; color: #aaa; padding: 4px 8px; font-size: 18px; }
+@media (max-width: 760px) { .leggBtn { order: 3; padding: 8px 10px; } #legg .box { padding: 20px 18px; } }
+@media (max-width: 760px) { h1 { font-size: 19px; } .cerca { min-width: 100%; margin-left: 0; } #lato { bottom: auto; top: 150px; max-height: 34vh; padding: 10px 12px; } #lato.chiuso .legenda { display: none; } #lato h2 { margin: 0; } #lato.chiuso { width: auto; } #aiuto { display: none; } }
+</style>
+</head>
+<body>
+<canvas id="cielo"></canvas>
+<header>
+  <div><h1>LYKARIS</h1><div class="sotto">Ogni sub del canale <a href="https://twitch.tv/baccano92" target="_blank" rel="noopener" style="color:var(--oro)">BaCCaNo92</a> è una stella · <span id="numeri">…</span></div></div>
+  <button class="vuoto leggBtn" onclick="leggenda(true)">📜 La leggenda</button>
+  <div class="cerca"><input id="q" placeholder="🔍 Cerca il tuo nome Twitch…" autocomplete="off" spellcheck="false"><button id="vai">Trova</button><div id="suggerimenti"></div></div>
+</header>
+<div id="lato" class="chiuso"><h2 id="latoTitolo">✨ COSTELLAZIONI ▸</h2><div id="listaCost"></div>
+  <div class="legenda"><span><i style="background:#cfe8ff"></i>Tier 1</span><span><i style="background:#b44dff"></i>Prime</span><span><i style="background:#ffcc33"></i>Tier 2</span><span><i style="background:#ff5050"></i>Tier 3</span><span><i style="background:linear-gradient(90deg,#f66,#fd6,#6f8,#6df,#b6f)"></i>Rara</span></div></div>
+<div id="scheda"><button class="chiudi" onclick="chiudiScheda()">✕</button><div class="sotto" id="sCosa">LA STELLA DI</div><div class="nome" id="sNome"></div><div id="sRighe"></div>
+  <div class="bottoni"><button onclick="certificato()">⬇ SCARICA IL CERTIFICATO</button><button class="vuoto" onclick="condividi()">🔗 Condividi</button></div></div>
+<div id="vuoto"><div><h1>LYKARIS</h1><p>Il cielo si sta ancora accendendo… torna presto!</p></div></div>
+<div id="legg" onclick="if(event.target===this)leggenda(false)"><div class="box">
+  <button class="chiudi" onclick="leggenda(false)">✕</button>
+  <div class="sotto">LA LEGGENDA DI</div><h1 style="font-size:34px;margin:2px 0 14px">LYKARIS</h1>
+  <p><b>Da dove viene il nome.</b> Dal greco antico <b>lýkos</b>, «lupo», con la finale delle stelle più antiche, come <i>Polaris</i>. Lykaris è <b>il cielo del lupo</b>.</p>
+  <p>Si racconta che in una notte senza luna un lupo salì sulla montagna più alta e ululò così forte che il cielo si crepò. Ogni ululato rimase lassù, acceso: <b>ogni ululato diventò una stella</b>.</p>
+  <p>Da quella notte il branco non è mai più stato solo. Ogni lupo che entra nel branco accende la sua stella, col suo nome, nel cielo di Lykaris. Le stelle che si cercano si uniscono in costellazioni e, quando sono in sette, il cielo dà loro un nome che nessuno aveva mai sentito.</p>
+  <p>E se un lupo si allontana, la sua stella si affievolisce… ma <b>non si spegne mai del tutto</b>. Resta lì, al suo posto, ad aspettare che torni.</p>
+  <h3>✦ COME FUNZIONA</h3>
+  <p>▸ Ogni sub al canale <a href="https://twitch.tv/baccano92" target="_blank" rel="noopener">BaCCaNo92</a> accende una stella col tuo nome, e resta per sempre.<br>
+  ▸ Il colore dipende dalla sub: <span style="color:#cfe8ff">bianca Tier 1</span>, <span style="color:#c77dff">viola Prime</span>, <span style="color:#ffcc33">oro Tier 2</span>, <span style="color:#ff6b6b">rossa Tier 3</span>.<br>
+  ▸ A volte la stella entra in una costellazione: a 7 stelle si completa e prende il suo nome.<br>
+  ▸ Ogni tanto nasce una <b>stella rara</b>, coi colori dell'arcobaleno: è solo fortuna.<br>
+  ▸ Più mesi di sub, più la stella è grande; a un anno prende l'anello d'oro.<br>
+  ▸ Se la sub scade la stella si affievolisce; quando torni si riaccende.<br>
+  ▸ Cerca il tuo nome qui sopra e scarica il tuo <b>certificato</b>.</p>
+  <button onclick="leggenda(false)" style="margin-top:6px">Guarda il cielo ✦</button>
+</div></div>
+<div id="aiuto">Trascina per muoverti · rotellina o due dita per lo zoom · clicca una stella</div>
+
+<script>
+// ============================================================
+// SITO DEL CIELO DEI SUB — legge stelle.json (lo aggiorna il programma "Cielo dei Sub" sul PC di Bacca)
+// ============================================================
+const cv = document.getElementById('cielo'), ctx = cv.getContext('2d');
+const $ = id => document.getElementById(id);
+const WW = 600, WH = 1000, SPAZIO = 120;   // ogni zona è un "pezzo di cielo" 600x1000, una accanto all'altra
+const TIERS = { t1: { col: '#cfe8ff', r: 5, nome: 'Tier 1' }, prime: { col: '#b44dff', r: 5.5, nome: 'Prime', alone: 0.7, nucleo: '#f3e2ff' }, t2: { col: '#ffcc33', r: 6.5, nome: 'Tier 2' }, t3: { col: '#ff5050', r: 8, nome: 'Tier 3' } };
+let D = null, stelle = [], cost = [], zone = [], dpr = 1, W = 0, H = 0;
+let cam = { x: 0, y: 0, s: 1 }, camTo = null, scelta = -1, sceltaT = 0, now = 0;
+const sfondo = []; for (let i = 0; i < 700; i++) sfondo.push({ x: Math.random(), y: Math.random(), r: Math.random() * 1.2 + 0.2, p: Math.random() * 6.28 });
+
+function hexA(h, a) { const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; }
+function hsl(h) { const n = parseInt(h.slice(1), 16); let r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2; let hh = 0, ss = 0;
+  if (mx !== mn) { const d = mx - mn; ss = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn); hh = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; hh *= 60; }
+  return [hh, ss * 100, l * 100]; }
+function daHsl(h, s, l) { s /= 100; l /= 100; const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l), f = n => l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));
+  const x = v => Math.round(v * 255).toString(16).padStart(2, '0'); return '#' + x(f(0)) + x(f(8)) + x(f(4)); }
+function colore(s, i, t) {
+  if (s.r && D.op.rare) return daHsl(((t || now) / 14 + i * 47) % 360, 95, 70);
+  const b = (TIERS[s.t] || TIERS.t1).col; if (!D.op.sfumature || !s.sf) return b;
+  const [h, sa, l] = hsl(b); return daHsl((h + s.sf * 18 + 360) % 360, Math.min(100, sa + (sa > 20 ? s.sf * 8 : 0)), Math.max(35, Math.min(92, l + s.sf * 7)));
+}
+const zx = z => (zone.indexOf(z)) * (WW + SPAZIO);   // posizione orizzontale della zona
+const mondo = s => ({ x: zx(s.z) + s.x, y: s.y });
+const schermo = p => ({ x: (p.x - cam.x) * cam.s + W / 2, y: (p.y - cam.y) * cam.s + H / 2 });
+const dalloSchermo = (x, y) => ({ x: (x - W / 2) / cam.s + cam.x, y: (y - H / 2) / cam.s + cam.y });
+
+function ridimensiona() { dpr = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+addEventListener('resize', () => { ridimensiona(); });
+function inquadraTutto(subito) {
+  const larg = Math.max(1, zone.length) * (WW + SPAZIO) - SPAZIO;
+  const t = { x: larg / 2, y: WH / 2, s: Math.min(W / (larg + 160), (H - 150) / (WH + 120)) };
+  if (subito) cam = t; else camTo = t;
+}
+
+// ---------- disegno ----------
+function stella(x, y, r, col, spenta, T) {
+  const alone = (T && T.alone) || 0.35, gr = r * 4 * (T && T.alone ? 1.25 : 1);
+  ctx.globalAlpha = spenta ? 0.22 : 1;
+  const g = ctx.createRadialGradient(x, y, 0, x, y, gr); g.addColorStop(0, col); g.addColorStop(0.25, hexA(col, alone)); g.addColorStop(1, hexA(col, 0));
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, gr, 0, 6.283); ctx.fill();
+  ctx.fillStyle = spenta ? '#888' : ((T && T.nucleo) || '#fff'); ctx.beginPath(); ctx.arc(x, y, r * 0.6, 0, 6.283); ctx.fill(); ctx.globalAlpha = 1;
+}
+function disegna(ts) {
+  now = ts;
+  if (camTo) { const k = 0.09; cam.x += (camTo.x - cam.x) * k; cam.y += (camTo.y - cam.y) * k; cam.s += (camTo.s - cam.s) * k; if (Math.abs(camTo.s - cam.s) < 0.001 && Math.hypot(camTo.x - cam.x, camTo.y - cam.y) < 0.5) camTo = null; }
+  const g0 = ctx.createRadialGradient(W / 2, H * 1.1, 0, W / 2, H * 1.1, Math.max(W, H)); g0.addColorStop(0, '#1d1033'); g0.addColorStop(0.6, '#09081a'); g0.addColorStop(1, '#05050c');
+  ctx.fillStyle = g0; ctx.fillRect(0, 0, W, H);
+  for (const p of sfondo) { ctx.globalAlpha = 0.25 + 0.25 * Math.sin(now / 1100 + p.p); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(p.x * W, p.y * H, p.r, 0, 6.283); ctx.fill(); }
+  ctx.globalAlpha = 1;
+  if (!D) { requestAnimationFrame(disegna); return; }
+  const k = cam.s;
+  // zone: cornice leggera e numero
+  zone.forEach(z => { const a = schermo({ x: zx(z), y: 0 }), b = schermo({ x: zx(z) + WW, y: WH });
+    ctx.strokeStyle = 'rgba(231,166,34,0.12)'; ctx.lineWidth = 1; ctx.setLineDash([4, 6]); ctx.strokeRect(a.x, a.y, b.x - a.x, b.y - a.y); ctx.setLineDash([]);
+    if (zone.length > 1) { ctx.fillStyle = 'rgba(231,166,34,0.5)'; ctx.font = "bold 12px 'Space Mono'"; ctx.textAlign = 'left'; ctx.fillText('ZONA ' + z, a.x + 8, a.y + 18); } });
+  // linee e nomi delle costellazioni
+  cost.forEach((c, ci) => {
+    const chiusa = c.ch;
+    for (const [a, b] of c.l) { const A = stelle[a], B = stelle[b]; if (!A || !B) continue; const pa = schermo(mondo(A)), pb = schermo(mondo(B));
+      ctx.strokeStyle = chiusa ? (A.sp && B.sp ? 'rgba(245,210,122,0.18)' : 'rgba(245,210,122,0.55)') : 'rgba(200,220,255,0.28)'; ctx.lineWidth = Math.max(0.8, 1.4 * Math.min(2, k));
+      ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y); ctx.stroke(); }
+    if (chiusa && c.m.length) { const ys = Math.max(...c.m.filter(j => stelle[j]).map(j => stelle[j].y)) + 34, p = schermo({ x: zx(c.z) + c.x, y: ys });
+      ctx.font = `italic bold ${Math.round(Math.max(11, Math.min(30, 22 * k)))}px Georgia, serif`; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(245,210,122,0.9)'; ctx.fillText(c.n, p.x, p.y); }
+  });
+  // stelle
+  const r0 = Math.max(0.6, Math.min(2.4, k * 1.1));
+  stelle.forEach((s, i) => { if (!s) return; const T = TIERS[s.t] || TIERS.t1, p = schermo(mondo(s));
+    if (p.x < -60 || p.y < -60 || p.x > W + 60 || p.y > H + 60) return;
+    const cresce = 1 + Math.min(Math.max((s.m || 1) - 1, 0), 24) / 24 * 0.7, r = T.r * r0 * cresce * (1 + 0.12 * Math.sin(now / 600 + i));
+    stella(p.x, p.y, r, colore(s, i), s.sp, s.r && D.op.rare ? { alone: 0.6, nucleo: '#fff' } : T);
+    if ((s.m || 1) >= 12 && !s.sp) { ctx.globalAlpha = 0.7; ctx.strokeStyle = '#ffd36b'; ctx.lineWidth = Math.max(1, r * 0.22); ctx.beginPath(); ctx.arc(p.x, p.y, r * 1.9, 0, 6.283); ctx.stroke(); ctx.globalAlpha = 1; }
+    if (k > 1.15 || i === scelta) { ctx.globalAlpha = i === scelta ? 1 : Math.min(1, (k - 1.15) * 2) * (s.sp ? 0.4 : 0.85); ctx.fillStyle = '#e8e6e1'; ctx.font = `bold ${i === scelta ? 15 : 12}px 'Space Mono'`; ctx.textAlign = 'center'; ctx.fillText(s.n, p.x, p.y + r + 15); ctx.globalAlpha = 1; }
+  });
+  // stella scelta: cerchi che pulsano
+  if (scelta >= 0 && stelle[scelta]) { const p = schermo(mondo(stelle[scelta])), a = (now - sceltaT) / 1000;
+    for (let j = 0; j < 3; j++) { const f = (a * 0.6 + j / 3) % 1; ctx.globalAlpha = (1 - f) * 0.9; ctx.strokeStyle = '#f5d27a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.x, p.y, 10 + f * 60, 0, 6.283); ctx.stroke(); }
+    ctx.globalAlpha = 1; }
+  requestAnimationFrame(disegna);
+}
+
+// ---------- muoversi: trascina, rotellina, due dita ----------
+let tocchi = new Map(), ultimo = null, distIniz = 0, scalaIniz = 1, mosso = 0;
+cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); tocchi.set(e.pointerId, { x: e.clientX, y: e.clientY }); camTo = null; mosso = 0; cv.classList.add('trascino');
+  if (tocchi.size === 2) { const [a, b] = [...tocchi.values()]; distIniz = Math.hypot(a.x - b.x, a.y - b.y); scalaIniz = cam.s; } });
+cv.addEventListener('pointermove', e => { if (!tocchi.has(e.pointerId)) return; const v = tocchi.get(e.pointerId), dx = e.clientX - v.x, dy = e.clientY - v.y; mosso += Math.abs(dx) + Math.abs(dy);
+  tocchi.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (tocchi.size === 1) { cam.x -= dx / cam.s; cam.y -= dy / cam.s; }
+  else if (tocchi.size === 2) { const [a, b] = [...tocchi.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); if (distIniz) zoomA((a.x + b.x) / 2, (a.y + b.y) / 2, scalaIniz * d / distIniz / cam.s); } });
+const fine = e => { tocchi.delete(e.pointerId); if (!tocchi.size) cv.classList.remove('trascino'); if (mosso < 6 && e.type === 'pointerup') clicca(e.clientX, e.clientY); };
+cv.addEventListener('pointerup', fine); cv.addEventListener('pointercancel', fine);
+cv.addEventListener('wheel', e => { e.preventDefault(); camTo = null; zoomA(e.clientX, e.clientY, Math.exp(-e.deltaY * 0.0015)); }, { passive: false });
+function zoomA(x, y, f) { const prima = dalloSchermo(x, y); cam.s = Math.max(0.15, Math.min(8, cam.s * f)); const dopo = dalloSchermo(x, y); cam.x += prima.x - dopo.x; cam.y += prima.y - dopo.y; }
+function clicca(x, y) { let best = -1, bd = 26; stelle.forEach((s, i) => { if (!s) return; const p = schermo(mondo(s)), d = Math.hypot(p.x - x, p.y - y); if (d < bd) { bd = d; best = i; } }); if (best >= 0) scegli(best, false); }
+
+// ---------- ricerca ----------
+const norm = t => String(t || '').toLowerCase().replace(/^@/, '').trim();
+function trovaTutte(q) { q = norm(q); if (!q) return []; return stelle.map((s, i) => ({ s, i })).filter(x => x.s && norm(x.s.n).includes(q)).sort((a, b) => (norm(a.s.n) === q ? -1 : 0) - (norm(b.s.n) === q ? -1 : 0) || (a.s.sp - b.s.sp) || a.s.n.localeCompare(b.s.n)); }
+function mostraSuggerimenti() {
+  const l = trovaTutte($('q').value).slice(0, 8), box = $('suggerimenti');
+  if (!l.length || !$('q').value.trim()) { box.style.display = 'none'; return; }
+  box.innerHTML = l.map(x => `<div data-i="${x.i}"><span>${esc(x.s.n)}${x.s.r ? ' 🌈' : ''}</span><small style="color:#8f8a7f">${x.s.sp ? 'spenta' : (TIERS[x.s.t] || TIERS.t1).nome}</small></div>`).join('');
+  box.style.display = 'block'; box.querySelectorAll('div').forEach(d => d.onclick = () => { scegli(Number(d.dataset.i), true); box.style.display = 'none'; });
+}
+function cerca() { const l = trovaTutte($('q').value); $('suggerimenti').style.display = 'none';
+  if (!l.length) { alert('Nessuna stella con questo nome. Le stelle arrivano con la sub al canale di BaCCaNo92!'); return; }
+  const accesa = l.find(x => !x.s.sp) || l[0]; scegli(accesa.i, true); }
+$('q').addEventListener('input', mostraSuggerimenti);
+$('q').addEventListener('keydown', e => { if (e.key === 'Enter') cerca(); });
+$('vai').onclick = cerca;
+function esc(t) { return String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+// ---------- scheda della stella ----------
+const data = ms => { const d = new Date(ms); return `${String(d.getDate()).padStart(2, '0')}-${String(d.getMonth() + 1).padStart(2, '0')}-${d.getFullYear()}`; };
+function posizione(s) {   // coordinate "da astronomi" inventate ma fisse per ogni stella
+  const ar = (s.x / WW) * 24, h = Math.floor(ar), m = Math.floor((ar - h) * 60), dec = 90 - (s.y / WH) * 180, dg = Math.floor(Math.abs(dec)), dm = Math.floor((Math.abs(dec) - dg) * 60);
+  return `Zona ${s.z} · ${h}h ${String(m).padStart(2, '0')}m · ${dec >= 0 ? '+' : '−'}${dg}° ${String(dm).padStart(2, '0')}'`;
+}
+function scegli(i, vola) {
+  const s = stelle[i]; if (!s) return; scelta = i; sceltaT = performance.now();
+  if (vola) { const p = mondo(s); camTo = { x: p.x, y: p.y, s: Math.max(cam.s, 2.2) }; }
+  const c = s.c !== null && s.c !== undefined ? cost[s.c] : null;
+  $('sCosa').textContent = s.r && D.op.rare ? '✦ STELLA RARA DI ✦' : 'LA STELLA DI';
+  $('sNome').textContent = s.n;
+  const righe = [['Tipo di sub', (TIERS[s.t] || TIERS.t1).nome], ['Costellazione', c ? (c.ch ? '✨ ' + c.n : c.n + ` (in formazione ${c.m.length}/7)`) : 'Stella libera'],
+    ['Accesa il', data(s.d)], ['Stato', s.sp ? '🌑 Spenta (torna sub per riaccenderla)' : '⭐ Accesa'], ['Posizione', posizione(s)]];
+  if ((s.m || 1) > 1) righe.splice(3, 0, ['Mesi di sub', s.m + (s.m >= 12 ? ' 🎉' : '')]);
+  $('sRighe').innerHTML = righe.map(([a, b]) => `<div class="riga"><span>${a}</span><span>${esc(b)}</span></div>`).join('');
+  $('scheda').style.display = 'block';
+  history.replaceState(null, '', '#' + encodeURIComponent(s.n));
+}
+function chiudiScheda() { $('scheda').style.display = 'none'; scelta = -1; history.replaceState(null, '', location.pathname); }
+function condividi() { const s = stelle[scelta]; if (!s) return; const u = location.origin + location.pathname + '#' + encodeURIComponent(s.n);
+  if (navigator.share) navigator.share({ title: 'La mia stella nel cielo di Lykaris', url: u }).catch(() => {}); else navigator.clipboard.writeText(u).then(() => alert('Link copiato: ' + u)); }
+
+// ---------- CERTIFICATO (immagine 1800x1200 da scaricare) ----------
+async function certificato() {
+  const s = stelle[scelta]; if (!s) return;
+  try { await Promise.all([document.fonts.load("60px Bernoru"), document.fonts.load("bold 30px 'Space Mono'"), document.fonts.load("30px 'Space Mono'")]); } catch {}
+  const C = document.createElement('canvas'), w = 1800, h = 1200; C.width = w; C.height = h; const g = C.getContext('2d');
+  const T = TIERS[s.t] || TIERS.t1, col = s.r && D.op.rare ? '#d9a8ff' : colore(s, scelta, 0), c = s.c !== null && s.c !== undefined ? cost[s.c] : null;
+  // sfondo
+  let gr = g.createRadialGradient(w * 0.3, h * 0.5, 0, w * 0.3, h * 0.5, w * 0.9); gr.addColorStop(0, '#1f1236'); gr.addColorStop(0.5, '#0b0a1c'); gr.addColorStop(1, '#050509');
+  g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  let seme = s.n.split('').reduce((a, ch) => a * 31 + ch.charCodeAt(0) >>> 0, 7); const caso = () => ((seme = (seme * 1664525 + 1013904223) >>> 0) / 4294967296);
+  for (let k = 0; k < 420; k++) { g.globalAlpha = 0.15 + caso() * 0.6; g.fillStyle = '#fff'; g.beginPath(); g.arc(caso() * w, caso() * h, caso() * 1.6 + 0.3, 0, 6.283); g.fill(); }
+  g.globalAlpha = 1;
+  // cornice doppia oro con angoli
+  const oro = g.createLinearGradient(0, 0, w, h); oro.addColorStop(0, '#ffcf6b'); oro.addColorStop(0.5, '#E7A622'); oro.addColorStop(1, '#a8741a');
+  g.strokeStyle = oro; g.lineWidth = 6; g.strokeRect(40, 40, w - 80, h - 80); g.lineWidth = 2; g.strokeRect(62, 62, w - 124, h - 124);
+  for (const [x, y, sx, sy] of [[62, 62, 1, 1], [w - 62, 62, -1, 1], [62, h - 62, 1, -1], [w - 62, h - 62, -1, -1]]) {
+    g.beginPath(); g.moveTo(x, y + sy * 70); g.quadraticCurveTo(x, y, x + sx * 70, y); g.lineWidth = 3; g.stroke();
+    stellina4(g, x + sx * 26, y + sy * 26, 9, '#ffcf6b'); }
+  // titolo
+  g.textAlign = 'center'; g.fillStyle = '#E7A622'; g.font = "bold 26px 'Space Mono'"; spaziato(g, 'LYKARIS · BACCANO92', w / 2, 140, 8);
+  neon(g, 'CERTIFICATO DI STELLA', w / 2, 225, 78, w - 260);
+  // stella grande a sinistra
+  const sx = 470, sy = 650;
+  if (c && c.m.length > 1) {   // la sua costellazione in piccolo dietro
+    const pts = c.m.map(j => stelle[j]).filter(Boolean), mx = Math.min(...pts.map(p => p.x)), Mx = Math.max(...pts.map(p => p.x)), my = Math.min(...pts.map(p => p.y)), My = Math.max(...pts.map(p => p.y));
+    const sc = Math.min(520 / Math.max(1, Mx - mx), 520 / Math.max(1, My - my), 3.2), ox = sx - (s.x - mx) * sc, oy = sy - (s.y - my) * sc, P = p => ({ x: ox + (p.x - mx) * sc, y: oy + (p.y - my) * sc });
+    g.strokeStyle = 'rgba(245,210,122,0.5)'; g.lineWidth = 2; for (const [a, b] of c.l) { if (!stelle[a] || !stelle[b]) continue; const A = P(stelle[a]), B = P(stelle[b]); g.beginPath(); g.moveTo(A.x, A.y); g.lineTo(B.x, B.y); g.stroke(); }
+    for (const j of c.m) { if (!stelle[j] || j === scelta) continue; const p = P(stelle[j]), cc = (TIERS[stelle[j].t] || TIERS.t1).col; const gg = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, 26); gg.addColorStop(0, cc); gg.addColorStop(0.3, hexA(cc, 0.35)); gg.addColorStop(1, hexA(cc, 0)); g.fillStyle = gg; g.beginPath(); g.arc(p.x, p.y, 26, 0, 6.283); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(p.x, p.y, 4, 0, 6.283); g.fill(); }
+  }
+  const alone = g.createRadialGradient(sx, sy, 0, sx, sy, 230); alone.addColorStop(0, '#ffffff'); alone.addColorStop(0.08, col); alone.addColorStop(0.3, hexA(col, 0.4)); alone.addColorStop(1, hexA(col, 0));
+  g.fillStyle = alone; g.beginPath(); g.arc(sx, sy, 230, 0, 6.283); g.fill();
+  g.strokeStyle = hexA(col, 0.6); g.lineWidth = 2; for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4 + 0.2, L = k % 2 ? 120 : 200; g.beginPath(); g.moveTo(sx + Math.cos(a) * 30, sy + Math.sin(a) * 30); g.lineTo(sx + Math.cos(a) * L, sy + Math.sin(a) * L); g.stroke(); }
+  g.fillStyle = '#fff'; g.beginPath(); g.arc(sx, sy, 16, 0, 6.283); g.fill();
+  if (s.r && D.op.rare) { g.strokeStyle = '#ffffff'; g.lineWidth = 3; g.beginPath(); g.ellipse(sx, sy, 90, 34, -0.35, 0, 6.283); g.stroke(); for (let k = 0; k < 3; k++) stellina4(g, sx + Math.cos(k * 2.1) * 90, sy + Math.sin(k * 2.1) * 34, 7, '#fff'); }
+  if ((s.m || 1) >= 12) { g.strokeStyle = '#ffd36b'; g.lineWidth = 5; g.beginPath(); g.arc(sx, sy, 48, 0, 6.283); g.stroke(); }
+  // testo a destra
+  const tx = 1220; g.textAlign = 'center';
+  g.fillStyle = '#cfc8b8'; g.font = "26px 'Space Mono'"; g.fillText(s.r && D.op.rare ? '✦ Questa STELLA RARA appartiene a ✦' : 'Questa stella appartiene a', tx, 380);
+  neon(g, s.n.toUpperCase(), tx, 470, 76, 880);
+  g.font = "24px 'Space Mono'"; g.fillStyle = '#cfc8b8'; g.fillText("e brilla per sempre nel cielo di Lykaris, sul canale BaCCaNo92", tx, 525);
+  const righe = [['TIPO DI SUB', (TIERS[s.t] || TIERS.t1).nome.toUpperCase()], ['COSTELLAZIONE', c ? c.n.toUpperCase() + (c.ch ? '' : ' (IN FORMAZIONE)') : 'STELLA LIBERA'], ['ACCESA IL', data(s.d)], ['POSIZIONE', posizione(s).toUpperCase()]];
+  if ((s.m || 1) > 1) righe.splice(2, 0, ['MESI DI SUB', String(s.m)]);
+  righe.forEach(([a, b], k) => { const y = 610 + k * 72; g.font = "bold 20px 'Space Mono'"; g.fillStyle = '#E7A622'; spaziato(g, a, tx, y, 4); g.font = "bold 30px 'Space Mono'"; g.fillStyle = '#fff6d6'; adatta(g, b, tx, y + 36, 860); });
+  // firma
+  g.strokeStyle = oro; g.lineWidth = 2; g.beginPath(); g.moveTo(tx - 220, 1030); g.lineTo(tx + 220, 1030); g.stroke();
+  g.font = "bold 24px 'Space Mono'"; g.fillStyle = '#E7A622'; g.fillText('BaCCaNo92 · twitch.tv/baccano92', tx, 1070);
+  g.textAlign = 'left'; g.font = "18px 'Space Mono'"; g.fillStyle = '#8f8a7f'; g.font = "italic 19px 'Space Mono'"; g.fillStyle = '#b8ad95'; g.fillText('«Ogni lupo che entra nel branco accende la sua stella»', 110, h - 134);
+  g.font = "18px 'Space Mono'"; g.fillStyle = '#8f8a7f'; g.fillText('Lykaris · dal greco lýkos, «lupo» · rilasciato il ' + data(Date.now()), 110, h - 100);
+  // scarica
+  const a = document.createElement('a'); a.download = `Certificato stella ${s.n.replace(/[^\w\-]+/g, '_')}.png`; a.href = C.toDataURL('image/png'); document.body.append(a); a.click(); a.remove();
+}
+function neon(g, t, x, y, px, maxW) {
+  g.font = `${px}px Bernoru, 'Arial Black', sans-serif`; let sc = 1; const w0 = g.measureText(t).width; if (w0 > maxW) sc = maxW / w0;
+  g.save(); g.translate(x, y); g.scale(sc, sc); g.textAlign = 'center'; g.lineJoin = 'round';
+  g.shadowColor = '#FFB21E'; g.shadowBlur = 30; g.fillStyle = 'rgba(255,178,30,0.9)'; g.fillText(t, 0, 0); g.shadowBlur = 12; g.fillText(t, 0, 0);
+  g.shadowBlur = 0; g.lineWidth = 7; g.strokeStyle = '#140d05'; g.strokeText(t, 0, 0);
+  const gr = g.createLinearGradient(-w0 / 2, 0, w0 / 2, 0); gr.addColorStop(0, '#ffe39a'); gr.addColorStop(0.45, '#ffffff'); gr.addColorStop(0.55, '#fff6d6'); gr.addColorStop(1, '#ffcf6b');
+  g.fillStyle = gr; g.fillText(t, 0, 0); g.restore();
+}
+function spaziato(g, t, x, y, sp) { const l = [...t], w = l.reduce((a, ch) => a + g.measureText(ch).width + sp, -sp); let cx = x - w / 2; const al = g.textAlign; g.textAlign = 'left'; for (const ch of l) { g.fillText(ch, cx, y); cx += g.measureText(ch).width + sp; } g.textAlign = al; }
+function adatta(g, t, x, y, maxW) { const w = g.measureText(t).width; if (w <= maxW) { g.fillText(t, x, y); return; } g.save(); g.translate(x, y); g.scale(maxW / w, 1); g.fillText(t, 0, 0); g.restore(); }
+function stellina4(g, x, y, r, col) { g.fillStyle = col; g.beginPath(); g.moveTo(x, y - r * 2.6); g.quadraticCurveTo(x, y, x + r * 2.6, y); g.quadraticCurveTo(x, y, x, y + r * 2.6); g.quadraticCurveTo(x, y, x - r * 2.6, y); g.quadraticCurveTo(x, y, x, y - r * 2.6); g.fill(); }
+
+function leggenda(si) { $('legg').style.display = si ? 'flex' : 'none'; if (si) try { localStorage.setItem('lykarisVisto', '1'); } catch {} }
+// ---------- costellazioni (pannello a sinistra) ----------
+$('latoTitolo').onclick = () => { $('lato').classList.toggle('chiuso'); $('latoTitolo').textContent = $('lato').classList.contains('chiuso') ? '✨ COSTELLAZIONI ▸' : '✨ COSTELLAZIONI ▾'; };
+function listaCostellazioni() {
+  const l = cost.map((c, ci) => ({ c, ci })).filter(x => x.c.ch).reverse();
+  $('listaCost').innerHTML = l.map(({ c, ci }) => `<div data-c="${ci}">✨ ${esc(c.n)}<small>${c.m.map(j => stelle[j] && stelle[j].n).filter(Boolean).map(esc).join(', ')}</small></div>`).join('') || '<div style="cursor:default;color:#8f8a7f">Ancora nessuna costellazione completa: a 7 stelle si completa!</div>';
+  $('listaCost').querySelectorAll('[data-c]').forEach(d => d.onclick = () => { const c = cost[Number(d.dataset.c)]; camTo = { x: zx(c.z) + c.x, y: c.y + 20, s: 2.4 }; });
+}
+
+// ---------- dati ----------
+async function carica(primaVolta) {
+  try {
+    const j = await (await fetch('stelle.json?v=' + Date.now(), { cache: 'no-store' })).json();
+    D = j; D.op = D.op || {}; stelle = j.stelle || []; cost = j.cost || []; zone = [...new Set(stelle.filter(Boolean).map(s => s.z))].sort((a, b) => a - b); if (!zone.length) zone = [1];
+    const vive = stelle.filter(s => s && !s.sp).length;
+    $('numeri').textContent = `${vive} stelle accese · ${cost.filter(c => c.ch).length} costellazioni`;
+    $('vuoto').style.display = stelle.filter(Boolean).length ? 'none' : 'flex';
+    listaCostellazioni();
+    if (primaVolta) {
+      inquadraTutto(true);
+      let visto = false; try { visto = !!localStorage.getItem('lykarisVisto'); } catch {}
+      if (!visto && !location.hash) setTimeout(() => leggenda(true), 700);
+      const h = decodeURIComponent(location.hash.slice(1)); if (h) { const l = trovaTutte(h); if (l.length) setTimeout(() => scegli((l.find(x => !x.s.sp) || l[0]).i, true), 400); }
+    }
+  } catch (e) { if (primaVolta) { $('vuoto').style.display = 'flex'; } }
+}
+ridimensiona(); carica(true); setInterval(() => carica(false), 60000); requestAnimationFrame(disegna);
+</script>
+</body>
+</html>
