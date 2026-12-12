@@ -40,11 +40,17 @@ button:hover { filter: brightness(1.1); }
 #scheda .bottoni { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
 #lato { position: fixed; left: 18px; bottom: 18px; width: min(320px, calc(100% - 36px)); background: var(--vetro); border: 1px solid var(--bordo); border-radius: 16px; padding: 14px 16px; z-index: 2; backdrop-filter: blur(8px); max-height: 46vh; display: flex; flex-direction: column; }
 #lato h2 { font-family: 'Bernoru'; font-weight: normal; font-size: 13px; color: var(--oro); margin: 0 0 8px; letter-spacing: 1px; cursor: pointer; user-select: none; }
-#lato.chiuso #listaCost { display: none; }
+#lato.chiuso #listaCost, #lato.chiuso #filtroCost { display: none; }
+#filtroCost { background: rgba(0,0,0,0.35); border: 1px solid var(--bordo); color: #fff; border-radius: 8px; padding: 7px 10px; font: inherit; font-size: 12px; margin-bottom: 6px; outline: none; }
+#filtroCost:focus { border-color: var(--oro); }
+#tutte { position: fixed; top: 86px; left: 50%; transform: translateX(-50%); z-index: 3; display: none; background: var(--vetro); border: 1px solid var(--bordo); border-radius: 12px; padding: 8px 10px 8px 14px; backdrop-filter: blur(8px); white-space: nowrap; }
+#tutte span { color: #f5d27a; margin-right: 10px; font-size: 13px; } #tutte button { padding: 6px 10px; font-size: 12px; }
 #listaCost { overflow-y: auto; }
 #listaCost div { padding: 6px 4px; border-bottom: 1px solid rgba(255,255,255,0.06); cursor: pointer; font-size: 13px; }
 #listaCost div:hover { color: var(--crema); background: rgba(231,166,34,0.1); }
 #listaCost small { color: #8f8a7f; display: block; font-size: 11px; }
+#listaCost i { color: #cbbf9f; display: block; font-size: 11.5px; margin-top: 3px; font-family: Georgia, serif; }
+#scheda .storia { margin-top: 10px; font-family: Georgia, serif; font-style: italic; font-size: 13.5px; color: #e9d9b0; line-height: 1.5; }
 #numeri { font-size: 12px; color: #bdb7a8; }
 #aiuto { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); font-size: 12px; color: #8f8a7f; z-index: 1; pointer-events: none; text-align: center; }
 #vuoto { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; z-index: 1; padding: 30px; color: #bdb7a8; }
@@ -58,7 +64,7 @@ button:hover { filter: brightness(1.1); }
 #legg a { color: var(--oro); } #legg b { color: var(--crema); }
 #legg .chiudi { position: absolute; top: 12px; right: 14px; background: none; color: #aaa; padding: 4px 8px; font-size: 18px; }
 @media (max-width: 760px) { .leggBtn { position: absolute; top: 12px; right: 14px; padding: 6px 10px; font-size: 12px; } #legg .box { padding: 20px 18px; } }
-@media (max-width: 760px) { h1 { font-size: 19px; } .cerca { min-width: 100%; margin-left: 0; } #lato { bottom: auto; top: 150px; max-height: 34vh; padding: 10px 12px; } #lato.chiuso .legenda { display: none; } #lato h2 { margin: 0; } #lato.chiuso { width: auto; } #aiuto { display: none; } }
+@media (max-width: 760px) { #tutte { top: auto; bottom: 16px; } h1 { font-size: 19px; } .cerca { min-width: 100%; margin-left: 0; } #lato { bottom: auto; top: 150px; max-height: 34vh; padding: 10px 12px; } #lato.chiuso .legenda { display: none; } #lato h2 { margin: 0; } #lato.chiuso { width: auto; } #aiuto { display: none; } }
 </style>
 </head>
 <body>
@@ -68,7 +74,7 @@ button:hover { filter: brightness(1.1); }
   <button class="vuoto leggBtn" onclick="leggenda(true)">📜 La leggenda</button>
   <div class="cerca"><input id="q" placeholder="🔍 Cerca il tuo nome Twitch…" autocomplete="off" spellcheck="false"><button id="vai">Trova</button><div id="suggerimenti"></div></div>
 </header>
-<div id="lato" class="chiuso"><h2 id="latoTitolo">✨ COSTELLAZIONI ▸</h2><div id="listaCost"></div>
+<div id="lato" class="chiuso"><h2 id="latoTitolo">✨ COSTELLAZIONI ▸</h2><input id="filtroCost" placeholder="Filtra per nome o per stella…" autocomplete="off" spellcheck="false"><div id="listaCost"></div>
   <div class="legenda"><span><i style="background:#cfe8ff"></i>Tier 1</span><span><i style="background:#b44dff"></i>Prime</span><span><i style="background:#ffcc33"></i>Tier 2</span><span><i style="background:#ff5050"></i>Tier 3</span><span><i style="background:linear-gradient(90deg,#f66,#fd6,#6f8,#6df,#b6f)"></i>Rara</span></div></div>
 <div id="scheda"><button class="chiudi" onclick="chiudiScheda()">✕</button><div class="sotto" id="sCosa">LA STELLA DI</div><div class="nome" id="sNome"></div><div id="sRighe"></div>
   <div class="bottoni"><button onclick="certificato()">⬇ SCARICA IL CERTIFICATO</button><button class="vuoto" onclick="condividi()">🔗 Condividi</button></div></div>
@@ -95,6 +101,7 @@ button:hover { filter: brightness(1.1); }
   ▸ Cerca il tuo nome qui sopra e scarica il tuo <b>certificato</b>.</p>
   <button onclick="leggenda(false)" style="margin-top:6px">Guarda il cielo ✦</button>
 </div></div>
+<div id="tutte"><span>✨ <b id="tutteNome"></b></span><button onclick="mostraTutte()">✕ Mostra tutto il cielo</button></div>
 <div id="aiuto">Trascina per muoverti · rotellina o due dita per lo zoom · clicca una stella</div>
 
 <script>
@@ -165,15 +172,22 @@ const dalloSchermo = (x, y) => ({ x: (x - W / 2) / cam.s + cam.x, y: (y - H / 2)
 function ridimensiona() { dpr = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
 addEventListener('resize', () => { ridimensiona(); });
 function inquadraTutto(subito) {
-  const larg = Math.max(1, zone.length) * (WW + SPAZIO) - SPAZIO;
-  const t = { x: larg / 2, y: WH / 2, s: Math.min(W / (larg + 160), (H - 150) / (WH + 120)) };
+  const pts = stelle.filter(Boolean).map(mondo); let t;
+  if (!pts.length) { const larg = Math.max(1, zone.length) * (WW + SPAZIO) - SPAZIO; t = { x: larg / 2, y: WH / 2, s: Math.min(W / (larg + 160), (H - 150) / (WH + 120)) }; }
+  else {
+    const mx = Math.min(...pts.map(p => p.x)), Mx = Math.max(...pts.map(p => p.x)), my = Math.min(...pts.map(p => p.y)), My = Math.max(...pts.map(p => p.y));
+    const alto = W < 760 ? 260 : 150, basso = W < 760 ? 40 : 60, lati = W < 760 ? 30 : 120;   // spazio per scritte e riquadri
+    const s = Math.min((W - lati * 2) / Math.max(80, Mx - mx + 60), (H - alto - basso) / Math.max(80, My - my + 80), 3.2);
+    t = { x: (mx + Mx) / 2, y: (my + My) / 2 - (alto - basso) / 2 / s, s };
+  }
   if (subito) cam = t; else camTo = t;
 }
 
 // ---------- disegno ----------
-function stella(x, y, r, col, spenta, T) {
+let fuoco = -1;   // costellazione scelta dal filtro (-1 = tutte)
+function stella(x, y, r, col, spenta, T, dim) {
   const alone = (T && T.alone) || 0.35, gr = r * 4 * (T && T.alone ? 1.25 : 1);
-  ctx.globalAlpha = spenta ? 0.22 : 1;
+  ctx.globalAlpha = (spenta ? 0.22 : 1) * (dim || 1);
   const g = ctx.createRadialGradient(x, y, 0, x, y, gr); g.addColorStop(0, col); g.addColorStop(0.25, hexA(col, alone)); g.addColorStop(1, hexA(col, 0));
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, gr, 0, 6.283); ctx.fill();
   ctx.fillStyle = spenta ? '#888' : ((T && T.nucleo) || '#fff'); ctx.beginPath(); ctx.arc(x, y, r * 0.6, 0, 6.283); ctx.fill(); ctx.globalAlpha = 1;
@@ -188,26 +202,31 @@ function disegna(ts) {
   if (!D) { requestAnimationFrame(disegna); return; }
   const k = cam.s;
   // zone: cornice leggera e numero
-  zone.forEach(z => { const a = schermo({ x: zx(z), y: 0 }), b = schermo({ x: zx(z) + WW, y: WH });
-    ctx.strokeStyle = 'rgba(231,166,34,0.12)'; ctx.lineWidth = 1; ctx.setLineDash([4, 6]); ctx.strokeRect(a.x, a.y, b.x - a.x, b.y - a.y); ctx.setLineDash([]);
-    if (zone.length > 1) { ctx.fillStyle = 'rgba(231,166,34,0.5)'; ctx.font = "bold 12px 'Space Mono'"; ctx.textAlign = 'left'; ctx.fillText('ZONA ' + z, a.x + 8, a.y + 18); } });
+  // nome della galassia sopra ogni isola di stelle
+  zone.forEach(z => { const ys = stelle.filter(s => s && s.z === z).map(s => s.y); if (!ys.length) return;
+    const p = schermo({ x: zx(z) + WW / 2, y: Math.min(...ys) }), px = Math.round(Math.max(11, Math.min(26, 17 * k)));
+    ctx.globalAlpha = fuoco >= 0 ? 0.35 : 0.85; ctx.textAlign = 'center'; ctx.font = `${px}px Bernoru, 'Arial Black', sans-serif`;
+    ctx.shadowColor = '#FFB21E'; ctx.shadowBlur = 12; ctx.fillStyle = '#f5d27a'; ctx.fillText('GALASSIA DI ' + nomeGal(z).toUpperCase(), p.x, p.y - Math.max(30, 46 * k)); ctx.shadowBlur = 0; ctx.globalAlpha = 1; });
   // linee e nomi delle costellazioni
   cost.forEach((c, ci) => {
-    const chiusa = c.ch;
+    const chiusa = c.ch; ctx.globalAlpha = fuoco >= 0 && fuoco !== ci ? 0.15 : 1;
     for (const [a, b] of c.l) { const A = stelle[a], B = stelle[b]; if (!A || !B) continue; const pa = schermo(mondo(A)), pb = schermo(mondo(B));
       ctx.strokeStyle = chiusa ? (A.sp && B.sp ? 'rgba(245,210,122,0.18)' : 'rgba(245,210,122,0.55)') : 'rgba(200,220,255,0.28)'; ctx.lineWidth = Math.max(0.8, 1.4 * Math.min(2, k));
       ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y); ctx.stroke(); }
     if (chiusa && c.m.length) { const ys = Math.max(...c.m.filter(j => stelle[j]).map(j => stelle[j].y)) + 34, p = schermo({ x: zx(c.z) + c.x, y: ys });
       ctx.font = `italic bold ${Math.round(Math.max(11, Math.min(30, 22 * k)))}px Georgia, serif`; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(245,210,122,0.9)'; ctx.fillText(c.n, p.x, p.y); }
+    ctx.globalAlpha = 1;
   });
   // stelle
   const r0 = Math.max(0.6, Math.min(2.4, k * 1.1));
   stelle.forEach((s, i) => { if (!s) return; const T = TIERS[s.t] || TIERS.t1, p = schermo(mondo(s));
     if (p.x < -60 || p.y < -60 || p.x > W + 60 || p.y > H + 60) return;
     const cresce = 1 + Math.min(Math.max((s.m || 1) - 1, 0), 24) / 24 * 0.7, r = T.r * r0 * cresce * (1 + 0.12 * Math.sin(now / 600 + i));
-    stella(p.x, p.y, r, colore(s, i), s.sp, s.r && D.op.rare ? { alone: 0.6, nucleo: '#fff' } : T);
+    const dim = fuoco >= 0 && s.c !== fuoco ? 0.18 : 1;
+    stella(p.x, p.y, r, colore(s, i), s.sp, s.r && D.op.rare ? { alone: 0.6, nucleo: '#fff' } : T, dim);
     if ((s.m || 1) >= 12 && !s.sp) { ctx.globalAlpha = 0.7; ctx.strokeStyle = '#ffd36b'; ctx.lineWidth = Math.max(1, r * 0.22); ctx.beginPath(); ctx.arc(p.x, p.y, r * 1.9, 0, 6.283); ctx.stroke(); ctx.globalAlpha = 1; }
-    if (k > 1.15 || i === scelta) { ctx.globalAlpha = i === scelta ? 1 : Math.min(1, (k - 1.15) * 2) * (s.sp ? 0.4 : 0.85); ctx.fillStyle = '#e8e6e1'; ctx.font = `bold ${i === scelta ? 15 : 12}px 'Space Mono'`; ctx.textAlign = 'center'; ctx.fillText(s.n, p.x, p.y + r + 15); ctx.globalAlpha = 1; }
+    const nomeSi = fuoco >= 0 ? s.c === fuoco : k > 1.15;
+    if (nomeSi || i === scelta) { ctx.globalAlpha = i === scelta || fuoco >= 0 ? 1 : Math.min(1, (k - 1.15) * 2) * (s.sp ? 0.4 : 0.85); ctx.fillStyle = '#e8e6e1'; ctx.font = `bold ${i === scelta ? 15 : 12}px 'Space Mono'`; ctx.textAlign = 'center'; ctx.fillText(s.n, p.x, p.y + r + 15); ctx.globalAlpha = 1; }
   });
   // stella scelta: cerchi che pulsano
   if (scelta >= 0 && stelle[scelta]) { const p = schermo(mondo(stelle[scelta])), a = (now - sceltaT) / 1000;
@@ -249,20 +268,22 @@ function esc(t) { return String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<'
 
 // ---------- scheda della stella ----------
 const data = ms => { const d = new Date(ms); return `${String(d.getDate()).padStart(2, '0')}-${String(d.getMonth() + 1).padStart(2, '0')}-${d.getFullYear()}`; };
+function nomeGal(z) { return (D && D.gal && D.gal[z]) || ('Zona ' + z); }
 function posizione(s) {   // coordinate "da astronomi" inventate ma fisse per ogni stella
   const ar = (s.x / WW) * 24, h = Math.floor(ar), m = Math.floor((ar - h) * 60), dec = 90 - (s.y / WH) * 180, dg = Math.floor(Math.abs(dec)), dm = Math.floor((Math.abs(dec) - dg) * 60);
-  return `Zona ${s.z} · ${h}h ${String(m).padStart(2, '0')}m · ${dec >= 0 ? '+' : '−'}${dg}° ${String(dm).padStart(2, '0')}'`;
+  return `${h}h ${String(m).padStart(2, '0')}m · ${dec >= 0 ? '+' : '−'}${dg}° ${String(dm).padStart(2, '0')}'`;
 }
 function scegli(i, vola) {
   const s = stelle[i]; if (!s) return; scelta = i; sceltaT = performance.now();
+  if (vola && fuoco >= 0 && s.c !== fuoco) { fuoco = -1; $('tutte').style.display = 'none'; }
   if (vola) { const p = mondo(s); camTo = { x: p.x, y: p.y, s: Math.max(cam.s, 2.2) }; }
   const c = s.c !== null && s.c !== undefined ? cost[s.c] : null;
   $('sCosa').textContent = s.r && D.op.rare ? '✦ STELLA RARA DI ✦' : 'LA STELLA DI';
   $('sNome').textContent = s.n;
   const righe = [['Tipo di sub', (TIERS[s.t] || TIERS.t1).nome], ['Costellazione', c ? (c.ch ? '✨ ' + c.n : c.n + ` (in formazione ${c.m.length}/7)`) : 'Stella libera'],
-    ['Accesa il', data(s.d)], ['Stato', s.sp ? '🌑 Spenta (torna sub per riaccenderla)' : '⭐ Accesa'], ['Posizione', posizione(s)]];
+    ['Accesa il', data(s.d)], ['Stato', s.sp ? '🌑 Spenta (torna sub per riaccenderla)' : '⭐ Accesa'], ['Galassia', '🌌 ' + nomeGal(s.z)], ['Posizione', posizione(s)]];
   if ((s.m || 1) > 1) righe.splice(3, 0, ['Mesi di sub', s.m + (s.m >= 12 ? ' 🎉' : '')]);
-  $('sRighe').innerHTML = righe.map(([a, b]) => `<div class="riga"><span>${a}</span><span>${esc(b)}</span></div>`).join('');
+  $('sRighe').innerHTML = righe.map(([a, b]) => `<div class="riga"><span>${a}</span><span>${esc(b)}</span></div>`).join('') + (c && c.ch && c.st ? `<div class="storia">📜 ${esc(c.st)}</div>` : '');
   $('scheda').style.display = 'block';
   history.replaceState(null, '', '#' + encodeURIComponent(s.n));
 }
@@ -295,7 +316,8 @@ async function certificato() {
   const sx = 470, sy = 650;
   if (c && c.m.length > 1) {   // la sua costellazione in piccolo dietro
     const pts = c.m.map(j => stelle[j]).filter(Boolean), mx = Math.min(...pts.map(p => p.x)), Mx = Math.max(...pts.map(p => p.x)), my = Math.min(...pts.map(p => p.y)), My = Math.max(...pts.map(p => p.y));
-    const sc = Math.min(520 / Math.max(1, Mx - mx), 520 / Math.max(1, My - my), 3.2), ox = sx - (s.x - mx) * sc, oy = sy - (s.y - my) * sc, P = p => ({ x: ox + (p.x - mx) * sc, y: oy + (p.y - my) * sc });
+    let sc = 3.2; for (const q of pts) { const dx = q.x - s.x, dy = q.y - s.y; if (dx > 0) sc = Math.min(sc, (710 - sx) / dx); if (dx < 0) sc = Math.min(sc, (sx - 110) / -dx); if (dy > 0) sc = Math.min(sc, (990 - sy) / dy); if (dy < 0) sc = Math.min(sc, (sy - 290) / -dy); }
+    const ox = sx - (s.x - mx) * sc, oy = sy - (s.y - my) * sc, P = p => ({ x: ox + (p.x - mx) * sc, y: oy + (p.y - my) * sc });
     g.strokeStyle = 'rgba(245,210,122,0.5)'; g.lineWidth = 2; for (const [a, b] of c.l) { if (!stelle[a] || !stelle[b]) continue; const A = P(stelle[a]), B = P(stelle[b]); g.beginPath(); g.moveTo(A.x, A.y); g.lineTo(B.x, B.y); g.stroke(); }
     for (const j of c.m) { if (!stelle[j] || j === scelta) continue; const p = P(stelle[j]), cc = (TIERS[stelle[j].t] || TIERS.t1).col; const gg = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, 26); gg.addColorStop(0, cc); gg.addColorStop(0.3, hexA(cc, 0.35)); gg.addColorStop(1, hexA(cc, 0)); g.fillStyle = gg; g.beginPath(); g.arc(p.x, p.y, 26, 0, 6.283); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(p.x, p.y, 4, 0, 6.283); g.fill(); }
   }
@@ -310,9 +332,9 @@ async function certificato() {
   g.fillStyle = '#cfc8b8'; g.font = "26px 'Space Mono'"; g.fillText(s.r && D.op.rare ? '✦ Questa STELLA RARA appartiene a ✦' : 'Questa stella appartiene a', tx, 380);
   neon(g, s.n.toUpperCase(), tx, 470, 76, 880);
   g.font = "24px 'Space Mono'"; g.fillStyle = '#cfc8b8'; g.fillText("e brilla per sempre nel cielo di Lykaris, sul canale BaCCaNo92", tx, 525);
-  const righe = [['TIPO DI SUB', (TIERS[s.t] || TIERS.t1).nome.toUpperCase()], ['COSTELLAZIONE', c ? c.n.toUpperCase() + (c.ch ? '' : ' (IN FORMAZIONE)') : 'STELLA LIBERA'], ['ACCESA IL', data(s.d)], ['POSIZIONE', posizione(s).toUpperCase()]];
+  const righe = [['TIPO DI SUB', (TIERS[s.t] || TIERS.t1).nome.toUpperCase()], ['COSTELLAZIONE', c ? c.n.toUpperCase() + (c.ch ? '' : ' (IN FORMAZIONE)') : 'STELLA LIBERA'], ['ACCESA IL', data(s.d)], ['GALASSIA', nomeGal(s.z).toUpperCase()], ['POSIZIONE', posizione(s).toUpperCase()]];
   if ((s.m || 1) > 1) righe.splice(2, 0, ['MESI DI SUB', String(s.m)]);
-  righe.forEach(([a, b], k) => { const y = 610 + k * 72; g.font = "bold 20px 'Space Mono'"; g.fillStyle = '#E7A622'; spaziato(g, a, tx, y, 4); g.font = "bold 30px 'Space Mono'"; g.fillStyle = '#fff6d6'; adatta(g, b, tx, y + 36, 860); });
+  righe.forEach(([a, b], k) => { const y = 600 + k * (righe.length > 5 ? 64 : 72); g.font = "bold 20px 'Space Mono'"; g.fillStyle = '#E7A622'; spaziato(g, a, tx, y, 4); g.font = "bold 30px 'Space Mono'"; g.fillStyle = '#fff6d6'; adatta(g, b, tx, y + 36, 860); });
   // firma
   g.strokeStyle = oro; g.lineWidth = 2; g.beginPath(); g.moveTo(tx - 220, 1030); g.lineTo(tx + 220, 1030); g.stroke();
   g.font = "bold 24px 'Space Mono'"; g.fillStyle = '#E7A622'; g.fillText('BaCCaNo92 · twitch.tv/baccano92', tx, 1070);
@@ -336,12 +358,23 @@ function stellina4(g, x, y, r, col) { g.fillStyle = col; g.beginPath(); g.moveTo
 function leggenda(si) { $('legg').style.display = si ? 'flex' : 'none'; if (si) try { localStorage.setItem('lykarisVisto', '1'); } catch {} }
 // ---------- costellazioni (pannello a sinistra) ----------
 $('latoTitolo').onclick = () => { $('lato').classList.toggle('chiuso'); $('latoTitolo').textContent = $('lato').classList.contains('chiuso') ? '✨ COSTELLAZIONI ▸' : '✨ COSTELLAZIONI ▾'; };
+function vaiCostellazione(ci) {
+  const c = cost[ci]; if (!c) return; fuoco = ci; $('tutte').style.display = 'block'; $('tutteNome').textContent = c.n;
+  const pts = c.m.map(j => stelle[j]).filter(Boolean).map(mondo); if (!pts.length) return;
+  const mx = Math.min(...pts.map(p => p.x)), Mx = Math.max(...pts.map(p => p.x)), my = Math.min(...pts.map(p => p.y)), My = Math.max(...pts.map(p => p.y));
+  const s = Math.min(W * 0.6 / Math.max(60, Mx - mx), H * 0.5 / Math.max(60, My - my), 4);
+  camTo = { x: (mx + Mx) / 2, y: (my + My) / 2 + 10, s };
+  if (W < 760) { $('lato').classList.add('chiuso'); $('latoTitolo').textContent = '✨ COSTELLAZIONI ▸'; }
+}
+function mostraTutte() { fuoco = -1; $('tutte').style.display = 'none'; inquadraTutto(false); }
 function listaCostellazioni() {
-  const l = cost.map((c, ci) => ({ c, ci })).filter(x => x.c.ch).reverse();
-  $('listaCost').innerHTML = l.map(({ c, ci }) => `<div data-c="${ci}">✨ ${esc(c.n)}<small>${c.m.map(j => stelle[j] && stelle[j].n).filter(Boolean).map(esc).join(', ')}</small></div>`).join('') || '<div style="cursor:default;color:#8f8a7f">Ancora nessuna costellazione completa: a 7 stelle si completa!</div>';
-  $('listaCost').querySelectorAll('[data-c]').forEach(d => d.onclick = () => { const c = cost[Number(d.dataset.c)]; camTo = { x: zx(c.z) + c.x, y: c.y + 20, s: 2.4 }; });
+  const f = ($('filtroCost') ? $('filtroCost').value : '').trim().toLowerCase();
+  const l = cost.map((c, ci) => ({ c, ci })).filter(x => x.c.ch).filter(x => !f || x.c.n.toLowerCase().includes(f) || x.c.m.some(j => stelle[j] && stelle[j].n.toLowerCase().includes(f))).reverse();
+  $('listaCost').innerHTML = l.map(({ c, ci }) => `<div data-c="${ci}">✨ ${esc(c.n)}<small>🌌 ${esc(nomeGal(c.z))} · ${c.m.map(j => stelle[j] && stelle[j].n).filter(Boolean).map(esc).join(', ')}</small>${c.st ? `<i>${esc(c.st)}</i>` : ''}</div>`).join('') || '<div style="cursor:default;color:#8f8a7f">Ancora nessuna costellazione completa: a 7 stelle si completa!</div>';
+  $('listaCost').querySelectorAll('[data-c]').forEach(d => d.onclick = () => vaiCostellazione(Number(d.dataset.c)));
 }
 
+document.addEventListener('input', e => { if (e.target.id === 'filtroCost') listaCostellazioni(); });
 // ---------- dati ----------
 async function carica(primaVolta) {
   try {
