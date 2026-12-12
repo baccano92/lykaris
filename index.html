@@ -38,9 +38,15 @@ button:hover { filter: brightness(1.1); }
 #scheda .riga span:first-child { color: #a9a294; }
 #scheda .chiudi { position: absolute; top: 10px; right: 12px; background: none; color: #aaa; padding: 4px 8px; font-size: 18px; }
 #scheda .bottoni { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
-#lato { position: fixed; left: 18px; bottom: 18px; width: min(320px, calc(100% - 36px)); background: var(--vetro); border: 1px solid var(--bordo); border-radius: 16px; padding: 14px 16px; z-index: 2; backdrop-filter: blur(8px); max-height: 46vh; display: flex; flex-direction: column; }
-#lato h2 { font-family: 'Bernoru'; font-weight: normal; font-size: 13px; color: var(--oro); margin: 0 0 8px; letter-spacing: 1px; cursor: pointer; user-select: none; }
-#lato.chiuso #listaCost, #lato.chiuso #filtroCost { display: none; }
+#lato { position: fixed; left: 18px; top: 96px; width: min(330px, calc(100% - 36px)); background: var(--vetro); border: 1px solid var(--bordo); border-radius: 16px; padding: 12px 16px; z-index: 2; backdrop-filter: blur(8px); max-height: calc(100vh - 190px); display: flex; flex-direction: column; }
+#lato h2 { font-family: 'Bernoru'; font-weight: normal; font-size: 15px; color: var(--oro); margin: 0; letter-spacing: 1px; cursor: pointer; user-select: none; text-shadow: 0 0 8px rgba(255,178,30,0.5); }
+#lato .corpo { overflow-y: auto; margin-top: 10px; } #lato.chiuso .corpo { display: none; }
+#lato h3 { font-family: 'Bernoru'; font-weight: normal; font-size: 11px; color: #f5d27a; letter-spacing: 1px; margin: 4px 0 6px; }
+#lato h3.secondo { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--bordo); }
+#listaGal div { padding: 7px 6px; border-radius: 8px; cursor: pointer; font-size: 13px; border-bottom: 1px solid rgba(255,255,255,0.06); } #listaGal div:hover, #listaGal div.attiva, #listaCost div.attiva { background: rgba(231,166,34,0.14); color: var(--crema); }
+#listaGal small { color: #8f8a7f; font-size: 11px; margin-left: 6px; }
+#legendaBox { position: fixed; left: 18px; bottom: 18px; z-index: 2; background: var(--vetro); border: 1px solid var(--bordo); border-radius: 12px; padding: 8px 12px; backdrop-filter: blur(8px); margin: 0; }
+#lato .solo-mobile { display: none; }
 #filtroCost { background: rgba(0,0,0,0.35); border: 1px solid var(--bordo); color: #fff; border-radius: 8px; padding: 7px 10px; font: inherit; font-size: 12px; margin-bottom: 6px; outline: none; }
 #filtroCost:focus { border-color: var(--oro); }
 #tutte { position: fixed; top: 86px; left: 50%; transform: translateX(-50%); z-index: 3; display: none; background: var(--vetro); border: 1px solid var(--bordo); border-radius: 12px; padding: 8px 10px 8px 14px; backdrop-filter: blur(8px); white-space: nowrap; }
@@ -64,7 +70,7 @@ button:hover { filter: brightness(1.1); }
 #legg a { color: var(--oro); } #legg b { color: var(--crema); }
 #legg .chiudi { position: absolute; top: 12px; right: 14px; background: none; color: #aaa; padding: 4px 8px; font-size: 18px; }
 @media (max-width: 760px) { .leggBtn { position: absolute; top: 12px; right: 14px; padding: 6px 10px; font-size: 12px; } #legg .box { padding: 20px 18px; } }
-@media (max-width: 760px) { #tutte { top: auto; bottom: 16px; } h1 { font-size: 19px; } .cerca { min-width: 100%; margin-left: 0; } #lato { bottom: auto; top: 150px; max-height: 34vh; padding: 10px 12px; } #lato.chiuso .legenda { display: none; } #lato h2 { margin: 0; } #lato.chiuso { width: auto; } #aiuto { display: none; } }
+@media (max-width: 760px) { #tutte { top: auto; bottom: 16px; } h1 { font-size: 19px; } .cerca { min-width: 100%; margin-left: 0; } #lato { top: 150px; max-height: 45vh; padding: 10px 12px; } #lato.chiuso { width: auto; } #legendaBox { display: none; } #lato .solo-mobile { display: flex; } #aiuto { display: none; } }
 </style>
 </head>
 <body>
@@ -74,8 +80,13 @@ button:hover { filter: brightness(1.1); }
   <button class="vuoto leggBtn" onclick="leggenda(true)">📜 La leggenda</button>
   <div class="cerca"><input id="q" placeholder="🔍 Cerca il tuo nome Twitch…" autocomplete="off" spellcheck="false"><button id="vai">Trova</button><div id="suggerimenti"></div></div>
 </header>
-<div id="lato" class="chiuso"><h2 id="latoTitolo">✨ COSTELLAZIONI ▸</h2><input id="filtroCost" placeholder="Filtra per nome o per stella…" autocomplete="off" spellcheck="false"><div id="listaCost"></div>
-  <div class="legenda"><span><i style="background:#cfe8ff"></i>Tier 1</span><span><i style="background:#b44dff"></i>Prime</span><span><i style="background:#ffcc33"></i>Tier 2</span><span><i style="background:#ff5050"></i>Tier 3</span><span><i style="background:linear-gradient(90deg,#f66,#fd6,#6f8,#6df,#b6f)"></i>Rara</span></div></div>
+<div id="lato"><h2 id="latoTitolo">🔍 FILTRO ▾</h2>
+  <div class="corpo">
+    <h3>🌌 GALASSIE</h3><div id="listaGal"></div>
+    <h3 class="secondo">✨ COSTELLAZIONI</h3><input id="filtroCost" placeholder="Cerca costellazione o stella…" autocomplete="off" spellcheck="false" style="width:100%"><div id="listaCost"></div>
+    <div class="legenda solo-mobile"><span><i style="background:#cfe8ff"></i>Tier 1</span><span><i style="background:#b44dff"></i>Prime</span><span><i style="background:#ffcc33"></i>Tier 2</span><span><i style="background:#ff5050"></i>Tier 3</span><span><i style="background:linear-gradient(90deg,#f66,#fd6,#6f8,#6df,#b6f)"></i>Rara</span></div>
+  </div></div>
+<div id="legendaBox" class="legenda"><span><i style="background:#cfe8ff"></i>Tier 1</span><span><i style="background:#b44dff"></i>Prime</span><span><i style="background:#ffcc33"></i>Tier 2</span><span><i style="background:#ff5050"></i>Tier 3</span><span><i style="background:linear-gradient(90deg,#f66,#fd6,#6f8,#6df,#b6f)"></i>Rara</span></div>
 <div id="scheda"><button class="chiudi" onclick="chiudiScheda()">✕</button><div class="sotto" id="sCosa">LA STELLA DI</div><div class="nome" id="sNome"></div><div id="sRighe"></div>
   <div class="bottoni"><button onclick="certificato()">⬇ SCARICA IL CERTIFICATO</button><button class="vuoto" onclick="condividi()">🔗 Condividi</button></div></div>
 <div id="vuoto"><div><h1>LYKARIS</h1><p>Il cielo si sta ancora accendendo… torna presto!</p></div></div>
@@ -177,8 +188,9 @@ function inquadraTutto(subito) {
   else {
     const mx = Math.min(...pts.map(p => p.x)), Mx = Math.max(...pts.map(p => p.x)), my = Math.min(...pts.map(p => p.y)), My = Math.max(...pts.map(p => p.y));
     const alto = W < 760 ? 260 : 150, basso = W < 760 ? 40 : 60, lati = W < 760 ? 30 : 120;   // spazio per scritte e riquadri
-    const s = Math.min((W - lati * 2) / Math.max(80, Mx - mx + 60), (H - alto - basso) / Math.max(80, My - my + 80), 3.2);
-    t = { x: (mx + Mx) / 2, y: (my + My) / 2 - (alto - basso) / 2 / s, s };
+    const pan = W >= 760 && $('lato') && !$('lato').classList.contains('chiuso') ? 350 : 0;   // il riquadro FILTRO a sinistra
+    const s = Math.min((W - pan - lati * 2) / Math.max(80, Mx - mx + 60), (H - alto - basso) / Math.max(80, My - my + 80), 3.2);
+    t = { x: (mx + Mx) / 2 - pan / 2 / s, y: (my + My) / 2 - (alto - basso) / 2 / s, s };
   }
   if (subito) cam = t; else camTo = t;
 }
@@ -205,11 +217,11 @@ function disegna(ts) {
   // nome della galassia sopra ogni isola di stelle
   zone.forEach(z => { const ys = stelle.filter(s => s && s.z === z).map(s => s.y); if (!ys.length) return;
     const p = schermo({ x: zx(z) + WW / 2, y: Math.min(...ys) }), px = Math.round(Math.max(11, Math.min(26, 17 * k)));
-    ctx.globalAlpha = fuoco >= 0 ? 0.35 : 0.85; ctx.textAlign = 'center'; ctx.font = `${px}px Bernoru, 'Arial Black', sans-serif`;
+    ctx.globalAlpha = fuoco >= 0 || (fuocoZ >= 0 && fuocoZ !== z) ? 0.35 : 0.95; ctx.textAlign = 'center'; ctx.font = `${px}px Bernoru, 'Arial Black', sans-serif`;
     ctx.shadowColor = '#FFB21E'; ctx.shadowBlur = 12; ctx.fillStyle = '#f5d27a'; ctx.fillText('GALASSIA DI ' + nomeGal(z).toUpperCase(), p.x, p.y - Math.max(30, 46 * k)); ctx.shadowBlur = 0; ctx.globalAlpha = 1; });
   // linee e nomi delle costellazioni
   cost.forEach((c, ci) => {
-    const chiusa = c.ch; ctx.globalAlpha = fuoco >= 0 && fuoco !== ci ? 0.15 : 1;
+    const chiusa = c.ch; ctx.globalAlpha = (fuoco >= 0 && fuoco !== ci) || (fuocoZ >= 0 && c.z !== fuocoZ) ? 0.15 : 1;
     for (const [a, b] of c.l) { const A = stelle[a], B = stelle[b]; if (!A || !B) continue; const pa = schermo(mondo(A)), pb = schermo(mondo(B));
       ctx.strokeStyle = chiusa ? (A.sp && B.sp ? 'rgba(245,210,122,0.18)' : 'rgba(245,210,122,0.55)') : 'rgba(200,220,255,0.28)'; ctx.lineWidth = Math.max(0.8, 1.4 * Math.min(2, k));
       ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y); ctx.stroke(); }
@@ -222,7 +234,7 @@ function disegna(ts) {
   stelle.forEach((s, i) => { if (!s) return; const T = TIERS[s.t] || TIERS.t1, p = schermo(mondo(s));
     if (p.x < -60 || p.y < -60 || p.x > W + 60 || p.y > H + 60) return;
     const cresce = 1 + Math.min(Math.max((s.m || 1) - 1, 0), 24) / 24 * 0.7, r = T.r * r0 * cresce * (1 + 0.12 * Math.sin(now / 600 + i));
-    const dim = fuoco >= 0 && s.c !== fuoco ? 0.18 : 1;
+    const dim = (fuoco >= 0 && s.c !== fuoco) || (fuocoZ >= 0 && s.z !== fuocoZ) ? 0.18 : 1;
     stella(p.x, p.y, r, colore(s, i), s.sp, s.r && D.op.rare ? { alone: 0.6, nucleo: '#fff' } : T, dim);
     if ((s.m || 1) >= 12 && !s.sp) { ctx.globalAlpha = 0.7; ctx.strokeStyle = '#ffd36b'; ctx.lineWidth = Math.max(1, r * 0.22); ctx.beginPath(); ctx.arc(p.x, p.y, r * 1.9, 0, 6.283); ctx.stroke(); ctx.globalAlpha = 1; }
     const nomeSi = fuoco >= 0 ? s.c === fuoco : k > 1.15;
@@ -275,7 +287,7 @@ function posizione(s) {   // coordinate "da astronomi" inventate ma fisse per og
 }
 function scegli(i, vola) {
   const s = stelle[i]; if (!s) return; scelta = i; sceltaT = performance.now();
-  if (vola && fuoco >= 0 && s.c !== fuoco) { fuoco = -1; $('tutte').style.display = 'none'; }
+  if (vola && ((fuoco >= 0 && s.c !== fuoco) || (fuocoZ >= 0 && s.z !== fuocoZ))) { fuoco = -1; fuocoZ = -1; $('tutte').style.display = 'none'; listaCostellazioni(); }
   if (vola) { const p = mondo(s); camTo = { x: p.x, y: p.y, s: Math.max(cam.s, 2.2) }; }
   const c = s.c !== null && s.c !== undefined ? cost[s.c] : null;
   $('sCosa').textContent = s.r && D.op.rare ? '✦ STELLA RARA DI ✦' : 'LA STELLA DI';
@@ -357,20 +369,26 @@ function stellina4(g, x, y, r, col) { g.fillStyle = col; g.beginPath(); g.moveTo
 
 function leggenda(si) { $('legg').style.display = si ? 'flex' : 'none'; if (si) try { localStorage.setItem('lykarisVisto', '1'); } catch {} }
 // ---------- costellazioni (pannello a sinistra) ----------
-$('latoTitolo').onclick = () => { $('lato').classList.toggle('chiuso'); $('latoTitolo').textContent = $('lato').classList.contains('chiuso') ? '✨ COSTELLAZIONI ▸' : '✨ COSTELLAZIONI ▾'; };
+function apriFiltro(si) { $('lato').classList.toggle('chiuso', !si); $('latoTitolo').textContent = si ? '🔍 FILTRO ▾' : '🔍 FILTRO ▸'; }
+$('latoTitolo').onclick = () => apriFiltro($('lato').classList.contains('chiuso'));
+if (innerWidth < 760) apriFiltro(false);
+let fuocoZ = -1;   // galassia scelta dal filtro
+function zoomSu(pts, f) { if (!pts.length) return; const mx = Math.min(...pts.map(p => p.x)), Mx = Math.max(...pts.map(p => p.x)), my = Math.min(...pts.map(p => p.y)), My = Math.max(...pts.map(p => p.y));
+  const s = Math.min(W * f / Math.max(60, Mx - mx), H * 0.55 / Math.max(60, My - my), 4); camTo = { x: (mx + Mx) / 2, y: (my + My) / 2 + 10, s }; }
+function vaiGalassia(z) { fuoco = -1; fuocoZ = z; $('tutte').style.display = 'block'; $('tutteNome').textContent = 'Galassia di ' + nomeGal(z);
+  zoomSu(stelle.filter(s => s && s.z === z).map(mondo), 0.55); if (W < 760) apriFiltro(false); listaCostellazioni(); }
 function vaiCostellazione(ci) {
-  const c = cost[ci]; if (!c) return; fuoco = ci; $('tutte').style.display = 'block'; $('tutteNome').textContent = c.n;
-  const pts = c.m.map(j => stelle[j]).filter(Boolean).map(mondo); if (!pts.length) return;
-  const mx = Math.min(...pts.map(p => p.x)), Mx = Math.max(...pts.map(p => p.x)), my = Math.min(...pts.map(p => p.y)), My = Math.max(...pts.map(p => p.y));
-  const s = Math.min(W * 0.6 / Math.max(60, Mx - mx), H * 0.5 / Math.max(60, My - my), 4);
-  camTo = { x: (mx + Mx) / 2, y: (my + My) / 2 + 10, s };
-  if (W < 760) { $('lato').classList.add('chiuso'); $('latoTitolo').textContent = '✨ COSTELLAZIONI ▸'; }
+  const c = cost[ci]; if (!c) return; fuoco = ci; fuocoZ = -1; $('tutte').style.display = 'block'; $('tutteNome').textContent = c.n;
+  zoomSu(c.m.map(j => stelle[j]).filter(Boolean).map(mondo), 0.6); if (W < 760) apriFiltro(false); listaCostellazioni();
 }
-function mostraTutte() { fuoco = -1; $('tutte').style.display = 'none'; inquadraTutto(false); }
+function mostraTutte() { fuoco = -1; fuocoZ = -1; listaCostellazioni(); $('tutte').style.display = 'none'; inquadraTutto(false); }
 function listaCostellazioni() {
+  const gz = zone.filter(z => stelle.some(s => s && s.z === z));
+  $('listaGal').innerHTML = gz.map(z => `<div data-z="${z}" class="${fuocoZ === z ? 'attiva' : ''}">🌌 ${esc(nomeGal(z))}<small>${stelle.filter(s => s && s.z === z && !s.sp).length} stelle · ${cost.filter(c => c.ch && c.z === z).length} costellazioni</small></div>`).join('');
+  $('listaGal').querySelectorAll('[data-z]').forEach(d => d.onclick = () => vaiGalassia(Number(d.dataset.z)));
   const f = ($('filtroCost') ? $('filtroCost').value : '').trim().toLowerCase();
   const l = cost.map((c, ci) => ({ c, ci })).filter(x => x.c.ch).filter(x => !f || x.c.n.toLowerCase().includes(f) || x.c.m.some(j => stelle[j] && stelle[j].n.toLowerCase().includes(f))).reverse();
-  $('listaCost').innerHTML = l.map(({ c, ci }) => `<div data-c="${ci}">✨ ${esc(c.n)}<small>🌌 ${esc(nomeGal(c.z))} · ${c.m.map(j => stelle[j] && stelle[j].n).filter(Boolean).map(esc).join(', ')}</small>${c.st ? `<i>${esc(c.st)}</i>` : ''}</div>`).join('') || '<div style="cursor:default;color:#8f8a7f">Ancora nessuna costellazione completa: a 7 stelle si completa!</div>';
+  $('listaCost').innerHTML = l.map(({ c, ci }) => `<div data-c="${ci}" class="${fuoco === ci ? 'attiva' : ''}">✨ ${esc(c.n)}<small>🌌 ${esc(nomeGal(c.z))} · ${c.m.map(j => stelle[j] && stelle[j].n).filter(Boolean).map(esc).join(', ')}</small>${c.st ? `<i>${esc(c.st)}</i>` : ''}</div>`).join('') || '<div style="cursor:default;color:#8f8a7f">Ancora nessuna costellazione completa: a 7 stelle si completa!</div>';
   $('listaCost').querySelectorAll('[data-c]').forEach(d => d.onclick = () => vaiCostellazione(Number(d.dataset.c)));
 }
 
