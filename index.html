@@ -52,10 +52,12 @@ button:hover { filter: brightness(1.1); }
 .legenda i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
 #legg { position: fixed; inset: 0; z-index: 5; display: none; align-items: center; justify-content: center; background: rgba(3,3,8,0.75); backdrop-filter: blur(4px); padding: 18px; }
 #legg .box { position: relative; max-width: 620px; max-height: 88vh; overflow-y: auto; background: var(--vetro); border: 1px solid var(--bordo); border-radius: 18px; padding: 26px 28px; box-shadow: 0 10px 50px rgba(0,0,0,0.7); line-height: 1.65; }
-#legg p { margin: 0 0 12px; } #legg h3 { font-family: 'Bernoru'; font-weight: normal; color: var(--oro); font-size: 14px; letter-spacing: 1px; margin: 18px 0 8px; }
+#legg p { margin: 0 0 14px; font-size: 14.5px; } #legg p.cap::first-letter { font-family: 'Bernoru'; font-size: 34px; color: var(--oro); float: left; line-height: 1; margin: 4px 8px 0 0; text-shadow: 0 0 10px #FFB21E; }
+#legg p.grande { text-align: center; font-family: Georgia, serif; font-style: italic; font-size: 20px; color: #f5d27a; text-shadow: 0 0 12px rgba(255,178,30,0.6); margin: 18px 0; }
+#legg .nome-orig { border-top: 1px solid var(--bordo); border-bottom: 1px solid var(--bordo); padding: 10px 0; margin: 18px 0 4px; font-size: 12.5px; color: #bdb7a8; text-align: center; } #legg h3 { font-family: 'Bernoru'; font-weight: normal; color: var(--oro); font-size: 14px; letter-spacing: 1px; margin: 18px 0 8px; }
 #legg a { color: var(--oro); } #legg b { color: var(--crema); }
 #legg .chiudi { position: absolute; top: 12px; right: 14px; background: none; color: #aaa; padding: 4px 8px; font-size: 18px; }
-@media (max-width: 760px) { .leggBtn { order: 3; padding: 8px 10px; } #legg .box { padding: 20px 18px; } }
+@media (max-width: 760px) { .leggBtn { position: absolute; top: 12px; right: 14px; padding: 6px 10px; font-size: 12px; } #legg .box { padding: 20px 18px; } }
 @media (max-width: 760px) { h1 { font-size: 19px; } .cerca { min-width: 100%; margin-left: 0; } #lato { bottom: auto; top: 150px; max-height: 34vh; padding: 10px 12px; } #lato.chiuso .legenda { display: none; } #lato h2 { margin: 0; } #lato.chiuso { width: auto; } #aiuto { display: none; } }
 </style>
 </head>
@@ -73,11 +75,16 @@ button:hover { filter: brightness(1.1); }
 <div id="vuoto"><div><h1>LYKARIS</h1><p>Il cielo si sta ancora accendendo… torna presto!</p></div></div>
 <div id="legg" onclick="if(event.target===this)leggenda(false)"><div class="box">
   <button class="chiudi" onclick="leggenda(false)">✕</button>
-  <div class="sotto">LA LEGGENDA DI</div><h1 style="font-size:34px;margin:2px 0 14px">LYKARIS</h1>
-  <p><b>Da dove viene il nome.</b> Dal greco antico <b>lýkos</b>, «lupo», con la finale delle stelle più antiche, come <i>Polaris</i>. Lykaris è <b>il cielo del lupo</b>.</p>
-  <p>Si racconta che in una notte senza luna un lupo salì sulla montagna più alta e ululò così forte che il cielo si crepò. Ogni ululato rimase lassù, acceso: <b>ogni ululato diventò una stella</b>.</p>
-  <p>Da quella notte il branco non è mai più stato solo. Ogni lupo che entra nel branco accende la sua stella, col suo nome, nel cielo di Lykaris. Le stelle che si cercano si uniscono in costellazioni e, quando sono in sette, il cielo dà loro un nome che nessuno aveva mai sentito.</p>
-  <p>E se un lupo si allontana, la sua stella si affievolisce… ma <b>non si spegne mai del tutto</b>. Resta lì, al suo posto, ad aspettare che torni.</p>
+  <div class="sotto">LA LEGGENDA DI</div><h1 style="font-size:34px;margin:2px 0 18px">LYKARIS</h1>
+  <p class="cap">Prima delle stelle, il cielo era un mare nero e muto. Non c'era una luna a indicare la strada, né un fuoco lontano all'orizzonte: solo il vento, e un silenzio che si posava su ogni cosa come neve.</p>
+  <p>In quella notte senza fine viveva un branco. Lupi grigi, magri e testardi, che camminavano spalla a spalla per non perdersi nel buio. Il più vecchio di loro, un lupo dal pelo color cenere che tutti chiamavano <b>Lykar</b>, custodiva una cosa che gli altri avevano dimenticato: <i>il buio non è mai per sempre.</i></p>
+  <p>Una notte Lykar salì da solo sulla montagna più alta del mondo. Arrivato in cima alzò il muso verso il nulla, e ululò. Ululò per chi si era perso, per chi non era ancora arrivato, per chi un giorno sarebbe tornato. Ululò così forte e così a lungo che il cielo, per la prima volta, rispose: si crepò come ghiaccio sottile, e da quella crepa filtrò una luce.</p>
+  <p class="grande">La prima stella.</p>
+  <p>Il branco la vide dalla valle, e capì. Uno dopo l'altro i lupi salirono la montagna, e ognuno lanciò il suo ululato. E ogni ululato rimase lassù, acceso, con il nome di chi l'aveva gridato. Fu così che il cielo smise di essere vuoto. I lupi lo chiamarono <b>Lykaris</b>: il cielo del lupo.</p>
+  <p>Da allora la legge del branco non è mai cambiata. Ogni lupo che si unisce accende la sua stella. Le stelle che si cercano si avvicinano e si legano con fili di luce, e quando sono in sette il cielo sussurra loro un nome che nessuno aveva mai sentito prima.</p>
+  <p>E quando un lupo si allontana, la sua stella non muore. Si fa piccola, quasi invisibile, ma resta lì, nel suo angolo di buio, a tenergli il posto. Perché a Lykaris nessuno viene dimenticato.</p>
+  <p class="grande">Si aspetta soltanto che torni a casa.</p>
+  <div class="nome-orig"><b>IL NOME</b><br>Dal greco antico <b>lýkos</b>, «lupo», con il finale delle stelle più antiche, come <i>Polaris</i>.</div>
   <h3>✦ COME FUNZIONA</h3>
   <p>▸ Ogni sub al canale <a href="https://twitch.tv/baccano92" target="_blank" rel="noopener">BaCCaNo92</a> accende una stella col tuo nome, e resta per sempre.<br>
   ▸ Il colore dipende dalla sub: <span style="color:#cfe8ff">bianca Tier 1</span>, <span style="color:#c77dff">viola Prime</span>, <span style="color:#ffcc33">oro Tier 2</span>, <span style="color:#ff6b6b">rossa Tier 3</span>.<br>
@@ -100,7 +107,43 @@ const WW = 600, WH = 1000, SPAZIO = 120;   // ogni zona è un "pezzo di cielo" 6
 const TIERS = { t1: { col: '#cfe8ff', r: 5, nome: 'Tier 1' }, prime: { col: '#b44dff', r: 5.5, nome: 'Prime', alone: 0.7, nucleo: '#f3e2ff' }, t2: { col: '#ffcc33', r: 6.5, nome: 'Tier 2' }, t3: { col: '#ff5050', r: 8, nome: 'Tier 3' } };
 let D = null, stelle = [], cost = [], zone = [], dpr = 1, W = 0, H = 0;
 let cam = { x: 0, y: 0, s: 1 }, camTo = null, scelta = -1, sceltaT = 0, now = 0;
-const sfondo = []; for (let i = 0; i < 700; i++) sfondo.push({ x: Math.random(), y: Math.random(), r: Math.random() * 1.2 + 0.2, p: Math.random() * 6.28 });
+// ---------- cielo "vero" di sfondo: via lattea, nebulose, migliaia di stelline coi colori veri ----------
+let fondo = null; const brilla = [];
+function creaFondo() {
+  let seme = 92; const rnd = () => ((seme = (seme * 1664525 + 1013904223) >>> 0) / 4294967296);
+  const gau = () => (rnd() + rnd() + rnd() + rnd() - 2) / 2;   // più o meno a campana
+  const w = W, h = H, c = document.createElement('canvas'); c.width = w * dpr; c.height = h * dpr; const g = c.getContext('2d'); g.scale(dpr, dpr);
+  const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#04040b'); gr.addColorStop(0.5, '#080716'); gr.addColorStop(1, '#0b0718'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  // la via lattea: una fascia storta che attraversa lo schermo
+  const ang = -0.42, cx = w * 0.5, cy = h * 0.55, L = Math.hypot(w, h), larg = Math.min(w, h) * 0.2;
+  const banda = (t, o) => ({ x: cx + Math.cos(ang) * t - Math.sin(ang) * o, y: cy + Math.sin(ang) * t + Math.cos(ang) * o });
+  g.globalCompositeOperation = 'lighter';
+  const nebbia = [['#3a4a8a', 0.05], ['#6a3a8a', 0.045], ['#8a5a3a', 0.03], ['#2a6a8a', 0.035]];
+  for (let k = 0; k < 90; k++) { const p = banda((rnd() - 0.5) * L, gau() * larg * 0.9), r = larg * (0.5 + rnd() * 1.1), [col, al] = nebbia[(rnd() * nebbia.length) | 0];
+    const n = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, r); n.addColorStop(0, hexA(col, al)); n.addColorStop(1, hexA(col, 0)); g.fillStyle = n; g.beginPath(); g.arc(p.x, p.y, r, 0, 6.283); g.fill(); }
+  // qualche nebulosa colorata lontana
+  for (let k = 0; k < 5; k++) { const x = rnd() * w, y = rnd() * h, r = 120 + rnd() * 260, col = ['#5a2a7a', '#2a4a8a', '#7a2a4a', '#2a6a6a'][k % 4];
+    const n = g.createRadialGradient(x, y, 0, x, y, r); n.addColorStop(0, hexA(col, 0.09)); n.addColorStop(0.5, hexA(col, 0.04)); n.addColorStop(1, hexA(col, 0)); g.fillStyle = n; g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill(); }
+  // polvere scura in mezzo alla via lattea
+  g.globalCompositeOperation = 'source-over';
+  for (let k = 0; k < 40; k++) { const p = banda((rnd() - 0.5) * L, gau() * larg * 0.35), r = larg * (0.15 + rnd() * 0.4);
+    const n = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, r); n.addColorStop(0, 'rgba(3,2,8,0.35)'); n.addColorStop(1, 'rgba(3,2,8,0)'); g.fillStyle = n; g.beginPath(); g.arc(p.x, p.y, r, 0, 6.283); g.fill(); }
+  // stelline coi colori veri delle stelle (azzurre, bianche, gialle, arancio)
+  const colori = ['#9bb0ff', '#aabfff', '#cad7ff', '#f8f7ff', '#fff4ea', '#ffe9c4', '#ffd2a1', '#ffcc6f'];
+  const quante = Math.round(w * h / 200);
+  g.globalCompositeOperation = 'lighter';
+  for (let k = 0; k < quante; k++) {
+    const nellaBanda = rnd() < 0.55, p = nellaBanda ? banda((rnd() - 0.5) * L, gau() * larg * 0.8) : { x: rnd() * w, y: rnd() * h };
+    const lum = Math.pow(rnd(), 6), r = 0.2 + lum * 1.1, col = colori[(rnd() * colori.length) | 0];
+    g.globalAlpha = (0.12 + lum * 0.6) * (nellaBanda ? 1 : 0.8); g.fillStyle = col; g.beginPath(); g.arc(p.x, p.y, r, 0, 6.283); g.fill();
+    if (lum > 0.7) { const a = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 6); a.addColorStop(0, hexA(col, 0.22)); a.addColorStop(1, hexA(col, 0)); g.globalAlpha = 1; g.fillStyle = a; g.beginPath(); g.arc(p.x, p.y, r * 6, 0, 6.283); g.fill(); }
+    if (lum > 0.95) { g.globalAlpha = 0.3; g.strokeStyle = col; g.lineWidth = 0.6; g.beginPath(); g.moveTo(p.x - r * 7, p.y); g.lineTo(p.x + r * 7, p.y); g.moveTo(p.x, p.y - r * 7); g.lineTo(p.x, p.y + r * 7); g.stroke(); }
+  }
+  g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+  fondo = c;
+  // stelline che scintillano davvero (poche, sopra al fondo)
+  brilla.length = 0; for (let k = 0; k < Math.round(w * h / 9000); k++) brilla.push({ x: rnd() * w, y: rnd() * h, r: 0.6 + rnd() * 0.9, p: rnd() * 6.28, v: 500 + rnd() * 1400, c: colori[(rnd() * colori.length) | 0] });
+}
 
 function hexA(h, a) { const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; }
 function hsl(h) { const n = parseInt(h.slice(1), 16); let r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
@@ -138,9 +181,9 @@ function stella(x, y, r, col, spenta, T) {
 function disegna(ts) {
   now = ts;
   if (camTo) { const k = 0.09; cam.x += (camTo.x - cam.x) * k; cam.y += (camTo.y - cam.y) * k; cam.s += (camTo.s - cam.s) * k; if (Math.abs(camTo.s - cam.s) < 0.001 && Math.hypot(camTo.x - cam.x, camTo.y - cam.y) < 0.5) camTo = null; }
-  const g0 = ctx.createRadialGradient(W / 2, H * 1.1, 0, W / 2, H * 1.1, Math.max(W, H)); g0.addColorStop(0, '#1d1033'); g0.addColorStop(0.6, '#09081a'); g0.addColorStop(1, '#05050c');
-  ctx.fillStyle = g0; ctx.fillRect(0, 0, W, H);
-  for (const p of sfondo) { ctx.globalAlpha = 0.25 + 0.25 * Math.sin(now / 1100 + p.p); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(p.x * W, p.y * H, p.r, 0, 6.283); ctx.fill(); }
+  if (!fondo || fondo.width !== Math.round(W * dpr) || fondo.height !== Math.round(H * dpr)) creaFondo();
+  ctx.drawImage(fondo, 0, 0, W, H);
+  for (const p of brilla) { const t = Math.sin(now / p.v + p.p); if (t < 0.2) continue; ctx.globalAlpha = (t - 0.2) * 0.6; ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill(); }
   ctx.globalAlpha = 1;
   if (!D) { requestAnimationFrame(disegna); return; }
   const k = cam.s;
