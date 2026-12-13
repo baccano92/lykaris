@@ -235,6 +235,24 @@ function stella(x, y, r, col, spenta, T, dim) {
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, gr, 0, 6.283); ctx.fill();
   ctx.fillStyle = spenta ? '#888' : ((T && T.nucleo) || '#fff'); ctx.beginPath(); ctx.arc(x, y, r * 0.6, 0, 6.283); ctx.fill(); ctx.globalAlpha = 1;
 }
+// ✦ MECENATI: chi dona (sub regalate, PayPal, bits) ha la stella coi RAGGI, ognuno coi suoi (colore, numero, verso, ritmo)
+function hashNome(n) { let h = 2166136261; for (const ch of String(n || '').toLowerCase()) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; }
+function raggi(c, x, y, r, s, t, a0) {
+  const liv = Math.min(4, s.ra || 0); if (!liv) return;
+  const h = hashNome(s.n || s.nome), hue = h % 360, col = daHsl(hue, 90, 70), col2 = daHsl((hue + 40) % 360, 95, 82);
+  const n = [0, 4, 6, 8, 10][liv], verso = h & 1 ? 1 : -1, rot = (h % 628) / 100 + verso * t / (9000 + (h % 5000)), L0 = r * (3.2 + liv * 1.3);
+  c.save(); c.globalCompositeOperation = 'lighter';
+  for (let k = 0; k < n; k++) {
+    const a = rot + k * 6.2832 / n, lungo = k % 2 === 0, L = L0 * (lungo ? 1 : 0.55) * (1 + 0.18 * Math.sin(t / (380 + (h % 300)) + k * 1.7 + h)), w = r * (lungo ? 0.42 : 0.3);
+    const ex = x + Math.cos(a) * L, ey = y + Math.sin(a) * L, px = -Math.sin(a) * w, py = Math.cos(a) * w;
+    const g = c.createLinearGradient(x, y, ex, ey); g.addColorStop(0, 'rgba(255,255,255,0.95)'); g.addColorStop(0.25, hexA(lungo ? col : col2, 0.85)); g.addColorStop(1, hexA(col, 0));
+    c.globalAlpha = a0; c.fillStyle = g; c.beginPath(); c.moveTo(x + px, y + py); c.lineTo(ex, ey); c.lineTo(x - px, y - py); c.closePath(); c.fill();
+  }
+  if (liv >= 2) { const g = c.createRadialGradient(x, y, 0, x, y, r * 2.4); g.addColorStop(0, hexA(col2, 0.55)); g.addColorStop(1, hexA(col, 0)); c.globalAlpha = a0; c.fillStyle = g; c.beginPath(); c.arc(x, y, r * 2.4, 0, 6.283); c.fill(); }
+  if (liv >= 3) for (let k = 0; k < liv; k++) { const a = -rot * 1.6 + k * 6.2832 / liv, d = L0 * 0.75, q = 0.5 + 0.5 * Math.sin(t / 260 + k * 2 + h);   // scintille che girano attorno
+    c.globalAlpha = a0 * q; c.fillStyle = '#ffffff'; c.beginPath(); c.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, Math.max(0.8, r * 0.22), 0, 6.283); c.fill(); }
+  c.restore(); c.globalAlpha = 1;
+}
 // ---------- LA NASCITA DEL CIELO: le stelle si accendono una dopo l'altra, dalla prima a oggi ----------
 let nascita = null;
 function vediNascita() {
@@ -282,7 +300,8 @@ function disegna(ts) {
     if (p.x < -60 || p.y < -60 || p.x > W + 60 || p.y > H + 60) return;
     const cresce = 1 + Math.min(Math.max((s.m || 1) - 1, 0), 24) / 24 * 0.7, r = T.r * r0 * cresce * (1 + 0.12 * Math.sin(now / 600 + i));
     const dim = (fuoco >= 0 && s.c !== fuoco) || (fuocoZ >= 0 && s.z !== fuocoZ) ? 0.18 : 1;
-    stella(p.x, p.y, r * (appena < 2 ? 1.8 - appena * 0.35 : 1), colore(s, i), nascita ? false : s.sp, s.r && D.op.rare ? { alone: 0.6, nucleo: '#fff' } : T, dim);
+    const spS = nascita ? false : s.sp; if (s.ra && !spS) raggi(ctx, p.x, p.y, r, s, now, dim);
+    stella(p.x, p.y, r * (appena < 2 ? 1.8 - appena * 0.35 : 1), colore(s, i), spS, s.r && D.op.rare ? { alone: 0.6, nucleo: '#fff' } : s.ra && !spS ? { r: T.r, alone: 0.15, nucleo: '#fff' } : T, dim);
     if (nascita && appena < 1) { ctx.globalAlpha = 0.8; ctx.strokeStyle = colore(s, i); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.x, p.y, r * 4, 0, 6.283); ctx.stroke(); ctx.globalAlpha = 1; }
     if ((s.m || 1) >= 12 && !s.sp) { ctx.globalAlpha = 0.7; ctx.strokeStyle = '#ffd36b'; ctx.lineWidth = Math.max(1, r * 0.22); ctx.beginPath(); ctx.arc(p.x, p.y, r * 1.9, 0, 6.283); ctx.stroke(); ctx.globalAlpha = 1; }
     const nomeSi = nascita ? nataDa < 2000 : fuoco >= 0 ? s.c === fuoco : fuocoZ >= 0 ? s.z === fuocoZ : k > 1.15;
@@ -338,9 +357,9 @@ function scegli(i, vola) {
   const s = stelle[i]; if (!s) return; scelta = i; sceltaT = performance.now();
   if (vola && ((fuoco >= 0 && s.c !== fuoco) || (fuocoZ >= 0 && s.z !== fuocoZ))) { fuoco = -1; fuocoZ = -1; $('tutte').style.display = 'none'; listaCostellazioni(); }
   const c = s.c !== null && s.c !== undefined ? cost[s.c] : null;
-  $('sCosa').textContent = s.r && D.op.rare ? '✦ STELLA RARA DI ✦' : 'LA STELLA DI';
+  $('sCosa').textContent = s.r && D.op.rare ? '✦ STELLA RARA DI ✦' : s.ra ? '✦ LA STELLA DEL MECENATE ✦' : 'LA STELLA DI';
   $('sNome').textContent = s.n;
-  const righe = [['Tipo di sub', (TIERS[s.t] || TIERS.t1).nome], ['Costellazione', c ? (c.ch ? '✨ ' + c.n : c.n + ` (in formazione ${c.m.length}/${c.d || 7})`) : 'Stella libera'],
+  const righe = [s.mc ? ['Tipo', '✦ Mecenate'] : ['Tipo di sub', (TIERS[s.t] || TIERS.t1).nome + (s.ra ? ' · ✦ mecenate' : '')], ['Costellazione', c ? (c.ch ? '✨ ' + c.n : c.n + ` (in formazione ${c.m.length}/${c.d || 7})`) : 'Stella libera'],
     ['Accesa il', data(s.d)], ['Stato', s.sp ? '🌑 Spenta (torna sub per riaccenderla)' : '⭐ Accesa'], ['Galassia', '🌌 ' + nomeGal(s.z)], ['Posizione', posizione(s)]];
   if ((s.m || 1) > 1) righe.splice(3, 0, ['Mesi di sub', s.m + (s.m >= 12 ? ' 🎉' : '')]);
   $('sRighe').innerHTML = righe.map(([a, b]) => `<div class="riga"><span>${a}</span><span>${esc(b)}</span></div>`).join('') + (c && c.ch && c.st ? `<div class="storia">📜 ${esc(c.st)}</div>` : '');
@@ -400,6 +419,7 @@ async function certificato() {
   g.fillStyle = alone; g.beginPath(); g.arc(sx, sy, 230, 0, 6.283); g.fill();
   g.strokeStyle = hexA(col, 0.6); g.lineWidth = 2; for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4 + 0.2, L = k % 2 ? 120 : 200; g.beginPath(); g.moveTo(sx + Math.cos(a) * 30, sy + Math.sin(a) * 30); g.lineTo(sx + Math.cos(a) * L, sy + Math.sin(a) * L); g.stroke(); }
   g.fillStyle = '#fff'; g.beginPath(); g.arc(sx, sy, 16, 0, 6.283); g.fill();
+  if (s.ra) { raggi(g, sx, sy, 34, s, 1234, 1); g.fillStyle = '#fff'; g.beginPath(); g.arc(sx, sy, 16, 0, 6.283); g.fill(); }
   if (s.r && D.op.rare) { g.strokeStyle = '#ffffff'; g.lineWidth = 3; g.beginPath(); g.ellipse(sx, sy, 90, 34, -0.35, 0, 6.283); g.stroke(); for (let k = 0; k < 3; k++) stellina4(g, sx + Math.cos(k * 2.1) * 90, sy + Math.sin(k * 2.1) * 34, 7, '#fff'); }
   if ((s.m || 1) >= 12) { g.strokeStyle = '#ffd36b'; g.lineWidth = 5; g.beginPath(); g.arc(sx, sy, 48, 0, 6.283); g.stroke(); }
   // testo a destra
@@ -407,7 +427,7 @@ async function certificato() {
   g.fillStyle = '#cfc8b8'; g.font = "26px 'Space Mono'"; g.fillText(s.r && D.op.rare ? '✦ Questa STELLA RARA appartiene a ✦' : 'Questa stella appartiene a', tx, 380);
   neon(g, s.n.toUpperCase(), tx, 470, 76, 880);
   g.font = "24px 'Space Mono'"; g.fillStyle = '#cfc8b8'; g.fillText("e brilla per sempre nel cielo di Lykaris, sul canale BaCCaNo92", tx, 525);
-  const righe = [['TIPO DI SUB', (TIERS[s.t] || TIERS.t1).nome.toUpperCase()], ['COSTELLAZIONE', c ? c.n.toUpperCase() + (c.ch ? '' : ' (IN FORMAZIONE)') : 'STELLA LIBERA'], ['ACCESA IL', data(s.d)], ['GALASSIA', nomeGal(s.z).toUpperCase()], ['POSIZIONE', posizione(s).toUpperCase()]];
+  const righe = [s.mc ? ['TIPO', '✦ MECENATE'] : ['TIPO DI SUB', (TIERS[s.t] || TIERS.t1).nome.toUpperCase() + (s.ra ? ' · ✦ MECENATE' : '')], ['COSTELLAZIONE', c ? c.n.toUpperCase() + (c.ch ? '' : ' (IN FORMAZIONE)') : 'STELLA LIBERA'], ['ACCESA IL', data(s.d)], ['GALASSIA', nomeGal(s.z).toUpperCase()], ['POSIZIONE', posizione(s).toUpperCase()]];
   if ((s.m || 1) > 1) righe.splice(2, 0, ['MESI DI SUB', String(s.m)]);
   if (s.de) { g.font = "italic 30px Georgia, serif"; g.fillStyle = '#f5d27a'; adatta(g, '«' + s.de + '»', tx, 578, 900); }
   righe.forEach(([a, b], k) => { const y = (s.de ? 630 : 600) + k * (s.de ? 60 : righe.length > 5 ? 64 : 72); g.font = "bold 20px 'Space Mono'"; g.fillStyle = '#E7A622'; spaziato(g, a, tx, y, 4); g.font = "bold 30px 'Space Mono'"; g.fillStyle = '#fff6d6'; adatta(g, b, tx, y + 36, 860); });
