@@ -81,6 +81,7 @@ button:hover { filter: brightness(1.1); }
 #nasc .box { max-width: 460px; background: var(--vetro); border: 1px solid var(--bordo); border-radius: 16px; padding: 22px 24px; line-height: 1.6; font-size: 14px; }
 #nasc h3 { font-family: 'Bernoru'; font-weight: normal; color: var(--oro); margin: 0 0 10px; font-size: 16px; } #nasc .bottoni { margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap; }
 #nasc .cmd { display: block; text-align: center; font-size: 20px; font-weight: 700; color: #FFB21E; background: rgba(0,0,0,0.4); border: 1px dashed var(--bordo); border-radius: 10px; padding: 10px; margin: 10px 0; user-select: all; }
+#scheda .celeste { font-family: Georgia, serif; font-style: italic; font-size: 15px; color: #f5d27a; margin: 0 0 6px; } #scheda .storiaStella { font-family: Georgia, serif; font-style: italic; font-size: 13.5px; color: #e9d9b0; line-height: 1.5; margin: 0 0 10px; }
 #scheda .storia { margin-top: 10px; font-family: Georgia, serif; font-style: italic; font-size: 13.5px; color: #e9d9b0; line-height: 1.5; }
 #numeri { font-size: 12px; color: #bdb7a8; }
 #aiuto { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); font-size: 12px; color: #8f8a7f; z-index: 1; pointer-events: none; text-align: center; }
@@ -363,6 +364,7 @@ function scegli(i, vola) {
     ['Accesa il', data(s.d)], ['Stato', s.sp ? '🌑 Spenta (torna sub per riaccenderla)' : '⭐ Accesa'], ['Galassia', '🌌 ' + nomeGal(s.z)], ['Posizione', posizione(s)]];
   if ((s.m || 1) > 1) righe.splice(3, 0, ['Mesi di sub', s.m + (s.m >= 12 ? ' 🎉' : '')]);
   $('sRighe').innerHTML = righe.map(([a, b]) => `<div class="riga"><span>${a}</span><span>${esc(b)}</span></div>`).join('') + (c && c.ch && c.st ? `<div class="storia">📜 ${esc(c.st)}</div>` : '');
+  if (s.nc) $('sRighe').insertAdjacentHTML('afterbegin', `<div class="celeste">✦ ${esc(s.nc)}</div><div class="storiaStella">🌟 ${esc((s.ns || '').replace(/\{u\}/g, s.n))}</div>`);
   if (s.de) $('sRighe').insertAdjacentHTML('afterbegin', `<div class="dedica">✍️ «${esc(s.de)}»</div>`);
   $('scheda').style.display = 'block'; if (innerWidth < 760) document.body.classList.add('conScheda');
   if (vola) { const p = mondo(s), sc = Math.max(cam.s, 2.2);
@@ -422,6 +424,11 @@ async function certificato() {
   if (s.ra) { raggi(g, sx, sy, 34, s, 1234, 1); g.fillStyle = '#fff'; g.beginPath(); g.arc(sx, sy, 16, 0, 6.283); g.fill(); }
   if (s.r && D.op.rare) { g.strokeStyle = '#ffffff'; g.lineWidth = 3; g.beginPath(); g.ellipse(sx, sy, 90, 34, -0.35, 0, 6.283); g.stroke(); for (let k = 0; k < 3; k++) stellina4(g, sx + Math.cos(k * 2.1) * 90, sy + Math.sin(k * 2.1) * 34, 7, '#fff'); }
   if ((s.m || 1) >= 12) { g.strokeStyle = '#ffd36b'; g.lineWidth = 5; g.beginPath(); g.arc(sx, sy, 48, 0, 6.283); g.stroke(); }
+  if (s.nc) {   // nome celeste e storia sotto la stella
+    g.textAlign = 'center'; g.font = "italic bold 34px Georgia, serif"; g.fillStyle = '#f5d27a'; g.shadowColor = '#FFB21E'; g.shadowBlur = 14; adatta(g, '✦ ' + s.nc + ' ✦', sx, 900, 720); g.shadowBlur = 0;
+    g.font = "italic 21px Georgia, serif"; g.fillStyle = '#d9cdb0'; const parole = (s.ns || '').replace(/\{u\}/g, s.n).split(' '), righeS = []; let r = '';
+    for (const p of parole) { if (g.measureText(r + ' ' + p).width > 700 && r) { righeS.push(r); r = p; } else r = r ? r + ' ' + p : p; } if (r) righeS.push(r);
+    righeS.slice(0, 4).forEach((t, k) => g.fillText(t, sx, 944 + k * 28)); }
   // testo a destra
   const tx = 1220; g.textAlign = 'center';
   g.fillStyle = '#cfc8b8'; g.font = "26px 'Space Mono'"; g.fillText(s.r && D.op.rare ? '✦ Questa STELLA RARA appartiene a ✦' : 'Questa stella appartiene a', tx, 380);
