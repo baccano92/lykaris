@@ -223,7 +223,8 @@ function daHsl(h, s, l) { s /= 100; l /= 100; const k = n => (n + h / 30) % 12, 
   const x = v => Math.round(v * 255).toString(16).padStart(2, '0'); return '#' + x(f(0)) + x(f(8)) + x(f(4)); }
 function colore(s, i, t) {
   if (s.r && D.op.rare) return daHsl(((t || now) / 14 + i * 47) % 360, 95, 70);
-  const b = (TIERS[s.t] || TIERS.t1).col; if (!D.op.sfumature || !s.sf) return b;
+  const b = (TIERS[s.t] || TIERS.t1).col; if (!D.op.sfumature) return b;
+  if (!s.sf) s.sf = ((hashNome(s.n) >>> 11) % 2000) / 1000 - 1;   // stelle senza sfumatura salvata: la ricava dal nome
   // sfumatura ben visibile: tonalità ±30°, luminosità e saturazione proprie (dal nome), così non ce ne sono due uguali
   const [h, sa, l] = hsl(b), q = ((hashNome(s.n) % 1000) / 1000) * 2 - 1;
   return daHsl((h + s.sf * 30 + 360) % 360, Math.max(45, Math.min(100, sa + q * 20)), Math.max(45, Math.min(82, (l > 80 ? 74 : l) + q * 10)));
