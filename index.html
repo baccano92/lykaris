@@ -118,14 +118,14 @@ button:hover { filter: brightness(1.1); }
   <p>Così una notte salì da solo sulla montagna più alta del mondo. Arrivato in cima alzò il muso verso il nulla, e ululò. Ululò per chi si era perso, per chi non era ancora arrivato, per chi un giorno sarebbe tornato. Ululò così forte e così a lungo che il cielo, per la prima volta, rispose: si crepò come ghiaccio sottile, e da quella crepa filtrò una luce.</p>
   <p class="grande">La prima stella.</p>
   <p>Dalla valle il branco la vide, e capì che Lykar aveva ragione. Uno dopo l'altro i lupi salirono la montagna e lanciarono il loro ululato, e ogni ululato rimase lassù, acceso, con il nome di chi l'aveva gridato. Il cielo non fu mai più vuoto, e i lupi gli diedero un nome: <b>Lykaris</b>, il cielo di Lykar.</p>
-  <p>Da allora la legge del branco non è mai cambiata. Ogni lupo che si unisce accende la sua stella. Le stelle che si cercano si legano con fili di luce e, quando sono in sette, diventano una costellazione con un nome che nessuno aveva mai sentito prima.</p>
+  <p>Da allora la legge del branco non è mai cambiata. Ogni lupo che si unisce accende la sua stella. Le stelle che si cercano si legano con fili di luce: a volte bastano tre stelle, a volte ne servono dieci, e solo il cielo sa quante. Quando è il momento, diventano una costellazione con un nome che nessuno aveva mai sentito prima.</p>
   <p>E quando un lupo si allontana, la sua stella non si spegne. Si fa piccola, quasi invisibile, ma resta al suo posto, nel suo angolo di buio. Perché a Lykaris nessuno viene dimenticato.</p>
   <p class="grande">Si aspetta soltanto che torni a casa.</p>
   <div class="nome-orig"><b>IL NOME</b><br>Lykaris è «il cielo di Lykar». E Lykar viene dal greco antico <b>lýkos</b>, che vuol dire «lupo».</div>
   <h3>✦ COME FUNZIONA</h3>
   <p>▸ Ogni sub al canale <a href="https://twitch.tv/baccano92" target="_blank" rel="noopener">BaCCaNo92</a> accende una stella col tuo nome, e resta per sempre.<br>
   ▸ Il colore dipende dalla sub: <span style="color:#cfe8ff">bianca Tier 1</span>, <span style="color:#c77dff">viola Prime</span>, <span style="color:#ffcc33">oro Tier 2</span>, <span style="color:#ff6b6b">rossa Tier 3</span>.<br>
-  ▸ A volte la stella entra in una costellazione: a 7 stelle si completa e prende il suo nome.<br>
+  ▸ A volte la stella entra in una costellazione. Ognuna ha la sua grandezza, da 3 a 10 stelle a caso: quando è piena prende il suo nome.<br>
   ▸ Ogni tanto nasce una <b>stella rara</b>, coi colori dell'arcobaleno: è solo fortuna.<br>
   ▸ Più mesi di sub, più la stella è grande; a un anno prende l'anello d'oro.<br>
   ▸ Se la sub scade la stella si affievolisce; quando torni si riaccende.<br>
@@ -239,7 +239,7 @@ const accesa = i => !nascita || (nascita.rank.has(i) && nascita.rank.get(i) < na
 function disegna(ts) {
   now = ts;
   if (nascita) { const p = Math.max(0, Math.min(1, (now - nascita.t0) / nascita.dur)); nascita.k = Math.floor(p * nascita.n + (p >= 1 ? 1 : 0));
-    const ult = nascita.ord[Math.max(0, Math.min(nascita.n - 1, nascita.k - 1))]; $('nascitaTxt').innerHTML = `⭐ <b>${Math.min(nascita.k, nascita.n)}</b> / ${nascita.n} · ${nascita.k ? data(ult.s.d) : 'prima della prima stella…'}`;
+    const ult = nascita.ord[Math.max(0, Math.min(nascita.n - 1, nascita.k - 1))]; $('nascitaTxt').innerHTML = nascita.k ? `⭐ <b>${Math.min(nascita.k, nascita.n)}</b> / ${nascita.n} · ${esc(ult.s.n)}` : '⏳ La nascita del cielo…';
     if (p >= 1 && now - nascita.t0 > nascita.dur + 2500) fineNascita(); }
   if (camTo) { const k = 0.09; cam.x += (camTo.x - cam.x) * k; cam.y += (camTo.y - cam.y) * k; cam.s += (camTo.s - cam.s) * k; if (Math.abs(camTo.s - cam.s) < 0.001 && Math.hypot(camTo.x - cam.x, camTo.y - cam.y) < 0.5) camTo = null; }
   if (!fondo || fondo.width !== Math.round(W * dpr) || fondo.height !== Math.round(H * dpr)) creaFondo();
@@ -330,7 +330,7 @@ function scegli(i, vola) {
   const c = s.c !== null && s.c !== undefined ? cost[s.c] : null;
   $('sCosa').textContent = s.r && D.op.rare ? '✦ STELLA RARA DI ✦' : 'LA STELLA DI';
   $('sNome').textContent = s.n;
-  const righe = [['Tipo di sub', (TIERS[s.t] || TIERS.t1).nome], ['Costellazione', c ? (c.ch ? '✨ ' + c.n : c.n + ` (in formazione ${c.m.length}/7)`) : 'Stella libera'],
+  const righe = [['Tipo di sub', (TIERS[s.t] || TIERS.t1).nome], ['Costellazione', c ? (c.ch ? '✨ ' + c.n : c.n + ` (in formazione ${c.m.length}/${c.d || 7})`) : 'Stella libera'],
     ['Accesa il', data(s.d)], ['Stato', s.sp ? '🌑 Spenta (torna sub per riaccenderla)' : '⭐ Accesa'], ['Galassia', '🌌 ' + nomeGal(s.z)], ['Posizione', posizione(s)]];
   if ((s.m || 1) > 1) righe.splice(3, 0, ['Mesi di sub', s.m + (s.m >= 12 ? ' 🎉' : '')]);
   $('sRighe').innerHTML = righe.map(([a, b]) => `<div class="riga"><span>${a}</span><span>${esc(b)}</span></div>`).join('') + (c && c.ch && c.st ? `<div class="storia">📜 ${esc(c.st)}</div>` : '');
