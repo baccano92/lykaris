@@ -48,7 +48,11 @@ button:hover { filter: brightness(1.1); }
 .sez h3 { cursor: pointer; user-select: none; margin: 0 !important; padding: 11px 2px !important; border: none !important; display: flex; justify-content: space-between; align-items: center; }
 .sez h3:hover { color: #fff3d6; } .sez .fr { color: var(--oro); font-family: 'Space Mono'; font-size: 12px; }
 .sez .cont { display: none; padding-bottom: 10px; } .sez.aperta .cont { display: block; }
-#trovateStelle div { padding: 6px 6px; font-size: 13px; cursor: pointer; border-radius: 6px; border-bottom: 1px solid rgba(255,255,255,0.06); } #trovateStelle div:hover { background: rgba(231,166,34,0.14); } #trovateStelle small { color: #8f8a7f; margin-left: 6px; }
+#trovateStelle .tit { font-size: 10.5px; letter-spacing: 1.5px; color: #8f8a7f; margin: 4px 2px 6px; }
+#trovateStelle .ris { display: flex; align-items: center; gap: 8px; padding: 9px 10px; margin-bottom: 6px; cursor: pointer; border-radius: 10px; background: rgba(231,166,34,0.13); border: 1px solid var(--oro); box-shadow: 0 0 12px rgba(231,166,34,0.18); }
+#trovateStelle .ris:hover, #trovateStelle .ris:active { background: rgba(231,166,34,0.26); }
+#trovateStelle .ris b { color: var(--oro); font-size: 14.5px; } #trovateStelle .ris small { color: #cbbf9f; display: block; font-size: 11px; margin-top: 1px; } #trovateStelle .ris .va { margin-left: auto; color: var(--oro); font-size: 16px; }
+#trovateStelle .nulla { color: #8f8a7f; font-size: 12.5px; padding: 6px 2px 10px; }
 .nota { color: #8f8a7f; font-size: 10.5px; margin-top: 6px; line-height: 1.4; } #lato.chiuso .corpo { display: none; }
 #lato h3 { font-family: 'Bernoru'; font-weight: normal; font-size: 11px; color: #f5d27a; letter-spacing: 1px; margin: 4px 0 6px; }
 #lato h3.secondo { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--bordo); }
@@ -107,7 +111,7 @@ button:hover { filter: brightness(1.1); }
   <div class="corpo">
     <div class="sez" data-s="gal"><h3>🌌 GALASSIE <span class="fr">▸</span></h3><div class="cont"><div id="listaGal"></div></div></div>
     <div class="sez" data-s="cost"><h3>✨ COSTELLAZIONI E STELLE <span class="fr">▸</span></h3><div class="cont"><input id="filtroCost" placeholder="Cerca una costellazione o un nome…" autocomplete="off" spellcheck="false" style="width:100%"><div id="trovateStelle"></div><div id="listaCost"></div></div></div>
-    <div class="sez" data-s="class"><h3>🏆 CLASSIFICHE <span class="fr">▸</span></h3><div class="cont"><div class="schede"><button id="tabMesi" class="on" onclick="classifica('mesi')">🐺 Più fedeli</button><button id="tabDon" onclick="classifica('don')">🎁 Più generosi</button></div><div id="listaClass"></div><div class="nota" id="notaClass"></div></div></div>
+    <div class="sez" data-s="class"><h3>🏆 CLASSIFICHE <span class="fr">▸</span></h3><div class="cont"><div class="schede"><button id="tabMesi" class="on" onclick="classifica('mesi')">🐺 Più fedeli</button><button id="tabDon" onclick="classifica('don')">🎁 Più generosi</button><button id="tabBits" onclick="classifica('bits')">💎 Bits</button></div><div id="listaClass"></div><div class="nota" id="notaClass"></div></div></div>
     <div class="sez" data-s="des"><h3>🌠 DESIDERI DEL BRANCO <span class="fr">▸</span></h3><div class="cont"><div id="listaDes"></div></div></div>
     <div class="legenda solo-mobile"><span><i style="background:#cfe8ff"></i>Tier 1</span><span><i style="background:#b44dff"></i>Prime</span><span><i style="background:#ffcc33"></i>Tier 2</span><span><i style="background:#ff5050"></i>Tier 3</span><span><i style="background:linear-gradient(90deg,#f66,#fd6,#6f8,#6df,#b6f)"></i>Rara</span></div>
   </div></div>
@@ -447,7 +451,7 @@ function vaiCostellazione(ci) {
   zoomSu(c.m.map(j => stelle[j]).filter(Boolean).map(mondo), 0.6); if (W < 760) apriFiltro(false); listaCostellazioni();
 }
 let tabClass = 'mesi';
-function classifica(t) { if (t) tabClass = t; $('tabMesi').classList.toggle('on', tabClass === 'mesi'); $('tabDon').classList.toggle('on', tabClass === 'don');
+function classifica(t) { if (t) tabClass = t; $('tabMesi').classList.toggle('on', tabClass === 'mesi'); $('tabDon').classList.toggle('on', tabClass === 'don'); $('tabBits').classList.toggle('on', tabClass === 'bits');
   // medaglie solo se al massimo 3 persone sono a pari merito su quel posto, sennò il numero (tutti uguali = niente medaglie)
   const medaglia = (k, pari) => pari <= 3 && k < 3 ? ['🥇', '🥈', '🥉'][k] : (k + 1) + '.';
   let righe = [];
@@ -455,9 +459,9 @@ function classifica(t) { if (t) tabClass = t; $('tabMesi').classList.toggle('on'
     const l = stelle.map((s, i) => ({ s, i })).filter(x => x.s && !x.s.sp).sort((a, b) => (b.s.m || 1) - (a.s.m || 1) || a.s.n.localeCompare(b.s.n)).filter(x => { const k = x.s.n.toLowerCase(); if (visti.has(k)) return false; visti.add(k); return true; });
     // a pari merito stesso posto: con gli stessi mesi nessuno è davanti a nessuno
     righe = l.map(x => { const pos = l.filter(y => (y.s.m || 1) > (x.s.m || 1)).length; const pari = l.filter(y => (y.s.m || 1) === (x.s.m || 1)).length; return `<div class="clic" data-i="${x.i}"><span><b>${medaglia(pos, pari)}</b>${esc(x.s.n)}</span><i>${x.s.m || 1} ${(x.s.m || 1) === 1 ? 'mese' : 'mesi'}</i></div>`; }); }
-  else righe = (D.don || []).map(([n, q], k, tutti) => { k = tutti.filter(t => t[1] > q).length; const pari = tutti.filter(t => t[1] === q).length; const i = stelle.findIndex(s => s && s.n.toLowerCase() === String(n).toLowerCase());
-      return `<div class="${i >= 0 ? 'clic' : ''}" ${i >= 0 ? `data-i="${i}"` : ''}><span><b>${medaglia(k, pari)}</b>${esc(n)}</span><i>🎁 ${q} sub</i></div>`; });
-  $('notaClass').textContent = tabClass === 'mesi' ? 'Stesso numero = pari merito (stessi mesi). I mesi si aggiornano a ogni rinnovo della sub.' : 'Stesso numero = pari merito. Contano tutte le sub regalate.';
+  else righe = (D[tabClass] || []).map(([n, q], k, tutti) => { k = tutti.filter(t => t[1] > q).length; const pari = tutti.filter(t => t[1] === q).length; const i = stelle.findIndex(s => s && s.n.toLowerCase() === String(n).toLowerCase());
+      return `<div class="${i >= 0 ? 'clic' : ''}" ${i >= 0 ? `data-i="${i}"` : ''}><span><b>${medaglia(k, pari)}</b>${esc(n)}</span><i>${tabClass === 'bits' ? `💎 ${q} bits` : `🎁 ${q} sub`}</i></div>`; });
+  $('notaClass').textContent = tabClass === 'mesi' ? 'Stesso numero = pari merito (stessi mesi). I mesi si aggiornano a ogni rinnovo della sub.' : tabClass === 'bits' ? 'Stesso numero = pari merito. Contano tutti i bits mandati in chat.' : 'Stesso numero = pari merito. Contano le sub regalate e le donazioni (ogni 5 € = 1 sub).';
   $('listaClass').innerHTML = righe.join('') || '<div class="vuota">Ancora nessuno: sarai tu il primo? 🐺</div>';
   $('listaClass').querySelectorAll('[data-i]').forEach(d => d.onclick = () => scegli(Number(d.dataset.i), true));
   $('listaDes').innerHTML = (D.des || []).slice(0, 15).map(([n, t, q]) => `<div><b>🌠 ${esc(n)}</b> <small>${data(q)}</small><i>«${esc(t)}»</i></div>`).join('') || '<div style="color:#8f8a7f;font-style:italic">Ancora nessun desiderio… il primo sarà il tuo? 🌠</div>';
@@ -470,10 +474,11 @@ function listaCostellazioni() {
   const f = ($('filtroCost') ? $('filtroCost').value : '').trim().toLowerCase();
   // stelle col nome cercato (anche quelle libere, fuori dalle costellazioni)
   const st = f ? stelle.map((s, i) => ({ s, i })).filter(x => x.s && x.s.n.toLowerCase().includes(f)).slice(0, 8) : [];
-  $('trovateStelle').innerHTML = st.map(x => `<div data-i="${x.i}">⭐ ${esc(x.s.n)}<small>${x.s.c !== null && x.s.c !== undefined && cost[x.s.c] ? (cost[x.s.c].ch ? '✨ ' + esc(cost[x.s.c].n) : 'in formazione') : 'stella libera'}${x.s.sp ? ' · spenta' : ''}</small></div>`).join('');
+  const cc = f ? cost.filter(c => c.ch && (c.n.toLowerCase().includes(f) || c.m.some(j => stelle[j] && stelle[j].n.toLowerCase().includes(f)))).length : 0;
+  $('trovateStelle').innerHTML = !f ? '' : !st.length && !cc ? '<div class="nulla">Nessun risultato per «' + esc(f) + '»</div>' : (st.length ? '<div class="tit">⭐ RISULTATI · tocca per vederla</div>' : '') + st.map(x => `<div class="ris" data-i="${x.i}"><span>⭐</span><span><b>${esc(x.s.n)}</b><small>${x.s.c !== null && x.s.c !== undefined && cost[x.s.c] ? (cost[x.s.c].ch ? '✨ ' + esc(cost[x.s.c].n) : 'in formazione') : 'stella libera'}${x.s.sp ? ' · spenta' : ''}</small></span><span class="va">➜</span></div>`).join('') + (cc ? '<div class="tit" style="margin-top:10px">✨ COSTELLAZIONI</div>' : '');
   $('trovateStelle').querySelectorAll('[data-i]').forEach(d => d.onclick = () => scegli(Number(d.dataset.i), true));
   const l = cost.map((c, ci) => ({ c, ci })).filter(x => x.c.ch).filter(x => !f || x.c.n.toLowerCase().includes(f) || x.c.m.some(j => stelle[j] && stelle[j].n.toLowerCase().includes(f))).reverse();
-  $('listaCost').innerHTML = l.map(({ c, ci }) => `<div data-c="${ci}" class="${fuoco === ci ? 'attiva' : ''}">✨ ${esc(c.n)}<small>🌌 ${esc(nomeGal(c.z))} · ${c.m.map(j => stelle[j] && stelle[j].n).filter(Boolean).map(esc).join(', ')}</small>${c.st ? `<i>${esc(c.st)}</i>` : ''}</div>`).join('') || '<div style="cursor:default;color:#8f8a7f">Ancora nessuna costellazione completa: a 7 stelle si completa!</div>';
+  $('listaCost').innerHTML = l.map(({ c, ci }) => `<div data-c="${ci}" class="${fuoco === ci ? 'attiva' : ''}">✨ ${esc(c.n)}<small>🌌 ${esc(nomeGal(c.z))} · ${c.m.map(j => stelle[j] && stelle[j].n).filter(Boolean).map(esc).join(', ')}</small>${c.st ? `<i>${esc(c.st)}</i>` : ''}</div>`).join('');
   $('listaCost').querySelectorAll('[data-c]').forEach(d => d.onclick = () => vaiCostellazione(Number(d.dataset.c)));
 }
 
