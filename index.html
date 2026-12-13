@@ -41,7 +41,14 @@ button:hover { filter: brightness(1.1); }
 #scheda .bottoni { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
 #lato { position: fixed; left: 18px; top: 96px; width: min(330px, calc(100% - 36px)); background: var(--vetro); border: 1px solid var(--bordo); border-radius: 16px; padding: 12px 16px; z-index: 2; backdrop-filter: blur(8px); max-height: calc(100vh - 190px); display: flex; flex-direction: column; }
 #lato h2 { font-family: 'Bernoru'; font-weight: normal; font-size: 15px; color: var(--oro); margin: 0; letter-spacing: 1px; cursor: pointer; user-select: none; text-shadow: 0 0 8px rgba(255,178,30,0.5); }
-#lato .corpo { overflow-y: auto; margin-top: 10px; } #lato.chiuso .corpo { display: none; }
+#lato .corpo { overflow-y: auto; margin-top: 10px; padding-right: 12px; margin-right: -6px; scrollbar-width: thin; scrollbar-color: rgba(231,166,34,0.55) transparent; }
+#lato .corpo::-webkit-scrollbar { width: 6px; } #lato .corpo::-webkit-scrollbar-thumb { background: rgba(231,166,34,0.5); border-radius: 6px; } #lato .corpo::-webkit-scrollbar-track { background: transparent; }
+.sez { border-top: 1px solid var(--bordo); } .sez:first-child { border-top: none; }
+.sez h3 { cursor: pointer; user-select: none; margin: 0 !important; padding: 11px 2px !important; border: none !important; display: flex; justify-content: space-between; align-items: center; }
+.sez h3:hover { color: #fff3d6; } .sez .fr { color: var(--oro); font-family: 'Space Mono'; font-size: 12px; }
+.sez .cont { display: none; padding-bottom: 10px; } .sez.aperta .cont { display: block; }
+#trovateStelle div { padding: 6px 6px; font-size: 13px; cursor: pointer; border-radius: 6px; border-bottom: 1px solid rgba(255,255,255,0.06); } #trovateStelle div:hover { background: rgba(231,166,34,0.14); } #trovateStelle small { color: #8f8a7f; margin-left: 6px; }
+.nota { color: #8f8a7f; font-size: 10.5px; margin-top: 6px; line-height: 1.4; } #lato.chiuso .corpo { display: none; }
 #lato h3 { font-family: 'Bernoru'; font-weight: normal; font-size: 11px; color: #f5d27a; letter-spacing: 1px; margin: 4px 0 6px; }
 #lato h3.secondo { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--bordo); }
 #listaGal div { padding: 7px 6px; border-radius: 8px; cursor: pointer; font-size: 13px; border-bottom: 1px solid rgba(255,255,255,0.06); } #listaGal div:hover, #listaGal div.attiva, #listaCost div.attiva { background: rgba(231,166,34,0.14); color: var(--crema); }
@@ -50,7 +57,7 @@ button:hover { filter: brightness(1.1); }
 #lato .solo-mobile { display: none; }
 #filtroCost { background: rgba(0,0,0,0.35); border: 1px solid var(--bordo); color: #fff; border-radius: 8px; padding: 7px 10px; font: inherit; font-size: 12px; margin-bottom: 6px; outline: none; }
 #filtroCost:focus { border-color: var(--oro); }
-#tutte { position: fixed; top: 86px; left: 50%; transform: translateX(-50%); z-index: 3; display: none; background: var(--vetro); border: 1px solid var(--bordo); border-radius: 12px; padding: 8px 10px 8px 14px; backdrop-filter: blur(8px); white-space: nowrap; }
+#tutte { position: fixed; bottom: 42px; left: 50%; transform: translateX(-50%); z-index: 3; display: none; background: var(--vetro); border: 1px solid var(--bordo); border-radius: 12px; padding: 8px 10px 8px 14px; backdrop-filter: blur(8px); white-space: nowrap; }
 #nascitaBox { position: fixed; top: 86px; left: 50%; transform: translateX(-50%); z-index: 3; display: none; align-items: center; gap: 12px; background: var(--vetro); border: 1px solid var(--bordo); border-radius: 12px; padding: 8px 10px 8px 16px; backdrop-filter: blur(8px); white-space: nowrap; font-size: 14px; }
 #nascitaBox b { color: #FFB21E; font-size: 17px; } #nascitaBox button { padding: 6px 10px; font-size: 12px; }
 .schede { display: flex; gap: 6px; margin-bottom: 6px; } .schede button { flex: 1; padding: 6px 4px; font-size: 11.5px; background: rgba(0,0,0,0.3); color: #cbbf9f; border: 1px solid var(--bordo); } .schede button.on { background: rgba(231,166,34,0.2); color: var(--crema); border-color: var(--oro); }
@@ -92,10 +99,10 @@ button:hover { filter: brightness(1.1); }
 </header>
 <div id="lato"><h2 id="latoTitolo">🔍 FILTRO ▾</h2>
   <div class="corpo">
-    <h3>🌌 GALASSIE</h3><div id="listaGal"></div>
-    <h3 class="secondo">✨ COSTELLAZIONI</h3><input id="filtroCost" placeholder="Cerca costellazione o stella…" autocomplete="off" spellcheck="false" style="width:100%"><div id="listaCost"></div>
-    <h3 class="secondo">🏆 CLASSIFICHE</h3><div class="schede"><button id="tabMesi" class="on" onclick="classifica('mesi')">🐺 Più fedeli</button><button id="tabDon" onclick="classifica('don')">🎁 Più generosi</button></div><div id="listaClass"></div>
-    <h3 class="secondo">🌠 DESIDERI DEL BRANCO</h3><div id="listaDes"></div>
+    <div class="sez" data-s="gal"><h3>🌌 GALASSIE <span class="fr">▸</span></h3><div class="cont"><div id="listaGal"></div></div></div>
+    <div class="sez" data-s="cost"><h3>✨ COSTELLAZIONI E STELLE <span class="fr">▸</span></h3><div class="cont"><input id="filtroCost" placeholder="Cerca una costellazione o un nome…" autocomplete="off" spellcheck="false" style="width:100%"><div id="trovateStelle"></div><div id="listaCost"></div></div></div>
+    <div class="sez" data-s="class"><h3>🏆 CLASSIFICHE <span class="fr">▸</span></h3><div class="cont"><div class="schede"><button id="tabMesi" class="on" onclick="classifica('mesi')">🐺 Più fedeli</button><button id="tabDon" onclick="classifica('don')">🎁 Più generosi</button></div><div id="listaClass"></div><div class="nota" id="notaClass"></div></div></div>
+    <div class="sez" data-s="des"><h3>🌠 DESIDERI DEL BRANCO <span class="fr">▸</span></h3><div class="cont"><div id="listaDes"></div></div></div>
     <div class="legenda solo-mobile"><span><i style="background:#cfe8ff"></i>Tier 1</span><span><i style="background:#b44dff"></i>Prime</span><span><i style="background:#ffcc33"></i>Tier 2</span><span><i style="background:#ff5050"></i>Tier 3</span><span><i style="background:linear-gradient(90deg,#f66,#fd6,#6f8,#6df,#b6f)"></i>Rara</span></div>
   </div></div>
 <div id="legendaBox" class="legenda"><span><i style="background:#cfe8ff"></i>Tier 1</span><span><i style="background:#b44dff"></i>Prime</span><span><i style="background:#ffcc33"></i>Tier 2</span><span><i style="background:#ff5050"></i>Tier 3</span><span><i style="background:linear-gradient(90deg,#f66,#fd6,#6f8,#6df,#b6f)"></i>Rara</span></div>
@@ -266,8 +273,8 @@ function disegna(ts) {
     stella(p.x, p.y, r * (appena < 2 ? 1.8 - appena * 0.35 : 1), colore(s, i), nascita ? false : s.sp, s.r && D.op.rare ? { alone: 0.6, nucleo: '#fff' } : T, dim);
     if (nascita && appena < 1) { ctx.globalAlpha = 0.8; ctx.strokeStyle = colore(s, i); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.x, p.y, r * 4, 0, 6.283); ctx.stroke(); ctx.globalAlpha = 1; }
     if ((s.m || 1) >= 12 && !s.sp) { ctx.globalAlpha = 0.7; ctx.strokeStyle = '#ffd36b'; ctx.lineWidth = Math.max(1, r * 0.22); ctx.beginPath(); ctx.arc(p.x, p.y, r * 1.9, 0, 6.283); ctx.stroke(); ctx.globalAlpha = 1; }
-    const nomeSi = nascita ? appena < 3 : fuoco >= 0 ? s.c === fuoco : k > 1.15;
-    if (nomeSi || i === scelta) { ctx.globalAlpha = i === scelta || fuoco >= 0 ? 1 : Math.min(1, (k - 1.15) * 2) * (s.sp ? 0.4 : 0.85); ctx.fillStyle = '#e8e6e1'; ctx.font = `bold ${i === scelta ? 15 : 12}px 'Space Mono'`; ctx.textAlign = 'center'; ctx.fillText(s.n, p.x, p.y + r + 15); ctx.globalAlpha = 1; }
+    const nomeSi = nascita ? appena < 3 : fuoco >= 0 ? s.c === fuoco : fuocoZ >= 0 ? s.z === fuocoZ : k > 1.15;
+    if (nomeSi || i === scelta) { ctx.globalAlpha = i === scelta || fuoco >= 0 || fuocoZ >= 0 ? 1 : Math.min(1, (k - 1.15) * 2) * (s.sp ? 0.4 : 0.85); ctx.fillStyle = '#e8e6e1'; ctx.font = `bold ${i === scelta ? 15 : 12}px 'Space Mono'`; ctx.textAlign = 'center'; ctx.fillText(s.n, p.x, p.y + r + 15); ctx.globalAlpha = 1; }
   });
   // stella scelta: cerchi che pulsano
   if (scelta >= 0 && stelle[scelta]) { const p = schermo(mondo(stelle[scelta])), a = (now - sceltaT) / 1000;
@@ -405,8 +412,10 @@ function leggenda(si) { $('legg').style.display = si ? 'flex' : 'none'; if (si) 
 // ---------- costellazioni (pannello a sinistra) ----------
 function apriFiltro(si) { $('lato').classList.toggle('chiuso', !si); $('latoTitolo').textContent = si ? '🔍 FILTRO ▾' : '🔍 FILTRO ▸'; }
 $('latoTitolo').onclick = () => apriFiltro($('lato').classList.contains('chiuso'));
+document.querySelectorAll('.sez h3').forEach(h => h.onclick = () => { const z = h.parentElement, a = !z.classList.contains('aperta'); z.classList.toggle('aperta', a); h.querySelector('.fr').textContent = a ? '▾' : '▸'; });
+function apriSez(k) { const z = document.querySelector(`.sez[data-s="${k}"]`); if (z && !z.classList.contains('aperta')) z.querySelector('h3').click(); }
 if (innerWidth < 760) apriFiltro(false);
-function sottoTestata() { const b = document.querySelector('header').getBoundingClientRect().bottom; $('lato').style.top = Math.round(b + 8) + 'px'; $('lato').style.maxHeight = `calc(100vh - ${Math.round(b + 30)}px)`; }
+function sottoTestata() { const b = document.querySelector('header').getBoundingClientRect().bottom; $('lato').style.top = Math.round(b + 8) + 'px'; $('lato').style.maxHeight = `calc(100vh - ${Math.round(b + (innerWidth < 760 ? 30 : 80))}px)`; }
 sottoTestata(); addEventListener('resize', sottoTestata); setTimeout(sottoTestata, 500);
 $('q').addEventListener('focus', () => { if (innerWidth < 760) apriFiltro(false); });
 let fuocoZ = -1;   // galassia scelta dal filtro
@@ -420,13 +429,16 @@ function vaiCostellazione(ci) {
 }
 let tabClass = 'mesi';
 function classifica(t) { if (t) tabClass = t; $('tabMesi').classList.toggle('on', tabClass === 'mesi'); $('tabDon').classList.toggle('on', tabClass === 'don');
-  const medaglia = k => ['🥇', '🥈', '🥉'][k] || (k + 1) + '.';
+  // medaglie solo se al massimo 3 persone sono a pari merito su quel posto, sennò il numero (tutti uguali = niente medaglie)
+  const medaglia = (k, pari) => pari <= 3 && k < 3 ? ['🥇', '🥈', '🥉'][k] : (k + 1) + '.';
   let righe = [];
   if (tabClass === 'mesi') { const visti = new Set();
-    righe = stelle.map((s, i) => ({ s, i })).filter(x => x.s && !x.s.sp).sort((a, b) => (b.s.m || 1) - (a.s.m || 1) || (a.s.d || 0) - (b.s.d || 0)).filter(x => { const k = x.s.n.toLowerCase(); if (visti.has(k)) return false; visti.add(k); return true; }).slice(0, 10)
-      .map((x, k) => `<div class="clic" data-i="${x.i}"><span><b>${medaglia(k)}</b>${esc(x.s.n)}</span><i>${x.s.m || 1} ${(x.s.m || 1) === 1 ? 'mese' : 'mesi'}</i></div>`); }
-  else righe = (D.don || []).slice(0, 10).map(([n, q], k) => { const i = stelle.findIndex(s => s && s.n.toLowerCase() === String(n).toLowerCase());
-      return `<div class="${i >= 0 ? 'clic' : ''}" ${i >= 0 ? `data-i="${i}"` : ''}><span><b>${medaglia(k)}</b>${esc(n)}</span><i>🎁 ${q} sub</i></div>`; });
+    const l = stelle.map((s, i) => ({ s, i })).filter(x => x.s && !x.s.sp).sort((a, b) => (b.s.m || 1) - (a.s.m || 1) || a.s.n.localeCompare(b.s.n)).filter(x => { const k = x.s.n.toLowerCase(); if (visti.has(k)) return false; visti.add(k); return true; });
+    // a pari merito stesso posto: con gli stessi mesi nessuno è davanti a nessuno
+    righe = l.map(x => { const pos = l.filter(y => (y.s.m || 1) > (x.s.m || 1)).length; const pari = l.filter(y => (y.s.m || 1) === (x.s.m || 1)).length; return `<div class="clic" data-i="${x.i}"><span><b>${medaglia(pos, pari)}</b>${esc(x.s.n)}</span><i>${x.s.m || 1} ${(x.s.m || 1) === 1 ? 'mese' : 'mesi'}</i></div>`; }); }
+  else righe = (D.don || []).map(([n, q], k, tutti) => { k = tutti.filter(t => t[1] > q).length; const pari = tutti.filter(t => t[1] === q).length; const i = stelle.findIndex(s => s && s.n.toLowerCase() === String(n).toLowerCase());
+      return `<div class="${i >= 0 ? 'clic' : ''}" ${i >= 0 ? `data-i="${i}"` : ''}><span><b>${medaglia(k, pari)}</b>${esc(n)}</span><i>🎁 ${q} sub</i></div>`; });
+  $('notaClass').textContent = tabClass === 'mesi' ? 'Stesso numero = pari merito (stessi mesi). I mesi si aggiornano a ogni rinnovo della sub.' : 'Stesso numero = pari merito. Contano tutte le sub regalate.';
   $('listaClass').innerHTML = righe.join('') || '<div class="vuota">Ancora nessuno: sarai tu il primo? 🐺</div>';
   $('listaClass').querySelectorAll('[data-i]').forEach(d => d.onclick = () => scegli(Number(d.dataset.i), true));
   $('listaDes').innerHTML = (D.des || []).slice(0, 15).map(([n, t, q]) => `<div><b>🌠 ${esc(n)}</b> <small>${data(q)}</small><i>«${esc(t)}»</i></div>`).join('') || '<div style="color:#8f8a7f;font-style:italic">Ancora nessun desiderio… il primo sarà il tuo? 🌠</div>';
@@ -437,6 +449,10 @@ function listaCostellazioni() {
   $('listaGal').innerHTML = gz.map(z => `<div data-z="${z}" class="${fuocoZ === z ? 'attiva' : ''}">🌌 ${esc(nomeGal(z))}<small>${stelle.filter(s => s && s.z === z && !s.sp).length} stelle · ${cost.filter(c => c.ch && c.z === z).length} costellazioni</small></div>`).join('');
   $('listaGal').querySelectorAll('[data-z]').forEach(d => d.onclick = () => vaiGalassia(Number(d.dataset.z)));
   const f = ($('filtroCost') ? $('filtroCost').value : '').trim().toLowerCase();
+  // stelle col nome cercato (anche quelle libere, fuori dalle costellazioni)
+  const st = f ? stelle.map((s, i) => ({ s, i })).filter(x => x.s && x.s.n.toLowerCase().includes(f)).slice(0, 8) : [];
+  $('trovateStelle').innerHTML = st.map(x => `<div data-i="${x.i}">⭐ ${esc(x.s.n)}<small>${x.s.c !== null && x.s.c !== undefined && cost[x.s.c] ? (cost[x.s.c].ch ? '✨ ' + esc(cost[x.s.c].n) : 'in formazione') : 'stella libera'}${x.s.sp ? ' · spenta' : ''}</small></div>`).join('');
+  $('trovateStelle').querySelectorAll('[data-i]').forEach(d => d.onclick = () => scegli(Number(d.dataset.i), true));
   const l = cost.map((c, ci) => ({ c, ci })).filter(x => x.c.ch).filter(x => !f || x.c.n.toLowerCase().includes(f) || x.c.m.some(j => stelle[j] && stelle[j].n.toLowerCase().includes(f))).reverse();
   $('listaCost').innerHTML = l.map(({ c, ci }) => `<div data-c="${ci}" class="${fuoco === ci ? 'attiva' : ''}">✨ ${esc(c.n)}<small>🌌 ${esc(nomeGal(c.z))} · ${c.m.map(j => stelle[j] && stelle[j].n).filter(Boolean).map(esc).join(', ')}</small>${c.st ? `<i>${esc(c.st)}</i>` : ''}</div>`).join('') || '<div style="cursor:default;color:#8f8a7f">Ancora nessuna costellazione completa: a 7 stelle si completa!</div>';
   $('listaCost').querySelectorAll('[data-c]').forEach(d => d.onclick = () => vaiCostellazione(Number(d.dataset.c)));
