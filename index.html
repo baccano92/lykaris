@@ -58,6 +58,7 @@ button:hover { filter: brightness(1.1); }
 #lato h3.secondo { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--bordo); }
 #listaGal div { padding: 7px 6px; border-radius: 8px; cursor: pointer; font-size: 13px; border-bottom: 1px solid rgba(255,255,255,0.06); } #listaGal div:hover, #listaGal div.attiva, #listaCost div.attiva { background: rgba(231,166,34,0.14); color: var(--crema); }
 #listaGal small { color: #8f8a7f; font-size: 11px; margin-left: 6px; }
+#listaCost .titGal { cursor: default; font-size: 10.5px; letter-spacing: 1.5px; color: var(--oro); padding: 10px 2px 4px; border-bottom: 1px solid var(--bordo); background: none !important; }
 #legendaBox { position: fixed; left: 18px; bottom: 18px; z-index: 3; background: var(--vetro); border: 1px solid var(--bordo); border-radius: 12px; padding: 8px 12px; backdrop-filter: blur(8px); margin: 0; max-width: 520px; }
 #legendaBox:not(.aperta) { width: max-content; max-width: calc(100vw - 36px); }
 #legendaBox .riga1 { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-size: 11px; color: #bdb7a8; }
@@ -533,7 +534,7 @@ function classifica(t) { if (t) tabClass = t; $('tabMesi').classList.toggle('on'
 function mostraTutte() { fuoco = -1; fuocoZ = -1; listaCostellazioni(); $('tutte').style.display = 'none'; inquadraTutto(false); }
 function listaCostellazioni() {
   const gz = zone.filter(z => stelle.some(s => s && s.z === z));
-  $('listaGal').innerHTML = gz.map(z => `<div data-z="${z}" class="${fuocoZ === z ? 'attiva' : ''}">🌌 ${esc(nomeGal(z))}<small>${stelle.filter(s => s && s.z === z && !s.sp).length} stelle · ${cost.filter(c => c.ch && c.z === z).length} costellazioni</small></div>`).join('');
+  $('listaGal').innerHTML = gz.map((z, k) => `<div data-z="${z}" class="${fuocoZ === z ? 'attiva' : ''}">🌌 <b style="color:#8f8a7f;font-weight:400">${k + 1}.</b> ${esc(nomeGal(z))}<small>${stelle.filter(s => s && s.z === z && !s.sp).length} stelle · ${cost.filter(c => c.ch && c.z === z).length} costellazioni</small></div>`).join('');
   $('listaGal').querySelectorAll('[data-z]').forEach(d => d.onclick = () => vaiGalassia(Number(d.dataset.z)));
   const f = ($('filtroCost') ? $('filtroCost').value : '').trim().toLowerCase();
   // stelle col nome cercato (anche quelle libere, fuori dalle costellazioni)
@@ -541,8 +542,13 @@ function listaCostellazioni() {
   const cc = f ? cost.filter(c => c.ch && (c.n.toLowerCase().includes(f) || c.m.some(j => stelle[j] && stelle[j].n.toLowerCase().includes(f)))).length : 0;
   $('trovateStelle').innerHTML = !f ? '' : !st.length && !cc ? '<div class="nulla">Nessun risultato per «' + esc(f) + '»</div>' : (st.length ? '<div class="tit">⭐ RISULTATI · tocca per vederla</div>' : '') + st.map(x => `<div class="ris" data-i="${x.i}"><span>⭐</span><span><b>${esc(x.s.n)}</b><small>${x.s.c !== null && x.s.c !== undefined && cost[x.s.c] ? (cost[x.s.c].ch ? '✨ ' + esc(cost[x.s.c].n) : 'in formazione') : 'stella libera'}${x.s.sp ? ' · spenta' : ''}</small></span><span class="va">➜</span></div>`).join('') + (cc ? '<div class="tit" style="margin-top:10px">✨ COSTELLAZIONI</div>' : '');
   $('trovateStelle').querySelectorAll('[data-i]').forEach(d => d.onclick = () => scegli(Number(d.dataset.i), true));
-  const l = cost.map((c, ci) => ({ c, ci })).filter(x => x.c.ch).filter(x => !f || x.c.n.toLowerCase().includes(f) || x.c.m.some(j => stelle[j] && stelle[j].n.toLowerCase().includes(f))).reverse();
-  $('listaCost').innerHTML = l.map(({ c, ci }) => `<div data-c="${ci}" class="${fuoco === ci ? 'attiva' : ''}">✨ ${esc(c.n)}<small>🌌 ${esc(nomeGal(c.z))} · ${c.m.map(j => stelle[j] && stelle[j].n).filter(Boolean).map(esc).join(', ')}</small>${c.st ? `<i>${esc(c.st)}</i>` : ''}</div>`).join('');
+  // in ordine: galassia per galassia (dalla prima), e dentro ogni galassia dalla prima costellazione completata all'ultima.
+  // Se stai guardando una galassia, solo le sue.
+  const tutte = cost.map((c, ci) => ({ c, ci })).filter(x => x.c.ch).sort((a, b) => a.c.z - b.c.z || (a.c.f || 0) - (b.c.f || 0) || a.ci - b.ci);
+  const num = new Map(); tutte.forEach(x => { const k = tutte.filter(y => y.c.z === x.c.z).indexOf(x) + 1; num.set(x.ci, k); });
+  const l = tutte.filter(x => fuocoZ < 0 || f || x.c.z === fuocoZ).filter(x => !f || x.c.n.toLowerCase().includes(f) || x.c.m.some(j => stelle[j] && stelle[j].n.toLowerCase().includes(f)));
+  const piuGal = new Set(l.map(x => x.c.z)).size > 1;
+  $('listaCost').innerHTML = l.map(({ c, ci }, k) => `${piuGal && (!k || l[k - 1].c.z !== c.z) ? `<div class="titGal">🌌 ${esc(nomeGal(c.z)).toUpperCase()}</div>` : ''}<div data-c="${ci}" class="${fuoco === ci ? 'attiva' : ''}">✨ <b style="color:#8f8a7f;font-weight:400">${num.get(ci)}.</b> ${esc(c.n)}<small>${c.f ? 'completata il ' + data(c.f) + ' · ' : ''}${c.m.map(j => stelle[j] && stelle[j].n).filter(Boolean).map(esc).join(', ')}</small>${c.st ? `<i>${esc(c.st)}</i>` : ''}</div>`).join('');
   $('listaCost').querySelectorAll('[data-c]').forEach(d => d.onclick = () => vaiCostellazione(Number(d.dataset.c)));
 }
 
