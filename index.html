@@ -51,12 +51,19 @@ button:hover { filter: brightness(1.1); }
 #filtroCost { background: rgba(0,0,0,0.35); border: 1px solid var(--bordo); color: #fff; border-radius: 8px; padding: 7px 10px; font: inherit; font-size: 12px; margin-bottom: 6px; outline: none; }
 #filtroCost:focus { border-color: var(--oro); }
 #tutte { position: fixed; top: 86px; left: 50%; transform: translateX(-50%); z-index: 3; display: none; background: var(--vetro); border: 1px solid var(--bordo); border-radius: 12px; padding: 8px 10px 8px 14px; backdrop-filter: blur(8px); white-space: nowrap; }
+#nascitaBox { position: fixed; top: 86px; left: 50%; transform: translateX(-50%); z-index: 3; display: none; align-items: center; gap: 12px; background: var(--vetro); border: 1px solid var(--bordo); border-radius: 12px; padding: 8px 10px 8px 16px; backdrop-filter: blur(8px); white-space: nowrap; font-size: 14px; }
+#nascitaBox b { color: #FFB21E; font-size: 17px; } #nascitaBox button { padding: 6px 10px; font-size: 12px; }
+.schede { display: flex; gap: 6px; margin-bottom: 6px; } .schede button { flex: 1; padding: 6px 4px; font-size: 11.5px; background: rgba(0,0,0,0.3); color: #cbbf9f; border: 1px solid var(--bordo); } .schede button.on { background: rgba(231,166,34,0.2); color: var(--crema); border-color: var(--oro); }
+#listaClass div { display: flex; justify-content: space-between; gap: 8px; padding: 6px 6px; font-size: 12.5px; border-bottom: 1px solid rgba(255,255,255,0.06); border-radius: 6px; } #listaClass div.clic { cursor: pointer; } #listaClass div.clic:hover { background: rgba(231,166,34,0.14); }
+#listaClass b { color: #FFB21E; min-width: 26px; display: inline-block; } #listaClass i { font-style: normal; color: #f5d27a; white-space: nowrap; } #listaClass .vuota { color: #8f8a7f; font-style: italic; justify-content: center; }
 #tutte span { color: #f5d27a; margin-right: 10px; font-size: 13px; } #tutte button { padding: 6px 10px; font-size: 12px; }
 #listaCost { overflow-y: auto; }
 #listaCost div { padding: 6px 4px; border-bottom: 1px solid rgba(255,255,255,0.06); cursor: pointer; font-size: 13px; }
 #listaCost div:hover { color: var(--crema); background: rgba(231,166,34,0.1); }
 #listaCost small { color: #8f8a7f; display: block; font-size: 11px; }
 #listaCost i { color: #cbbf9f; display: block; font-size: 11.5px; margin-top: 3px; font-family: Georgia, serif; }
+#scheda .dedica { font-family: Georgia, serif; font-style: italic; font-size: 16px; color: #f5d27a; margin: 2px 0 8px; text-shadow: 0 0 8px rgba(255,178,30,0.35); }
+#listaDes div { padding: 6px 6px; font-size: 12.5px; border-bottom: 1px solid rgba(255,255,255,0.06); } #listaDes b { color: #f5d27a; } #listaDes i { display: block; color: #e8e2d0; font-family: Georgia, serif; } #listaDes small { color: #8f8a7f; font-size: 10.5px; }
 #scheda .storia { margin-top: 10px; font-family: Georgia, serif; font-style: italic; font-size: 13.5px; color: #e9d9b0; line-height: 1.5; }
 #numeri { font-size: 12px; color: #bdb7a8; }
 #aiuto { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); font-size: 12px; color: #8f8a7f; z-index: 1; pointer-events: none; text-align: center; }
@@ -65,27 +72,30 @@ button:hover { filter: brightness(1.1); }
 .legenda i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
 #legg { position: fixed; inset: 0; z-index: 5; display: none; align-items: center; justify-content: center; background: rgba(3,3,8,0.75); backdrop-filter: blur(4px); padding: 18px; }
 #legg .box { position: relative; max-width: 620px; max-height: 88vh; overflow-y: auto; background: var(--vetro); border: 1px solid var(--bordo); border-radius: 18px; padding: 26px 28px; box-shadow: 0 10px 50px rgba(0,0,0,0.7); line-height: 1.65; }
-#legg p { margin: 0 0 14px; font-size: 14.5px; } #legg p.cap::first-letter { font-family: 'Bernoru'; font-size: 34px; color: var(--oro); float: left; line-height: 1; margin: 4px 8px 0 0; text-shadow: 0 0 10px #FFB21E; }
+#legg p { margin: 0 0 14px; font-size: 14.5px; } 
 #legg p.grande { text-align: center; font-family: Georgia, serif; font-style: italic; font-size: 20px; color: #f5d27a; text-shadow: 0 0 12px rgba(255,178,30,0.6); margin: 18px 0; }
 #legg .nome-orig { border-top: 1px solid var(--bordo); border-bottom: 1px solid var(--bordo); padding: 10px 0; margin: 18px 0 4px; font-size: 12.5px; color: #bdb7a8; text-align: center; } #legg h3 { font-family: 'Bernoru'; font-weight: normal; color: var(--oro); font-size: 14px; letter-spacing: 1px; margin: 18px 0 8px; }
 #legg a { color: var(--oro); } #legg b { color: var(--crema); }
 #legg .chiudi { position: absolute; top: 12px; right: 14px; background: none; color: #aaa; padding: 4px 8px; font-size: 18px; }
-@media (max-width: 760px) { .leggBtn { position: absolute; top: 12px; right: 14px; padding: 6px 10px; font-size: 12px; } #legg .box { padding: 20px 18px; } }
+@media (max-width: 760px) { .leggBtn { position: absolute; top: 12px; right: 14px; padding: 6px 10px; font-size: 15px; } #legg .box { padding: 20px 18px; } }
 @media (max-width: 760px) { #scheda { left: 10px; right: 10px; bottom: 10px; width: auto; max-height: 44vh; overflow-y: auto; padding: 12px 14px; } #scheda .nome { font-size: 22px !important; margin: 2px 0 6px !important; word-break: break-all; } #scheda .riga { padding: 3px 0; font-size: 12px; } #scheda .bottoni { flex-direction: row !important; gap: 8px; } #scheda .bottoni button { flex: 1; padding: 9px 6px; font-size: 12px; } #scheda .storia { font-size: 12px; }
- #tutte { top: auto; bottom: 16px; } h1 { font-size: 19px; } .cerca { min-width: 100%; margin-left: 0; } #lato { top: 150px; max-height: 45vh; padding: 10px 12px; } #lato.chiuso { width: auto; } #legendaBox { display: none; } #lato .solo-mobile { display: flex; } #aiuto { display: none; } }
+ .nascBtn { position: absolute; top: 12px; right: 62px; padding: 6px 10px; font-size: 15px; } .tb { display: none; } #nascitaBox { top: auto; bottom: 16px; font-size: 12px; } #tutte { top: auto; bottom: 16px; } h1 { font-size: 19px; } .cerca { min-width: 100%; margin-left: 0; } #lato { top: 150px; max-height: 45vh; padding: 10px 12px; } #lato.chiuso { width: auto; } #legendaBox { display: none; } #lato .solo-mobile { display: flex; } #aiuto { display: none; } }
 </style>
 </head>
 <body>
 <canvas id="cielo"></canvas>
 <header>
   <div><h1>LYKARIS</h1><div class="sotto">Ogni sub del canale <a href="https://twitch.tv/baccano92" target="_blank" rel="noopener" style="color:var(--oro)">BaCCaNo92</a> è una stella · <span id="numeri">…</span></div></div>
-  <button class="vuoto leggBtn" onclick="leggenda(true)">📜 La leggenda</button>
+  <button class="vuoto leggBtn" onclick="leggenda(true)">📜<span class="tb"> La leggenda</span></button>
+  <button class="vuoto nascBtn" onclick="vediNascita()">⏳<span class="tb"> La nascita del cielo</span></button>
   <div class="cerca"><input id="q" placeholder="🔍 Cerca il tuo nome Twitch…" autocomplete="off" spellcheck="false"><button id="vai">Trova</button><div id="suggerimenti"></div></div>
 </header>
 <div id="lato"><h2 id="latoTitolo">🔍 FILTRO ▾</h2>
   <div class="corpo">
     <h3>🌌 GALASSIE</h3><div id="listaGal"></div>
     <h3 class="secondo">✨ COSTELLAZIONI</h3><input id="filtroCost" placeholder="Cerca costellazione o stella…" autocomplete="off" spellcheck="false" style="width:100%"><div id="listaCost"></div>
+    <h3 class="secondo">🏆 CLASSIFICHE</h3><div class="schede"><button id="tabMesi" class="on" onclick="classifica('mesi')">🐺 Più fedeli</button><button id="tabDon" onclick="classifica('don')">🎁 Più generosi</button></div><div id="listaClass"></div>
+    <h3 class="secondo">🌠 DESIDERI DEL BRANCO</h3><div id="listaDes"></div>
     <div class="legenda solo-mobile"><span><i style="background:#cfe8ff"></i>Tier 1</span><span><i style="background:#b44dff"></i>Prime</span><span><i style="background:#ffcc33"></i>Tier 2</span><span><i style="background:#ff5050"></i>Tier 3</span><span><i style="background:linear-gradient(90deg,#f66,#fd6,#6f8,#6df,#b6f)"></i>Rara</span></div>
   </div></div>
 <div id="legendaBox" class="legenda"><span><i style="background:#cfe8ff"></i>Tier 1</span><span><i style="background:#b44dff"></i>Prime</span><span><i style="background:#ffcc33"></i>Tier 2</span><span><i style="background:#ff5050"></i>Tier 3</span><span><i style="background:linear-gradient(90deg,#f66,#fd6,#6f8,#6df,#b6f)"></i>Rara</span></div>
@@ -95,15 +105,15 @@ button:hover { filter: brightness(1.1); }
 <div id="legg" onclick="if(event.target===this)leggenda(false)"><div class="box">
   <button class="chiudi" onclick="leggenda(false)">✕</button>
   <div class="sotto">LA LEGGENDA DI</div><h1 style="font-size:34px;margin:2px 0 18px">LYKARIS</h1>
-  <p class="cap">Prima delle stelle, il cielo era un mare nero e muto. Non c'era una luna a indicare la strada, né un fuoco lontano all'orizzonte: solo il vento, e un silenzio che si posava su ogni cosa come neve.</p>
-  <p>In quella notte senza fine viveva un branco. Lupi grigi, magri e testardi, che camminavano spalla a spalla per non perdersi nel buio. Il più vecchio di loro, un lupo dal pelo color cenere che tutti chiamavano <b>Lykar</b>, custodiva una cosa che gli altri avevano dimenticato: <i>il buio non è mai per sempre.</i></p>
-  <p>Una notte Lykar salì da solo sulla montagna più alta del mondo. Arrivato in cima alzò il muso verso il nulla, e ululò. Ululò per chi si era perso, per chi non era ancora arrivato, per chi un giorno sarebbe tornato. Ululò così forte e così a lungo che il cielo, per la prima volta, rispose: si crepò come ghiaccio sottile, e da quella crepa filtrò una luce.</p>
+  <p>Prima delle stelle, il cielo era un mare nero e muto. Nessuna luna indicava la strada, nessun fuoco brillava all'orizzonte: c'erano solo il vento, e un silenzio che copriva ogni cosa come neve.</p>
+  <p>Sotto quel cielo vuoto viveva un branco di lupi grigi, che camminavano spalla a spalla per non perdersi nel buio. Il più vecchio di loro, dal pelo color cenere, si chiamava <b>Lykar</b>. Gli altri si erano rassegnati alla notte. Lui no: era convinto che da qualche parte, sopra quel nero, ci fosse una luce che aspettava solo di essere chiamata.</p>
+  <p>Così una notte salì da solo sulla montagna più alta del mondo. Arrivato in cima alzò il muso verso il nulla, e ululò. Ululò per chi si era perso, per chi non era ancora arrivato, per chi un giorno sarebbe tornato. Ululò così forte e così a lungo che il cielo, per la prima volta, rispose: si crepò come ghiaccio sottile, e da quella crepa filtrò una luce.</p>
   <p class="grande">La prima stella.</p>
-  <p>Il branco la vide dalla valle, e capì. Uno dopo l'altro i lupi salirono la montagna, e ognuno lanciò il suo ululato. E ogni ululato rimase lassù, acceso, con il nome di chi l'aveva gridato. Fu così che il cielo smise di essere vuoto. I lupi lo chiamarono <b>Lykaris</b>: il cielo del lupo.</p>
-  <p>Da allora la legge del branco non è mai cambiata. Ogni lupo che si unisce accende la sua stella. Le stelle che si cercano si avvicinano e si legano con fili di luce, e quando sono in sette il cielo sussurra loro un nome che nessuno aveva mai sentito prima.</p>
-  <p>E quando un lupo si allontana, la sua stella non muore. Si fa piccola, quasi invisibile, ma resta lì, nel suo angolo di buio, a tenergli il posto. Perché a Lykaris nessuno viene dimenticato.</p>
+  <p>Dalla valle il branco la vide, e capì che Lykar aveva ragione. Uno dopo l'altro i lupi salirono la montagna e lanciarono il loro ululato, e ogni ululato rimase lassù, acceso, con il nome di chi l'aveva gridato. Il cielo non fu mai più vuoto, e i lupi gli diedero un nome: <b>Lykaris</b>, il cielo di Lykar.</p>
+  <p>Da allora la legge del branco non è mai cambiata. Ogni lupo che si unisce accende la sua stella. Le stelle che si cercano si legano con fili di luce e, quando sono in sette, diventano una costellazione con un nome che nessuno aveva mai sentito prima.</p>
+  <p>E quando un lupo si allontana, la sua stella non si spegne. Si fa piccola, quasi invisibile, ma resta al suo posto, nel suo angolo di buio. Perché a Lykaris nessuno viene dimenticato.</p>
   <p class="grande">Si aspetta soltanto che torni a casa.</p>
-  <div class="nome-orig"><b>IL NOME</b><br>Dal greco antico <b>lýkos</b>, «lupo», con il finale delle stelle più antiche, come <i>Polaris</i>.</div>
+  <div class="nome-orig"><b>IL NOME</b><br>Lykaris è «il cielo di Lykar». E Lykar viene dal greco antico <b>lýkos</b>, che vuol dire «lupo».</div>
   <h3>✦ COME FUNZIONA</h3>
   <p>▸ Ogni sub al canale <a href="https://twitch.tv/baccano92" target="_blank" rel="noopener">BaCCaNo92</a> accende una stella col tuo nome, e resta per sempre.<br>
   ▸ Il colore dipende dalla sub: <span style="color:#cfe8ff">bianca Tier 1</span>, <span style="color:#c77dff">viola Prime</span>, <span style="color:#ffcc33">oro Tier 2</span>, <span style="color:#ff6b6b">rossa Tier 3</span>.<br>
@@ -114,6 +124,7 @@ button:hover { filter: brightness(1.1); }
   ▸ Cerca il tuo nome qui sopra e scarica il tuo <b>certificato</b>.</p>
   <button onclick="leggenda(false)" style="margin-top:6px">Guarda il cielo ✦</button>
 </div></div>
+<div id="nascitaBox"><span id="nascitaTxt"></span><button onclick="fineNascita()">⏭ Salta</button></div>
 <div id="tutte"><span>✨ <b id="tutteNome"></b></span><button onclick="mostraTutte()">✕ Mostra tutto il cielo</button></div>
 <div id="aiuto">Trascina per muoverti · rotellina o due dita per lo zoom · clicca una stella</div>
 
@@ -206,8 +217,22 @@ function stella(x, y, r, col, spenta, T, dim) {
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, gr, 0, 6.283); ctx.fill();
   ctx.fillStyle = spenta ? '#888' : ((T && T.nucleo) || '#fff'); ctx.beginPath(); ctx.arc(x, y, r * 0.6, 0, 6.283); ctx.fill(); ctx.globalAlpha = 1;
 }
+// ---------- LA NASCITA DEL CIELO: le stelle si accendono una dopo l'altra, dalla prima a oggi ----------
+let nascita = null;
+function vediNascita() {
+  const ord = stelle.map((s, i) => ({ s, i })).filter(x => x.s).sort((a, b) => (a.s.d || 0) - (b.s.d || 0) || a.i - b.i);
+  if (!ord.length) return; const rank = new Map(ord.map((x, k) => [x.i, k]));
+  chiudiScheda(); fuoco = -1; fuocoZ = -1; $('tutte').style.display = 'none'; if (W < 760) apriFiltro(false); inquadraTutto(false);
+  nascita = { t0: performance.now() + 600, dur: Math.max(6000, Math.min(25000, ord.length * 380)), ord, rank, n: ord.length, k: 0 };
+  $('nascitaBox').style.display = 'flex';
+}
+function fineNascita() { nascita = null; $('nascitaBox').style.display = 'none'; }
+const accesa = i => !nascita || (nascita.rank.has(i) && nascita.rank.get(i) < nascita.k);
 function disegna(ts) {
   now = ts;
+  if (nascita) { const p = Math.max(0, Math.min(1, (now - nascita.t0) / nascita.dur)); nascita.k = Math.floor(p * nascita.n + (p >= 1 ? 1 : 0));
+    const ult = nascita.ord[Math.max(0, Math.min(nascita.n - 1, nascita.k - 1))]; $('nascitaTxt').innerHTML = `⭐ <b>${Math.min(nascita.k, nascita.n)}</b> / ${nascita.n} · ${nascita.k ? data(ult.s.d) : 'prima della prima stella…'}`;
+    if (p >= 1 && now - nascita.t0 > nascita.dur + 2500) fineNascita(); }
   if (camTo) { const k = 0.09; cam.x += (camTo.x - cam.x) * k; cam.y += (camTo.y - cam.y) * k; cam.s += (camTo.s - cam.s) * k; if (Math.abs(camTo.s - cam.s) < 0.001 && Math.hypot(camTo.x - cam.x, camTo.y - cam.y) < 0.5) camTo = null; }
   if (!fondo || fondo.width !== Math.round(W * dpr) || fondo.height !== Math.round(H * dpr)) creaFondo();
   ctx.drawImage(fondo, 0, 0, W, H);
@@ -224,22 +249,24 @@ function disegna(ts) {
   // linee e nomi delle costellazioni
   cost.forEach((c, ci) => {
     const chiusa = c.ch; ctx.globalAlpha = (fuoco >= 0 && fuoco !== ci) || (fuocoZ >= 0 && c.z !== fuocoZ) ? 0.15 : 1;
-    for (const [a, b] of c.l) { const A = stelle[a], B = stelle[b]; if (!A || !B) continue; const pa = schermo(mondo(A)), pb = schermo(mondo(B));
+    for (const [a, b] of c.l) { const A = stelle[a], B = stelle[b]; if (!A || !B || !accesa(a) || !accesa(b)) continue; const pa = schermo(mondo(A)), pb = schermo(mondo(B));
       ctx.strokeStyle = chiusa ? (A.sp && B.sp ? 'rgba(245,210,122,0.18)' : 'rgba(245,210,122,0.55)') : 'rgba(200,220,255,0.28)'; ctx.lineWidth = Math.max(0.8, 1.4 * Math.min(2, k));
       ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y); ctx.stroke(); }
-    if (chiusa && c.m.length) { const ys = Math.max(...c.m.filter(j => stelle[j]).map(j => stelle[j].y)) + 34, p = schermo({ x: zx(c.z) + c.x, y: ys });
+    if (chiusa && c.m.length && c.m.every(accesa)) { const ys = Math.max(...c.m.filter(j => stelle[j]).map(j => stelle[j].y)) + 34, p = schermo({ x: zx(c.z) + c.x, y: ys });
       ctx.font = `italic bold ${Math.round(Math.max(11, Math.min(30, 22 * k)))}px Georgia, serif`; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(245,210,122,0.9)'; ctx.fillText(c.n, p.x, p.y); }
     ctx.globalAlpha = 1;
   });
   // stelle
   const r0 = Math.max(0.6, Math.min(2.4, k * 1.1));
-  stelle.forEach((s, i) => { if (!s) return; const T = TIERS[s.t] || TIERS.t1, p = schermo(mondo(s));
+  stelle.forEach((s, i) => { if (!s || !accesa(i)) return; const T = TIERS[s.t] || TIERS.t1, p = schermo(mondo(s));
+    const appena = nascita ? (nascita.k - 1 - nascita.rank.get(i)) : 99;   // le ultime accese fanno un lampo
     if (p.x < -60 || p.y < -60 || p.x > W + 60 || p.y > H + 60) return;
     const cresce = 1 + Math.min(Math.max((s.m || 1) - 1, 0), 24) / 24 * 0.7, r = T.r * r0 * cresce * (1 + 0.12 * Math.sin(now / 600 + i));
     const dim = (fuoco >= 0 && s.c !== fuoco) || (fuocoZ >= 0 && s.z !== fuocoZ) ? 0.18 : 1;
-    stella(p.x, p.y, r, colore(s, i), s.sp, s.r && D.op.rare ? { alone: 0.6, nucleo: '#fff' } : T, dim);
+    stella(p.x, p.y, r * (appena < 2 ? 1.8 - appena * 0.35 : 1), colore(s, i), nascita ? false : s.sp, s.r && D.op.rare ? { alone: 0.6, nucleo: '#fff' } : T, dim);
+    if (nascita && appena < 1) { ctx.globalAlpha = 0.8; ctx.strokeStyle = colore(s, i); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.x, p.y, r * 4, 0, 6.283); ctx.stroke(); ctx.globalAlpha = 1; }
     if ((s.m || 1) >= 12 && !s.sp) { ctx.globalAlpha = 0.7; ctx.strokeStyle = '#ffd36b'; ctx.lineWidth = Math.max(1, r * 0.22); ctx.beginPath(); ctx.arc(p.x, p.y, r * 1.9, 0, 6.283); ctx.stroke(); ctx.globalAlpha = 1; }
-    const nomeSi = fuoco >= 0 ? s.c === fuoco : k > 1.15;
+    const nomeSi = nascita ? appena < 3 : fuoco >= 0 ? s.c === fuoco : k > 1.15;
     if (nomeSi || i === scelta) { ctx.globalAlpha = i === scelta || fuoco >= 0 ? 1 : Math.min(1, (k - 1.15) * 2) * (s.sp ? 0.4 : 0.85); ctx.fillStyle = '#e8e6e1'; ctx.font = `bold ${i === scelta ? 15 : 12}px 'Space Mono'`; ctx.textAlign = 'center'; ctx.fillText(s.n, p.x, p.y + r + 15); ctx.globalAlpha = 1; }
   });
   // stella scelta: cerchi che pulsano
@@ -297,6 +324,7 @@ function scegli(i, vola) {
     ['Accesa il', data(s.d)], ['Stato', s.sp ? '🌑 Spenta (torna sub per riaccenderla)' : '⭐ Accesa'], ['Galassia', '🌌 ' + nomeGal(s.z)], ['Posizione', posizione(s)]];
   if ((s.m || 1) > 1) righe.splice(3, 0, ['Mesi di sub', s.m + (s.m >= 12 ? ' 🎉' : '')]);
   $('sRighe').innerHTML = righe.map(([a, b]) => `<div class="riga"><span>${a}</span><span>${esc(b)}</span></div>`).join('') + (c && c.ch && c.st ? `<div class="storia">📜 ${esc(c.st)}</div>` : '');
+  if (s.de) $('sRighe').insertAdjacentHTML('afterbegin', `<div class="dedica">✍️ «${esc(s.de)}»</div>`);
   $('scheda').style.display = 'block';
   if (vola) { const p = mondo(s), sc = Math.max(cam.s, 2.2);
     let ys = H / 2;   // dove deve finire la stella sullo schermo: in mezzo allo spazio libero
@@ -351,12 +379,13 @@ async function certificato() {
   g.font = "24px 'Space Mono'"; g.fillStyle = '#cfc8b8'; g.fillText("e brilla per sempre nel cielo di Lykaris, sul canale BaCCaNo92", tx, 525);
   const righe = [['TIPO DI SUB', (TIERS[s.t] || TIERS.t1).nome.toUpperCase()], ['COSTELLAZIONE', c ? c.n.toUpperCase() + (c.ch ? '' : ' (IN FORMAZIONE)') : 'STELLA LIBERA'], ['ACCESA IL', data(s.d)], ['GALASSIA', nomeGal(s.z).toUpperCase()], ['POSIZIONE', posizione(s).toUpperCase()]];
   if ((s.m || 1) > 1) righe.splice(2, 0, ['MESI DI SUB', String(s.m)]);
-  righe.forEach(([a, b], k) => { const y = 600 + k * (righe.length > 5 ? 64 : 72); g.font = "bold 20px 'Space Mono'"; g.fillStyle = '#E7A622'; spaziato(g, a, tx, y, 4); g.font = "bold 30px 'Space Mono'"; g.fillStyle = '#fff6d6'; adatta(g, b, tx, y + 36, 860); });
+  if (s.de) { g.font = "italic 30px Georgia, serif"; g.fillStyle = '#f5d27a'; adatta(g, '«' + s.de + '»', tx, 578, 900); }
+  righe.forEach(([a, b], k) => { const y = (s.de ? 630 : 600) + k * (s.de ? 60 : righe.length > 5 ? 64 : 72); g.font = "bold 20px 'Space Mono'"; g.fillStyle = '#E7A622'; spaziato(g, a, tx, y, 4); g.font = "bold 30px 'Space Mono'"; g.fillStyle = '#fff6d6'; adatta(g, b, tx, y + 36, 860); });
   // firma
   g.strokeStyle = oro; g.lineWidth = 2; g.beginPath(); g.moveTo(tx - 220, 1030); g.lineTo(tx + 220, 1030); g.stroke();
   g.font = "bold 24px 'Space Mono'"; g.fillStyle = '#E7A622'; g.fillText('BaCCaNo92 · twitch.tv/baccano92', tx, 1070);
   g.textAlign = 'left'; g.font = "18px 'Space Mono'"; g.fillStyle = '#8f8a7f'; g.font = "italic 19px 'Space Mono'"; g.fillStyle = '#b8ad95'; g.fillText('«Ogni lupo che entra nel branco accende la sua stella»', 110, h - 134);
-  g.font = "18px 'Space Mono'"; g.fillStyle = '#8f8a7f'; g.fillText('Lykaris · dal greco lýkos, «lupo» · rilasciato il ' + data(Date.now()), 110, h - 100);
+  g.font = "18px 'Space Mono'"; g.fillStyle = '#8f8a7f'; g.fillText('Lykaris · il cielo di Lykar · rilasciato il ' + data(Date.now()), 110, h - 100);
   // scarica
   const a = document.createElement('a'); a.download = `Certificato stella ${s.n.replace(/[^\w\-]+/g, '_')}.png`; a.href = C.toDataURL('image/png'); document.body.append(a); a.click(); a.remove();
 }
@@ -389,6 +418,19 @@ function vaiCostellazione(ci) {
   const c = cost[ci]; if (!c) return; fuoco = ci; fuocoZ = -1; $('tutte').style.display = 'block'; $('tutteNome').textContent = c.n;
   zoomSu(c.m.map(j => stelle[j]).filter(Boolean).map(mondo), 0.6); if (W < 760) apriFiltro(false); listaCostellazioni();
 }
+let tabClass = 'mesi';
+function classifica(t) { if (t) tabClass = t; $('tabMesi').classList.toggle('on', tabClass === 'mesi'); $('tabDon').classList.toggle('on', tabClass === 'don');
+  const medaglia = k => ['🥇', '🥈', '🥉'][k] || (k + 1) + '.';
+  let righe = [];
+  if (tabClass === 'mesi') { const visti = new Set();
+    righe = stelle.map((s, i) => ({ s, i })).filter(x => x.s && !x.s.sp).sort((a, b) => (b.s.m || 1) - (a.s.m || 1) || (a.s.d || 0) - (b.s.d || 0)).filter(x => { const k = x.s.n.toLowerCase(); if (visti.has(k)) return false; visti.add(k); return true; }).slice(0, 10)
+      .map((x, k) => `<div class="clic" data-i="${x.i}"><span><b>${medaglia(k)}</b>${esc(x.s.n)}</span><i>${x.s.m || 1} ${(x.s.m || 1) === 1 ? 'mese' : 'mesi'}</i></div>`); }
+  else righe = (D.don || []).slice(0, 10).map(([n, q], k) => { const i = stelle.findIndex(s => s && s.n.toLowerCase() === String(n).toLowerCase());
+      return `<div class="${i >= 0 ? 'clic' : ''}" ${i >= 0 ? `data-i="${i}"` : ''}><span><b>${medaglia(k)}</b>${esc(n)}</span><i>🎁 ${q} sub</i></div>`; });
+  $('listaClass').innerHTML = righe.join('') || '<div class="vuota">Ancora nessuno: sarai tu il primo? 🐺</div>';
+  $('listaClass').querySelectorAll('[data-i]').forEach(d => d.onclick = () => scegli(Number(d.dataset.i), true));
+  $('listaDes').innerHTML = (D.des || []).slice(0, 15).map(([n, t, q]) => `<div><b>🌠 ${esc(n)}</b> <small>${data(q)}</small><i>«${esc(t)}»</i></div>`).join('') || '<div style="color:#8f8a7f;font-style:italic">Ancora nessun desiderio… il primo sarà il tuo? 🌠</div>';
+}
 function mostraTutte() { fuoco = -1; fuocoZ = -1; listaCostellazioni(); $('tutte').style.display = 'none'; inquadraTutto(false); }
 function listaCostellazioni() {
   const gz = zone.filter(z => stelle.some(s => s && s.z === z));
@@ -407,7 +449,7 @@ async function carica(primaVolta) {
     const j = await (await fetch('stelle.json?v=' + Date.now(), { cache: 'no-store' })).json();
     D = j; D.op = D.op || {}; stelle = j.stelle || []; cost = j.cost || []; zone = [...new Set(stelle.filter(Boolean).map(s => s.z))].sort((a, b) => a - b); if (!zone.length) zone = [1];
     const vive = stelle.filter(s => s && !s.sp).length;
-    $('numeri').textContent = `${vive} stelle accese · ${cost.filter(c => c.ch).length} costellazioni`; sottoTestata();
+    $('numeri').textContent = `${vive} stelle accese · ${cost.filter(c => c.ch).length} costellazioni`; sottoTestata(); classifica();
     $('vuoto').style.display = stelle.filter(Boolean).length ? 'none' : 'flex';
     listaCostellazioni();
     if (primaVolta) {
