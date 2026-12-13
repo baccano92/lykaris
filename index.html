@@ -405,7 +405,8 @@ function nascondimi(passo) {
   if (passo === 3) box.innerHTML = `<h3>✅ ULTIMO PASSO</h3>Il sito non può sapere chi sei, quindi la conferma si fa in chat (così nessuno può nascondere un altro). Durante la live di BaCCaNo92 scrivi:<span class="cmd">!nascondimi</span>e quando il bot te lo chiede:<span class="cmd">!nascondimi conferma</span>Se un giorno cambi idea scrivi <b>!mostrami</b> e torni sul sito.<div class="bottoni"><a href="https://twitch.tv/baccano92" target="_blank" rel="noopener"><button>Vai alla live</button></a><button class="vuoto" onclick="nascondimi(0)">Chiudi</button></div>`;
 }
 // ---------- LEGENDA: sempre in basso a sinistra, si apre con le spiegazioni ----------
-function apriLegenda(si) { $('legendaBox').classList.toggle('aperta', si); document.body.classList.toggle('legAperta', si); }
+function apriLegenda(si) { if (si && !$('lato').classList.contains('chiuso')) apriFiltro(false);   // legenda e filtro non si sovrappongono: se apri una, l'altro si chiude
+ $('legendaBox').classList.toggle('aperta', si); document.body.classList.toggle('legAperta', si); }
 function legenda() {
   const b = $('legendaBox'), mob = innerWidth < 760;
   b.innerHTML = `<div class="riga1"><span><i style="background:#cfe8ff"></i>Tier 1</span><span><i style="background:#b44dff"></i>Prime</span><span><i style="background:#ffcc33"></i>Tier 2</span><span><i style="background:#ff5050"></i>Tier 3</span><span><i style="background:linear-gradient(90deg,#f66,#fd6,#6f8,#6df,#b6f)"></i>Rara</span><span><em class="raggio">✦</em>Mecenate</span><button class="apri" onclick="apriLegenda(true)">${mob ? '🎨 Legenda ▸' : 'ℹ️ Cosa significano ▸'}</button></div>
@@ -498,7 +499,7 @@ function stellina4(g, x, y, r, col) { g.fillStyle = col; g.beginPath(); g.moveTo
 
 function leggenda(si) { $('legg').style.display = si ? 'flex' : 'none'; if (si) try { localStorage.setItem('lykarisVisto', '1'); } catch {} }
 // ---------- costellazioni (pannello a sinistra) ----------
-function apriFiltro(si) { $('lato').classList.toggle('chiuso', !si); $('latoTitolo').textContent = si ? '🔍 FILTRO ▾' : '🔍 FILTRO ▸'; }
+function apriFiltro(si) { if (si && $('legendaBox').classList.contains('aperta')) apriLegenda(false); $('lato').classList.toggle('chiuso', !si); $('latoTitolo').textContent = si ? '🔍 FILTRO ▾' : '🔍 FILTRO ▸'; }
 $('latoTitolo').onclick = () => apriFiltro($('lato').classList.contains('chiuso'));
 document.querySelectorAll('.sez h3').forEach(h => h.onclick = () => { const z = h.parentElement, a = !z.classList.contains('aperta'); z.classList.toggle('aperta', a); h.querySelector('.fr').textContent = a ? '▾' : '▸'; });
 function apriSez(k) { const z = document.querySelector(`.sez[data-s="${k}"]`); if (z && !z.classList.contains('aperta')) z.querySelector('h3').click(); }
