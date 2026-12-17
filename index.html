@@ -121,7 +121,8 @@ button:hover { filter: brightness(1.1); }
 #scheda .fatti { margin-top: 6px; font-size: 12px; color: #a9a291; line-height: 1.5; } #scheda .fatti b { color: #f5e7c4; font-weight: 600; }
 #scheda .storia { margin-top: 10px; font-family: Georgia, serif; font-style: italic; font-size: 13.5px; color: #e9d9b0; line-height: 1.5; }
 #numeri { font-size: 12px; color: #bdb7a8; }
-#aiuto { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); font-size: 12px; color: #8f8a7f; z-index: 1; pointer-events: none; text-align: center; }
+#aiuto { position: fixed; right: 18px; bottom: 16px; font-size: 11.5px; color: #8f8a7f; z-index: 1; pointer-events: none; text-align: right; max-width: 42vw; }
+body.conScheda #aiuto, body:has(#scheda[style*="block"]) #aiuto { display: none; }
 #vuoto { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; z-index: 1; padding: 30px; color: #bdb7a8; }
 .legenda { display: flex; gap: 10px; flex-wrap: wrap; font-size: 11px; color: #bdb7a8; margin-top: 8px; }
 .legenda i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
@@ -282,16 +283,18 @@ function immagineGal(z) {
   g.fillStyle = gr; g.beginPath(); g.arc(0, 0, GRX * sc, 0, 6.283); g.fill(); g.restore();
   // bracci a spirale: tanti soffi di luce
   const SP = [sprite(`hsl(${hueA},80%,75%)`, 32), sprite(`hsl(${hueA + 30},70%,80%)`, 32), sprite(`hsl(${hueC},90%,80%)`, 32), sprite('#ffffff', 16)];
-  for (let k = 0; k < 7000; k++) { const br = k % 2, t = Math.pow(rnd(), 0.8), sp = (rnd() + rnd() + rnd() - 1.5) * 0.32 * (1.1 - t * 0.6), r = 0.06 + t * 0.98, th = br * Math.PI + dir * t * 3.6 + sp, p = pt(r, th);
+  const NB = 2 + (h >>> 3) % 4, AV = 3.2 + ((h >>> 5) % 100) / 100 * 1.8, fase = b => b * 6.2832 / NB + Math.sin(b * 2.3 + h) * 0.25;   // da 2 a 5 bracci, avvolti in modo diverso
+  const braccioTh = (b, t) => fase(b) + dir * t * AV + (b % 2 ? 0.15 * Math.sin(t * 9 + b) : 0);
+  for (let k = 0; k < 9000; k++) { const br = k % NB, ramo = rnd() < 0.18, t = Math.pow(rnd(), 0.8), sp = (rnd() + rnd() + rnd() - 1.5) * 0.26 * (1.1 - t * 0.6) + (ramo && t > 0.35 ? dir * (t - 0.35) * 0.9 : 0), r = 0.06 + t * 0.98, th = braccioTh(br, t) + sp, p = pt(r, th);
     const im = t < 0.18 ? SP[2] : rnd() < 0.5 ? SP[0] : SP[1], d = (4 + rnd() * 14) * (1.2 - t * 0.5); g.globalAlpha = 0.05 + (1 - t) * 0.07; g.drawImage(im, p.x - d / 2, p.y - d / 2, d, d); }
   // stelline nitide del disco
-  for (let k = 0; k < 2200; k++) { const br = k % 2, t = rnd(), sp = (rnd() - 0.5) * 0.9 * (1.2 - t), p = pt(0.04 + t * 1.0, br * Math.PI + dir * t * 3.6 + sp), d = 1.2 + rnd() * 2.2; g.globalAlpha = 0.25 + rnd() * 0.5; g.drawImage(SP[3], p.x - d / 2, p.y - d / 2, d, d); }
+  for (let k = 0; k < 2600; k++) { const br = k % NB, t = rnd(), sp = (rnd() - 0.5) * 0.7 * (1.2 - t), p = pt(0.04 + t * 1.0, braccioTh(br, t) + sp), d = 1.2 + rnd() * 2.2; g.globalAlpha = 0.25 + rnd() * 0.5; g.drawImage(SP[3], p.x - d / 2, p.y - d / 2, d, d); }
   // nebulose rosa lungo i bracci
   const ROSA = sprite('hsl(330,90%,70%)', 32);
-  for (let k = 0; k < 26; k++) { const br = k % 2, t = 0.3 + rnd() * 0.6, p = pt(0.06 + t * 0.95, br * Math.PI + dir * t * 3.6 + (rnd() - 0.5) * 0.2), d = 10 + rnd() * 18; g.globalAlpha = 0.35; g.drawImage(ROSA, p.x - d / 2, p.y - d / 2, d, d); }
+  for (let k = 0; k < 34; k++) { const br = k % NB, t = 0.3 + rnd() * 0.6, p = pt(0.06 + t * 0.95, braccioTh(br, t) + (rnd() - 0.5) * 0.2), d = 10 + rnd() * 18; g.globalAlpha = 0.35; g.drawImage(ROSA, p.x - d / 2, p.y - d / 2, d, d); }
   // polvere scura tra i bracci (corsie di polvere)
   g.globalCompositeOperation = 'destination-out'; const SC = sprite('#000000', 32);
-  for (let k = 0; k < 1600; k++) { const br = k % 2, t = 0.12 + rnd() * 0.8, p = pt(0.06 + t * 0.95, br * Math.PI + dir * t * 3.6 - dir * 0.28 + (rnd() - 0.5) * 0.12), d = 5 + rnd() * 9; g.globalAlpha = 0.12; g.drawImage(SC, p.x - d / 2, p.y - d / 2, d, d); }
+  for (let k = 0; k < 1800; k++) { const br = k % NB, t = 0.12 + rnd() * 0.8, p = pt(0.06 + t * 0.95, braccioTh(br, t) - dir * 0.22 + (rnd() - 0.5) * 0.1), d = 5 + rnd() * 9; g.globalAlpha = 0.12; g.drawImage(SC, p.x - d / 2, p.y - d / 2, d, d); }
   // nucleo brillante
   g.globalCompositeOperation = 'lighter'; gr = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S * 0.07); gr.addColorStop(0, 'rgba(255,248,230,0.9)'); gr.addColorStop(0.4, `hsla(${hueC},90%,75%,0.35)`); gr.addColorStop(1, 'rgba(0,0,0,0)');
   g.globalAlpha = 1; g.fillStyle = gr; g.beginPath(); g.arc(S / 2, S / 2, S * 0.07, 0, 6.283); g.fill();
@@ -401,7 +404,7 @@ function disegna(ts) {
     ctx.shadowColor = '#FFB21E'; ctx.shadowBlur = 12; ctx.fillStyle = '#f5d27a'; ctx.fillText(tg, p.x, p.y - Math.max(30, 46 * k)); ctx.shadowBlur = 0; ctx.globalAlpha = 1; });
   // linee e nomi delle costellazioni
   cost.forEach((c, ci) => {
-    const chiusa = c.ch; ctx.globalAlpha = (fuoco >= 0 && fuoco !== ci) || (fuocoZ >= 0 && c.z !== fuocoZ) ? 0.15 : 1;
+    const chiusa = c.ch; ctx.globalAlpha = (fuoco >= 0 && fuoco !== ci) || (fuocoZ >= 0 && c.z !== fuocoZ) || (scelta >= 0 && stelle[scelta] && stelle[scelta].c !== ci) ? 0.1 : 1;
     for (const [a, b] of c.l) { const A = stelle[a], B = stelle[b]; if (!A || !B || !accesa(a) || !accesa(b)) continue; const pa = schermo(mondo(A)), pb = schermo(mondo(B));
       ctx.strokeStyle = chiusa ? (A.sp && B.sp ? 'rgba(245,210,122,0.18)' : 'rgba(245,210,122,0.55)') : 'rgba(200,220,255,0.28)'; ctx.lineWidth = Math.max(0.8, 1.4 * Math.min(2, k));
       ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y); ctx.stroke(); }
@@ -416,18 +419,25 @@ function disegna(ts) {
     const nataDa = nascita ? now - (nascita.t0 + (nascita.rank.get(i) + 1) * nascita.dur / nascita.n) : 1e9;   // da quanti ms è nata (il nome resta 2 secondi)
     if (p.x < -60 || p.y < -60 || p.x > W + 60 || p.y > H + 60) return;
     const cresce = 1 + Math.min(Math.max((s.m || 1) - 1, 0), 24) / 24 * 0.7, r = T.r * r0 * cresce * (1 + 0.12 * Math.sin(now / 600 + i));
-    const dim = (fuoco >= 0 && s.c !== fuoco) || (fuocoZ >= 0 && s.z !== fuocoZ) ? 0.18 : 1;
+    const dim = (fuoco >= 0 && s.c !== fuoco) || (fuocoZ >= 0 && s.z !== fuocoZ) || fuoriFuoco(s, i) ? 0.14 : 1;
     const spS = nascita ? false : s.sp; if (s.ra && !spS) raggi(ctx, p.x, p.y, r, s, now, dim);
     stella(p.x, p.y, r * (appena < 2 ? 1.8 - appena * 0.35 : 1), colore(s, i), spS, s.r && D.op.rare ? { alone: 0.6, nucleo: '#fff' } : s.ra && !spS ? { r: T.r, alone: 0.15, nucleo: '#fff' } : T, dim, s.ra && !spS ? null : hashNome(s.n));
     if (nascita && appena < 1) { ctx.globalAlpha = 0.8; ctx.strokeStyle = colore(s, i); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.x, p.y, r * 4, 0, 6.283); ctx.stroke(); ctx.globalAlpha = 1; }
-    if ((s.m || 1) >= 12 && !s.sp) { ctx.globalAlpha = 0.7; ctx.strokeStyle = '#ffd36b'; ctx.lineWidth = Math.max(1, r * 0.22); ctx.beginPath(); ctx.arc(p.x, p.y, r * 1.9, 0, 6.283); ctx.stroke(); ctx.globalAlpha = 1; }
+    if ((s.m || 1) >= 12 && !s.sp) {   // 💍 un anno di sub: anello d'oro sottile e inclinato, con una scintilla che gli gira intorno
+      const R = r * 2.6, inc = 0.35 + (hashNome(s.n) % 50) / 100, rot = (hashNome(s.n) % 628) / 100, t = now / 1800 + i;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(rot); ctx.scale(1, inc); ctx.globalAlpha = 0.55 * dim; ctx.strokeStyle = '#ffd36b'; ctx.lineWidth = Math.max(0.7, r * 0.12) / inc * 0.6;
+      ctx.beginPath(); ctx.arc(0, 0, R, 0, 6.283); ctx.stroke(); ctx.restore();
+      const sx = p.x + Math.cos(rot) * Math.cos(t) * R - Math.sin(rot) * Math.sin(t) * R * inc, sy = p.y + Math.sin(rot) * Math.cos(t) * R + Math.cos(rot) * Math.sin(t) * R * inc;
+      ctx.globalAlpha = 0.9 * dim; ctx.fillStyle = '#fff3c4'; ctx.beginPath(); ctx.arc(sx, sy, Math.max(1, r * 0.25), 0, 6.283); ctx.fill(); ctx.globalAlpha = 1; }
     const nomeSi = nascita ? nataDa < 2000 : fuoco >= 0 ? s.c === fuoco : fuocoZ >= 0 ? s.z === fuocoZ : k > 1.15;
     if (nascita && nomeSi) { ctx.globalAlpha = Math.min(1, nataDa / 250, (2000 - nataDa) / 400); ctx.fillStyle = '#f5d27a'; ctx.shadowColor = '#FFB21E'; ctx.shadowBlur = 10; ctx.font = "bold 15px 'Space Mono'"; ctx.textAlign = 'center'; ctx.fillText(s.n, p.x, p.y + r + 18); ctx.shadowBlur = 0; ctx.globalAlpha = 1; }
     else if (nomeSi || i === scelta) { ctx.globalAlpha = i === scelta || fuoco >= 0 || fuocoZ >= 0 ? 1 : Math.min(1, (k - 1.15) * 2) * (s.sp ? 0.4 : 0.85); ctx.fillStyle = '#e8e6e1'; ctx.font = `bold ${i === scelta ? 15 : 12}px 'Space Mono'`; ctx.textAlign = 'center'; ctx.fillText(s.n, p.x, p.y + r + 15); ctx.globalAlpha = 1; }
   });
   // stella scelta: cerchi che pulsano
   if (scelta >= 0 && stelle[scelta]) { const p = schermo(mondo(stelle[scelta])), a = (now - sceltaT) / 1000;
-    for (let j = 0; j < 3; j++) { const f = (a * 0.6 + j / 3) % 1; ctx.globalAlpha = (1 - f) * 0.9; ctx.strokeStyle = '#f5d27a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.x, p.y, 10 + f * 60, 0, 6.283); ctx.stroke(); }
+    const R = 22 + 3 * Math.sin(a * 2.2), g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, R * 2.2); g.addColorStop(0, 'rgba(255,230,160,0.22)'); g.addColorStop(1, 'rgba(255,230,160,0)');
+    ctx.globalAlpha = Math.min(1, a * 3); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, R * 2.2, 0, 6.283); ctx.fill();
+    ctx.strokeStyle = '#f5d27a'; ctx.lineWidth = 1.6; ctx.lineCap = 'round'; for (let j = 0; j < 4; j++) { const b = a * 0.5 + j * Math.PI / 2; ctx.beginPath(); ctx.arc(p.x, p.y, R, b, b + 0.55); ctx.stroke(); } ctx.lineCap = 'butt';
     ctx.globalAlpha = 1; }
   requestAnimationFrame(disegna);
 }
@@ -475,6 +485,8 @@ function fattiCost(c) {   // fatti veri della costellazione: quante stelle, chi 
   const m = c.m.map(j => stelle[j]).filter(Boolean); if (!m.length) return '';
   return `✨ ${m.length} stelle · l'ha aperta <b>${esc(m[0].n)}</b>` + (m.length > 1 ? ` · l'ha chiusa <b>${esc(m[m.length - 1].n)}</b>` : '') + (c.f ? ` · completata il ${data(c.f)}` : '');
 }
+// quando apri una stella: si vede bene solo lei e la sua costellazione, il resto si affievolisce
+const fuoriFuoco = (s, i) => { if (scelta < 0 || !stelle[scelta]) return false; const t = stelle[scelta]; return t.c !== null && t.c !== undefined ? s.c !== t.c : i !== scelta; };
 function scegli(i, vola) {
   const s = stelle[i]; if (!s) return; scelta = i; sceltaT = performance.now();
   if (vola && ((fuoco >= 0 && s.c !== fuoco) || (fuocoZ >= 0 && s.z !== fuocoZ))) { fuoco = -1; fuocoZ = -1; $('tutte').style.display = 'none'; listaCostellazioni(); }
@@ -495,7 +507,8 @@ function scegli(i, vola) {
   if (s.nc) $('sRighe').insertAdjacentHTML('afterbegin', `<div class="celeste">✦ ${esc(s.nc)}</div><div class="storiaStella">🌟 ${esc(storiaDi(s))}</div>`);
   if (s.de) $('sRighe').insertAdjacentHTML('afterbegin', `<div class="dedica">✍️ «${esc(s.de)}»</div>`);
   $('scheda').style.display = 'block'; if (innerWidth < 760) document.body.classList.add('conScheda');
-  if (vola) { const p = mondo(s), sc = Math.max(cam.s, 2.2);
+  if (vola && c && c.m.length > 1) { zoomSu(c.m.map(j => stelle[j]).filter(Boolean).map(mondo), 0.6); }
+  else if (vola) { const p = mondo(s), sc = Math.max(cam.s, 2.2);
     let ys = H / 2;   // dove deve finire la stella sullo schermo: in mezzo allo spazio libero
     if (W < 760) { const top = document.querySelector('header').getBoundingClientRect().bottom, bot = $('scheda').getBoundingClientRect().top; ys = (top + bot) / 2; apriFiltro(false); $('suggerimenti').style.display = 'none'; document.activeElement && document.activeElement.blur && document.activeElement.blur(); }
     camTo = { x: p.x, y: p.y - (ys - H / 2) / sc, s: sc }; }
