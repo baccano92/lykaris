@@ -158,7 +158,7 @@ body.conScheda #aiuto, body:has(#scheda[style*="block"]) #aiuto { display: none;
     <div class="sez" data-s="class"><h3>🏆 CLASSIFICHE <span class="fr">▸</span></h3><div class="cont"><div class="schede"><button id="tabMesi" class="on" onclick="classifica('mesi')">🐺 Più fedeli</button><button id="tabDon" onclick="classifica('don')">🎁 Più generosi</button><button id="tabBits" onclick="classifica('bits')">💎 Bits</button></div><div id="listaClass"></div><div class="nota" id="notaClass"></div></div></div>
     <div class="sez" data-s="des"><h3>🌠 DESIDERI DEL BRANCO <span class="fr">▸</span></h3><div class="cont"><div id="listaDes"></div></div></div>
   </div></div>
-<div id="musVol" onpointermove="rimandaChiusura()" onpointerdown="rimandaChiusura()"><span id="musIco" onclick="mutaVol()" style="cursor:pointer" title="Muto">🔉</span><input type="range" id="musSl" min="0" max="100" oninput="volume(+this.value)"><button onclick="musica()" title="Spegni la musica">✕</button></div><div id="desBox"><div class="t">🌠 HAI PRESO UNA STELLA CADENTE!</div><div class="f" id="desFrase"></div><div class="n" id="desNum"></div></div><div id="fintoBanner">🧪 ANTEPRIMA · STELLE FINTE</div><div id="legSfondo" onclick="apriLegenda(false)"></div><div id="legendaBox"></div>
+<div id="musVol" onpointermove="rimandaChiusura()" onpointerdown="rimandaChiusura()"><span id="musIco" onclick="mutaVol()" style="cursor:pointer" title="Muto">🔉</span><input type="range" id="musSl" min="0" max="100" oninput="volume(+this.value)"><button onclick="musica()" title="Spegni la musica">✕</button></div><div id="desBox"><div class="t">🌠 LA STELLA CADENTE DICE…</div><div class="f" id="desFrase"></div><div class="n" id="desNum"></div></div><div id="fintoBanner">🧪 ANTEPRIMA · STELLE FINTE</div><div id="legSfondo" onclick="apriLegenda(false)"></div><div id="legendaBox"></div>
 <div id="scheda"><button class="chiudi" onclick="chiudiScheda()">✕</button><button class="allarga" id="sAllarga" onclick="allargaScheda()">▲</button><div class="sotto" id="sCosa">LA STELLA DI</div><div class="nome" id="sNome"></div><div id="sRighe"></div>
   <div class="bottoni"><button onclick="certificato()">⬇ SCARICA IL CERTIFICATO</button><button class="vuoto" onclick="condividi()">🔗 Condividi</button></div><button class="nascLink" onclick="nascondimi(1)">🙈 Non voglio comparire sul sito</button></div>
 <div id="nasc" onclick="if(event.target===this)nascondimi(0)"><div class="box" id="nascBox"></div></div>
@@ -501,17 +501,28 @@ function corona(c, x, y, r, t, a0) {   // sobria: 12 raggetti sottili e corti, g
 // 🌠 STELLA DEI DESIDERI: ogni 30-70 secondi ne passa una lenta, dorata e più grande delle altre (ci mette 5 secondi).
 // Se la tocchi esce una frase del branco e "esprimi un desiderio". Le altre stelle cadenti restano veloci e solo di sfondo.
 let des = null, prossimoDes = performance.now() + 20000 + Math.random() * 20000, scoppio = null, timerDes = null;
-const FRASI_DES = ['Lykar ha sentito il tuo desiderio. Ora tienilo stretto, e non dirlo a nessuno.', 'I vecchi del branco dicono che chi prende una stella cadente non si perde più nel buio.',
-  'Un lupo che guarda in alto non è mai davvero solo.', 'Le stelle che cadono non si spengono: tornano a casa, come i lupi dopo la caccia.',
-  'Chi esprime un desiderio sotto Lykaris deve poi ulularlo alla luna. Piano, però.', 'Si dice che ogni stella cadente sia un lupo del branco che corre a salutare qualcuno.',
-  'Il desiderio è espresso. Adesso tocca a te fare il primo passo.', 'Non tutti la vedono passare. Tu l\'hai presa: oggi è una buona notte.',
-  'Lykar ne lascia cadere una ogni tanto, solo per vedere chi è sveglio.', 'Quello che hai chiesto lo sa solo il cielo. E il cielo, si sa, mantiene i segreti.'];
+const FRASI_DES = [   // come i biscotti della fortuna: spazio, fortuna e desideri. Metà sul serio, metà col sorriso
+  'Le cose belle arrivano piano, come le stelle all\'imbrunire.', 'Il tuo desiderio è partito. Viaggia alla velocità della luce, ma l\'universo è grande: abbi pazienza.',
+  'Una stella che sembra lontana a volte è solo timida.', 'La fortuna oggi ti guarda. Sorridi, non si sa mai.',
+  'Ogni stella che vedi è luce partita tanto tempo fa: anche le cose belle che ti aspettano sono già in viaggio.', 'Hai appena preso una stella al volo. Il resto della giornata sarà in discesa.',
+  'Il cielo ha preso nota del tuo desiderio. Lo ha scritto a matita, quindi puoi ancora cambiarlo.', 'Anche la luna ha delle fasi. Va bene non brillare sempre.',
+  'Qualcosa che aspetti da tempo è più vicino di quanto pensi.', 'Le stelle non si affrettano, eppure arrivano sempre in tempo.',
+  'Chi guarda il cielo la notte non è mai davvero perso.', 'Un desiderio detto ad alta voce perde metà della sua forza. Tienilo per te.',
+  'Oggi l\'universo è dalla tua parte. Domani si vedrà.', 'Ci sono miliardi di stelle, e questa è venuta a cercare proprio te.',
+  'La fortuna aiuta chi alza lo sguardo.', 'Il buio passa sempre. È una delle poche certezze dell\'universo.',
+  'Una piccola luce basta a cambiare una notte intera.', 'Le stelle cadenti non chiedono permesso: anche tu, ogni tanto, prova a buttarti.',
+  'Questo desiderio verrà esaudito. Non sappiamo quando, il cielo ha i suoi tempi.', 'C\'è una stella che brilla solo per te. Non chiederci quale, è un segreto.',
+  'Ciò che è destinato a te troverà la strada, anche al buio.', 'Le comete tornano sempre. Anche le persone giuste.',
+  'Smetti di aspettare il momento perfetto: il cielo non aspetta nessuno.', 'Il branco ulula più forte quando è al completo. Tu fai parte del coro.',
+  'Oggi conta le cose belle invece delle stelle: finisci prima.', 'Lykar approva questo desiderio. Con un sopracciglio alzato, ma lo approva.',
+  'Anche la stella più luminosa, all\'inizio, era una scintilla.', 'Un consiglio del cielo: spegni ogni tanto, e guarda fuori dalla finestra.',
+  'Chi semina pazienza raccoglie stelle.', 'Stanotte, prima di dormire, guarda in alto. Qualcuno ti sta salutando.' ];
 function disegnaDesiderio(now) {
   if (!des && now > prossimoDes && !nascita) { const sx = Math.random() < 0.5, x0 = sx ? -40 : W + 40, y0 = H * (0.38 + Math.random() * 0.22), a = (sx ? 0.08 : Math.PI - 0.08) + (Math.random() - 0.5) * 0.12;   // passa nella parte libera dello schermo
     des = { x0, y0, dx: Math.cos(a), dy: Math.sin(a), vel: (W + 200) / 7000, t0: now }; }
   if (des) {
     const t = now - des.t0, hx = des.x0 + des.dx * t * des.vel, hy = des.y0 + des.dy * t * des.vel; des.hx = hx; des.hy = hy;
-    if (hx < -80 || hx > W + 80 || hy > H + 80) { des = null; prossimoDes = now + 30000 + Math.random() * 40000; }
+    if (hx < -80 || hx > W + 80 || hy > H + 80) { des = null; prossimoDes = now + (D && D.finto ? 4000 : 30000 + Math.random() * 40000); }   // nell'anteprima finta passa spesso, per provarla
     else { const L = 170, g = ctx.createLinearGradient(hx, hy, hx - des.dx * L, hy - des.dy * L); g.addColorStop(0, 'rgba(255,230,160,0.95)'); g.addColorStop(1, 'rgba(255,200,90,0)');
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 1; ctx.strokeStyle = g; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx - des.dx * L, hy - des.dy * L); ctx.stroke();
       const gg = ctx.createRadialGradient(hx, hy, 0, hx, hy, 16 + 4 * Math.sin(now / 120)); gg.addColorStop(0, '#fffbe8'); gg.addColorStop(0.3, 'rgba(255,220,130,0.7)'); gg.addColorStop(1, 'rgba(255,200,90,0)');
@@ -524,10 +535,10 @@ function prendiDesiderio(x, y) {
   if (!des || des.hx == null) return false;   // bersaglio largo: la testa e il primo pezzo di scia, anche col dito
   const u = Math.max(0, Math.min(90, (des.hx - x) * des.dx + (des.hy - y) * des.dy)), px = des.hx - des.dx * u, py = des.hy - des.dy * u; if (Math.hypot(px - x, py - y) > 60) return false;
   scoppio = { x: des.hx, y: des.hy, t0: performance.now(), p: Array.from({ length: 36 }, () => { const a = Math.random() * 6.283, v = 0.4 + Math.random(); return { vx: Math.cos(a) * v, vy: Math.sin(a) * v, c: Math.random() < 0.5 ? '#ffe39a' : '#fff' }; }) };
-  des = null; prossimoDes = performance.now() + 40000 + Math.random() * 40000;
+  des = null; prossimoDes = performance.now() + (D && D.finto ? 6000 : 40000 + Math.random() * 40000);
   let n = 1; try { n = (parseInt(localStorage.getItem('lykarisDesideri')) || 0) + 1; localStorage.setItem('lykarisDesideri', n); } catch {}
   $('desFrase').textContent = '«' + FRASI_DES[Math.floor(Math.random() * FRASI_DES.length)] + '»';
-  $('desNum').textContent = n === 1 ? 'Esprimi il tuo desiderio in silenzio… è la tua prima stella cadente!' : `Esprimi il tuo desiderio in silenzio… ne hai prese ${n}.`;
+  $('desNum').textContent = n === 1 ? 'È la tua prima stella cadente!' : `Stelle cadenti prese: ${n}`;
   $('desBox').classList.add('su'); clearTimeout(timerDes); timerDes = setTimeout(() => $('desBox').classList.remove('su'), 8000);
   return true;
 }
@@ -780,7 +791,7 @@ document.addEventListener('input', e => { if (e.target.id === 'filtroCost') list
 async function carica(primaVolta) {
   try {
     const j = await (await fetch('stelle.json?v=' + Date.now(), { cache: 'no-store' })).json();
-    D = j; D.op = D.op || {}; $('fintoBanner').style.display = j.finto ? 'block' : 'none'; stelle = j.stelle || []; cost = j.cost || []; zone = [...new Set(stelle.filter(Boolean).map(s => s.z))].sort((a, b) => a - b); if (!zone.length) zone = [1];
+    D = j; D.op = D.op || {}; if (j.finto) prossimoDes = Math.min(prossimoDes, performance.now() + 3000); $('fintoBanner').style.display = j.finto ? 'block' : 'none'; stelle = j.stelle || []; cost = j.cost || []; zone = [...new Set(stelle.filter(Boolean).map(s => s.z))].sort((a, b) => a - b); if (!zone.length) zone = [1];
     const vive = stelle.filter(s => s && !s.sp).length;
     $('numeri').textContent = `${vive} stelle accese · ${cost.filter(c => c.ch).length} costellazioni`; sottoTestata(); classifica();
     $('vuoto').style.display = stelle.filter(Boolean).length ? 'none' : 'flex';
