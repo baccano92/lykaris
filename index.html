@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>Lykaris · il cielo di BaCCaNo92</title>
-<meta name="description" content="Ogni sub del canale Twitch di BaCCaNo92 è una stella. Cerca la tua e scarica il tuo certificato.">
+<meta name="description" content="Il cielo del branco di BaCCaNo92 su Twitch: ogni sub è una stella col suo nome. Cerca la tua e scarica il tuo certificato.">
 <meta property="og:title" content="Lykaris · il cielo di BaCCaNo92">
-<meta property="og:description" content="Ogni sub è una stella. Cerca la tua e scarica il certificato!">
+<meta property="og:description" content="Il cielo del branco: ogni sub è una stella col suo nome. Cerca la tua e scarica il certificato!">
 <style>
 @font-face { font-family: 'Bernoru'; src: url('fonts/bernoru-blackultraexpanded.otf') format('opentype'); }
 @font-face { font-family: 'Space Mono'; font-weight: 700; src: url('fonts/space-mono-latin-700-normal.woff2') format('woff2'); }
@@ -145,7 +145,7 @@ body.conScheda #aiuto, body:has(#scheda[style*="block"]) #aiuto { display: none;
 <body>
 <canvas id="cielo"></canvas>
 <header>
-  <div><h1>LYKARIS</h1><div class="sotto">Ogni sub del canale <a href="https://twitch.tv/baccano92" target="_blank" rel="noopener" style="color:var(--oro)">BaCCaNo92</a> è una stella · <span id="numeri">…</span></div></div>
+  <div><h1>LYKARIS</h1><div class="sotto">Il cielo del branco di <a href="https://twitch.tv/baccano92" target="_blank" rel="noopener" style="color:var(--oro)">BaCCaNo92</a> · <span id="numeri">…</span></div></div>
   <button class="vuoto leggBtn" onclick="leggenda(true)">📜<span class="tb"> La leggenda</span></button>
   <button class="vuoto nascBtn" onclick="vediNascita()">⏳<span class="tb"> La nascita del cielo</span></button>
   <button class="vuoto musBtn" id="musBtn" onclick="tastoMusica()" title="Musica di sottofondo">🔇</button>
@@ -160,7 +160,7 @@ body.conScheda #aiuto, body:has(#scheda[style*="block"]) #aiuto { display: none;
   </div></div>
 <div id="musVol" onpointermove="rimandaChiusura()" onpointerdown="rimandaChiusura()"><span id="musIco" onclick="mutaVol()" style="cursor:pointer" title="Muto">🔉</span><input type="range" id="musSl" min="0" max="100" oninput="volume(+this.value)"><button onclick="musica()" title="Spegni la musica">✕</button></div><div id="desBox"><div class="t">🌠 LA STELLA CADENTE DICE…</div><div class="f" id="desFrase"></div><div class="n" id="desNum"></div></div><div id="fintoBanner">🧪 ANTEPRIMA · STELLE FINTE</div><div id="legSfondo" onclick="apriLegenda(false)"></div><div id="legendaBox"></div>
 <div id="scheda"><button class="chiudi" onclick="chiudiScheda()">✕</button><button class="allarga" id="sAllarga" onclick="allargaScheda()">▲</button><div class="sotto" id="sCosa">LA STELLA DI</div><div class="nome" id="sNome"></div><div id="sRighe"></div>
-  <div class="bottoni"><button onclick="certificato()">⬇ SCARICA IL CERTIFICATO</button><button class="vuoto" onclick="condividi()">🔗 Condividi</button></div><button class="nascLink" onclick="nascondimi(1)">🙈 Non voglio comparire sul sito</button></div>
+  <div class="bottoni"><button onclick="certificato()">⬇ SCARICA IL CERTIFICATO</button><button class="vuoto" onclick="storia()">📱 Per le storie</button><button class="vuoto" onclick="condividi()">🔗 Condividi</button></div><button class="nascLink" onclick="nascondimi(1)">🙈 Non voglio comparire sul sito</button></div>
 <div id="nasc" onclick="if(event.target===this)nascondimi(0)"><div class="box" id="nascBox"></div></div>
 <div id="vuoto"><div><h1>LYKARIS</h1><p>Il cielo si sta ancora accendendo… torna presto!</p></div></div>
 <div id="legg" onclick="if(event.target===this)leggenda(false)"><div class="box">
@@ -177,16 +177,17 @@ body.conScheda #aiuto, body:has(#scheda[style*="block"]) #aiuto { display: none;
   <div class="nome-orig"><b>IL NOME</b><br>Lykaris è «il cielo di Lykar». E Lykar viene dal greco antico <b>lýkos</b>, che vuol dire «lupo».</div>
   <h3>✦ COME FUNZIONA</h3>
   <p>▸ Ogni sub al canale <a href="https://twitch.tv/baccano92" target="_blank" rel="noopener">BaCCaNo92</a> accende una stella col tuo nome, e resta per sempre.<br>
-  ▸ Il colore dipende dalla sub: <span style="color:#cfe8ff">bianca Tier 1</span>, <span style="color:#c77dff">viola Prime</span>, <span style="color:#ffcc33">oro Tier 2</span>, <span style="color:#ff6b6b">rossa Tier 3</span>.<br>
+  ▸ Il colore dipende dalla sub: <span style="color:#cfe8ff">azzurra Tier 1</span>, <span style="color:#c77dff">viola Prime</span>, <span style="color:#ffcc33">oro Tier 2</span>, <span style="color:#ff6b6b">rossa Tier 3</span>.<br>
   ▸ Non sei sub? Puoi accendere la tua stella <span style="color:#3ff0a6">verde smeraldo</span> coi punti canale (una sola a testa). Se poi fai la sub, prende il colore della sub.<br>
   ▸ A volte la stella entra in una costellazione. Ognuna ha la sua grandezza, da 3 a 10 stelle a caso: quando è piena prende il suo nome.<br>
   ▸ Ogni tanto nasce una <b>stella rara</b>, coi colori dell'arcobaleno: è solo fortuna.<br>
-  ▸ Più mesi di sub, più la stella è grande; a un anno prende l'anello d'oro.<br>
-  ▸ Se la sub scade la stella si affievolisce; quando torni si riaccende.<br>
+  ▸ Chi regala sub, manda bits o dona ha la stella coi <b>raggi del mecenate</b>: più sostiene, più raggi.<br>
+  ▸ Più mesi di sub, più la stella è grande; a un anno prende la <b>corona d'oro</b>.<br>
+  ▸ Se la sub scade la stella si affievolisce ma resta lì. Se era in una costellazione, quando torni si riaccende al suo posto; sennò ne nasce una nuova.<br>
   ▸ Cerca il tuo nome qui sopra e scarica il tuo <b>certificato</b>.</p>
   <button onclick="leggenda(false)" style="margin-top:6px">Guarda il cielo ✦</button>
 </div></div>
-<div id="nascitaBox"><span id="nascitaTxt"></span><button onclick="fineNascita()">⏭ Salta</button></div>
+<div id="nascitaBox"><span id="nascitaTxt" style="display:none"></span><button onclick="fineNascita()">⏭ Salta</button></div>
 <div id="tutte"><span>✨ <b id="tutteNome"></b></span><button onclick="mostraTutte()">✕ Mostra tutto il cielo</button></div>
 <div id="aiuto"></div>
 
@@ -378,9 +379,12 @@ function stella(x, y, r, col, spenta, T, dim, semi) {
 function hashNome(n) { let h = 2166136261; for (const ch of String(n || '').toLowerCase()) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; }
 // il verde è delle stelle coi punti canale: i raggi dei mecenati non sono mai verdi
 function senzaVerde(h, alt) { h = ((h % 360) + 360) % 360; if (alt === undefined) return h >= 85 ? h + 90 : h; return h >= 85 && h < 175 ? ((alt % 360) + 360) % 360 : h; }
+// raggi dei mecenati: solo ARANCIONE o ROSA/FUCSIA → mai viola, blu, bianchi, verdi, gialli o rossi, così non si confondono coi tipi di stella
+function coloreMecenate(h, base) { if (base === undefined) return (h >>> 3) & 1 ? 20 + h % 16 : 318 + h % 26;   // arancione 20-35° o rosa/fucsia 318-343°
+  return base < 100 ? Math.min(38, Math.max(18, base + ((h >>> 5) & 1 ? 8 : -6))) : Math.min(346, Math.max(314, base + ((h >>> 5) & 1 ? 10 : -10))); }
 function raggi(c, x, y, r, s, t, a0) {
   const liv = Math.min(4, s.ra || 0); if (!liv) return;
-  const h = hashNome(s.n || s.nome), hue = senzaVerde(h % 280), col = daHsl(hue, 90, 70), col2 = daHsl(senzaVerde((hue + 40) % 360, hue - 40), 95, 82);
+  const h = hashNome(s.n || s.nome), hue = coloreMecenate(h), col = daHsl(hue, 92, 64), col2 = daHsl(coloreMecenate(h, hue), 95, 72);
   const n = [0, 4, 6, 8, 10][liv], verso = h & 1 ? 1 : -1, rot = (h % 628) / 100 + verso * t / (9000 + (h % 5000)), L0 = r * (3.2 + liv * 1.3);
   c.save(); c.globalCompositeOperation = 'lighter';
   for (let k = 0; k < n; k++) {
@@ -421,9 +425,10 @@ function sfondoConGalassie() {
 function disegna(ts) {
   now = ts; timbriNuovi = 0;
   if (nascita) { const p = Math.max(0, Math.min(1, (now - nascita.t0) / nascita.dur)); nascita.k = Math.floor(p * nascita.n + (p >= 1 ? 1 : 0));
-    const ult = nascita.ord[Math.max(0, Math.min(nascita.n - 1, nascita.k - 1))]; $('nascitaTxt').innerHTML = nascita.k ? `⭐ <b>${Math.min(nascita.k, nascita.n)}</b> / ${nascita.n} · ${esc(ult.s.n)}` : '⏳ La nascita del cielo…';
+    /* niente contatore né nomi sotto: si vede già a schermo */
     if (p >= 1 && now - nascita.t0 > nascita.dur + 2500) fineNascita(); }
-  if (camTo) { const k = 0.09; cam.x += (camTo.x - cam.x) * k; cam.y += (camTo.y - cam.y) * k; cam.s += (camTo.s - cam.s) * k; if (Math.abs(camTo.s - cam.s) < 0.001 && Math.hypot(camTo.x - cam.x, camTo.y - cam.y) < 0.5) camTo = null; }
+  const dtF = Math.min(64, Math.max(1, ts - (disegna.ult || ts - 16.7))); disegna.ult = ts;
+  if (camTo) { const k = 1 - Math.pow(0.91, dtF / 16.7); cam.x += (camTo.x - cam.x) * k; cam.y += (camTo.y - cam.y) * k; cam.s += (camTo.s - cam.s) * k; if (Math.abs(camTo.s - cam.s) < 0.001 && Math.hypot(camTo.x - cam.x, camTo.y - cam.y) < 0.5) camTo = null; }
   if (!fondo || fondo.width !== Math.round(W * dpr) || fondo.height !== Math.round(H * dpr)) creaFondo();
   sfondoConGalassie();
   for (const p of brilla) { const t = Math.sin(now / p.v + p.p); if (t < 0.2) continue; ctx.globalAlpha = (t - 0.2) * 0.6; ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill(); }
@@ -431,8 +436,8 @@ function disegna(ts) {
   if (now > prossimaCad) { prossimaCad = now + 8000 + Math.random() * 12000; const a = 0.35 + Math.random() * 0.4; cadenti.push({ x: Math.random() * W * 0.9, y: Math.random() * H * 0.45, a, dx: Math.cos(a), dy: Math.sin(a), l: 70 + Math.random() * 110, t0: now, dur: 700 + Math.random() * 500 }); }
   cadenti = cadenti.filter(c => now - c.t0 < c.dur);
   disegnaDesiderio(now);
-  for (const c of cadenti) { const p = (now - c.t0) / c.dur, hx = c.x + c.dx * p * c.l * 3, hy = c.y + c.dy * p * c.l * 3, g = ctx.createLinearGradient(hx, hy, hx - c.dx * c.l, hy - c.dy * c.l);
-    g.addColorStop(0, 'rgba(255,250,235,0.55)'); g.addColorStop(1, 'rgba(255,250,235,0)'); ctx.globalAlpha = Math.sin(p * Math.PI) * 0.6; ctx.strokeStyle = g; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx - c.dx * c.l, hy - c.dy * c.l); ctx.stroke(); }
+  for (const c of cadenti) { const p = (now - c.t0) / c.dur, hx = c.x + c.dx * p * c.l * 3, hy = c.y + c.dy * p * c.l * 3;
+    ctx.save(); ctx.globalAlpha = Math.sin(p * Math.PI) * 0.6; ctx.translate(hx, hy); ctx.rotate(c.a); ctx.drawImage(sciaCad(), -c.l, -3, c.l, 6); ctx.restore(); }
   ctx.globalAlpha = 1;
   if (!D) { requestAnimationFrame(disegna); return; }
   const k = cam.s;
@@ -543,36 +548,141 @@ function corona(c, x, y, r, t, a0) {   // sobria: 12 raggetti sottili e corti, g
 // Se la tocchi esce una frase del branco e "esprimi un desiderio". Le altre stelle cadenti restano veloci e solo di sfondo.
 let D0finto = false, des = null, prossimoDes = performance.now() + 20000 + Math.random() * 20000, scoppio = null, timerDes = null;
 const FRASI_DES = [   // come i biscotti della fortuna: spazio, fortuna e desideri. Metà sul serio, metà col sorriso
-  'Le cose belle arrivano piano, come le stelle all\'imbrunire.', 'Il tuo desiderio è partito. Viaggia alla velocità della luce, ma l\'universo è grande: abbi pazienza.',
-  'Una stella che sembra lontana a volte è solo timida.', 'La fortuna oggi ti guarda. Sorridi, non si sa mai.',
-  'Ogni stella che vedi è luce partita tanto tempo fa: anche le cose belle che ti aspettano sono già in viaggio.', 'Hai appena preso una stella al volo. Il resto della giornata sarà in discesa.',
-  'Il cielo ha preso nota del tuo desiderio. Lo ha scritto a matita, quindi puoi ancora cambiarlo.', 'Anche la luna ha delle fasi. Va bene non brillare sempre.',
-  'Qualcosa che aspetti da tempo è più vicino di quanto pensi.', 'Le stelle non si affrettano, eppure arrivano sempre in tempo.',
-  'Chi guarda il cielo la notte non è mai davvero perso.', 'Un desiderio detto ad alta voce perde metà della sua forza. Tienilo per te.',
-  'Oggi l\'universo è dalla tua parte. Domani si vedrà.', 'Ci sono miliardi di stelle, e questa è venuta a cercare proprio te.',
-  'La fortuna aiuta chi alza lo sguardo.', 'Il buio passa sempre. È una delle poche certezze dell\'universo.',
-  'Una piccola luce basta a cambiare una notte intera.', 'Le stelle cadenti non chiedono permesso: anche tu, ogni tanto, prova a buttarti.',
-  'Questo desiderio verrà esaudito. Non sappiamo quando, il cielo ha i suoi tempi.', 'C\'è una stella che brilla solo per te. Non chiederci quale, è un segreto.',
-  'Ciò che è destinato a te troverà la strada, anche al buio.', 'Le comete tornano sempre. Anche le persone giuste.',
-  'Smetti di aspettare il momento perfetto: il cielo non aspetta nessuno.', 'Il branco ulula più forte quando è al completo. Tu fai parte del coro.',
-  'Oggi conta le cose belle invece delle stelle: finisci prima.', 'Lykar approva questo desiderio. Con un sopracciglio alzato, ma lo approva.',
-  'Anche la stella più luminosa, all\'inizio, era una scintilla.', 'Un consiglio del cielo: spegni ogni tanto, e guarda fuori dalla finestra.',
-  'Chi semina pazienza raccoglie stelle.', 'Stanotte, prima di dormire, guarda in alto. Qualcuno ti sta salutando.',
-  "Il tuo desiderio è stato ricevuto. Tempo di consegna stimato: quando meno te lo aspetti.", "Le stelle più belle si vedono lontano dalle luci della città. Anche le idee migliori.", "Hai preso una stella cadente. Statisticamente, è più raro che vincere alla lotteria. Quasi.", "Oggi è un buon giorno per iniziare qualcosa. Anche solo un pisolino.", "La notte più buia è quella in cui le stelle si vedono meglio.", "Il cielo non ha fretta, ma non dimentica mai niente.", "Chi ha pazienza vede passare anche le comete.", "Questa stella ha attraversato mezza galassia per arrivare da te. Non farle fare il viaggio a vuoto.", "Un desiderio al giorno toglie la malinconia di torno.", "Anche Orione, all'inizio, era solo un puntino che ci credeva.", "Ricorda: la luce delle stelle che vedi è partita prima che tu nascessi. Le cose importanti arrivano.", "Il tuo prossimo passo sarà piccolo, ma visto dallo spazio sembrerà enorme.", "La fortuna bussa piano. Abbassa il volume, ogni tanto.", "Stasera il cielo è sereno anche se fuori piove.", "Le stelle non litigano per chi brilla di più. C'è posto per tutte.", "Un buon amico è come una stella: non sempre lo vedi, ma sai che c'è.", "Il tuo desiderio è in coda. Sei il numero uno.", "Oggi una piccola gioia ti sta cercando. Fatti trovare.", "Non contare le stelle: perderesti il conto, e anche il sonno.", "La via più lunga a volte è quella col panorama migliore.", "Se una stella cade, è per farsi notare. Tu non ne hai bisogno: si nota già.", "La fortuna è cieca, ma la sfortuna ci vede benissimo. Oggi però è distratta.", "Ogni costellazione è fatta di stelle che da sole non sapevano di essere un disegno.", "Il cielo ti fa i complimenti per i riflessi.", "C'è una strada che porta dove vuoi andare. Ha solo bisogno di un primo passo.", "Non tutte le stelle cadenti esaudiscono desideri. Questa sì, ha firmato un contratto.", "Una notte senza stelle è solo una notte che deve ancora finire.", "La gentilezza che dai torna indietro, come la luce riflessa dalla luna.", "Oggi qualcuno penserà a te con un sorriso.", "Il segreto della luna? Non si preoccupa di essere sempre piena.", "Il tuo desiderio è stato inoltrato al reparto miracoli. Sono gentili ma un po' lenti.", "Hai le stesse probabilità di farcela di una stella di nascere: e guarda quante ce ne sono.", "L'universo è infinito: c'è spazio anche per i tuoi sogni più grandi.", "Domani sarà un giorno migliore. Se non lo è, c'è sempre dopodomani.", "Le cose che contano davvero non fanno rumore. Brillano.", "Una stella cadente non torna indietro. Nemmeno le occasioni: prendile.", "Il cielo stanotte ha deciso di farti un regalo. Questo.", "Guardare le stelle è gratis. Anche sognare.", "Qualcuno, da qualche parte, sta esprimendo lo stesso desiderio. Siete in due a spingere.", "Chi ride guardando il cielo non ha bisogno di fortuna. Ma un po' non guasta.", "Il tempo passa veloce come una stella cadente. Goditi la scia.", "I sogni non hanno orario di chiusura.", "Oggi evita le scale sotto cui passa un gatto nero. Per sicurezza.", "La tua stella fortunata ha appena fatto gli straordinari.", "La pazienza è la stella polare dei saggi.", "Anche il sole, ogni sera, va a riposare. Prenditi una pausa senza sensi di colpa.", "Le stelle si spengono solo per chi smette di guardarle.", "Hai catturato una stella. Ora non puoi più dire che non hai mai vinto niente.", "Il destino ha una matita in mano. Tu hai la gomma.", "Ogni notte il cielo si riaccende. Anche tu puoi ricominciare.", "Una stella cadente in mano vale più di cento nel cielo.", "Le cose migliori capitano a chi le aspetta guardando in alto.", "Questo biscotto è senza calorie. Goditi la fortuna.", "Il buonumore è contagioso, come lo sbadiglio. Passalo a qualcuno.", "Una galassia non nasce in un giorno. Nemmeno i grandi progetti.", "Non preoccuparti del domani: il cielo ha già acceso le luci.", "Sei più luminoso di quanto pensi. Chiedilo a chi ti vuole bene.", "Il desiderio che hai appena fatto? Ottima scelta. Il cielo ha buon gusto.", "Le stelle insegnano una cosa: si può brillare anche da lontano.", "Fortuna in arrivo. Lascia la porta socchiusa.", "Hai appena fatto sorridere una stella. È più difficile di quanto sembri.", "Chi trova un amico trova una costellazione.", "Ogni tanto alza lo sguardo dal telefono: il cielo ha un ottimo schermo.", "La strada è buia solo finché non accendi la tua luce.", "Il cielo non giudica. Ascolta e basta.", "Una buona notizia sta prendendo la rincorsa.", "Le stelle cadenti non scelgono a caso. Ti ha scelto lei.", "Domani ti succederà una cosa piccola e bella. Tienila d'occhio.", "Il coraggio è come una stella: si vede meglio quando è buio.", "L'universo ti ha riservato un posto in prima fila. Non arrivare in ritardo.", "La fortuna è come il wi-fi: a volte basta spostarsi di un passo.", "I lupi ululano alla luna non per lamentarsi, ma per farsi sentire. Fatti sentire.", "Anche le stelle più vecchie brillano ancora. Non è mai tardi.", "Hai una stella fortunata. Questa sera fa il doppio turno.", "Il cielo ha mille occhi e stanotte sono tutti per te.", "Le cose che lasci andare fanno spazio a cose più belle.", "Quello che cerchi sta cercando te.", "La notte porta consiglio. Le stelle, anche qualche risposta.", "Un sorriso al giorno e le nuvole si spostano da sole.", "Cadere fa parte del viaggio: chiedilo a questa stella.", "Sei il protagonista di una storia che il cielo segue con interesse.", "Il tuo desiderio è leggero. Arriverà prima degli altri.", "Ci sono più stelle nell'universo che granelli di sabbia sulla Terra. Una era per te.", "Un passo alla volta si arriva fino alla luna. O almeno al frigo.", "Brilla a modo tuo: il cielo non ha bisogno di copie.", "Oggi la fortuna ti fa l'occhiolino. Ricambia.", "Il silenzio della notte è il momento in cui l'universo parla.", "Hai fermato una stella cadente. Ora lei deve esprimere un desiderio su di te.", "Le stelle non sanno di essere belle. Forse nemmeno tu. Lo sei.", "Tieni stretto questo momento: tra miliardi, è capitato proprio a te." ];
+  "Le cose belle arrivano piano, come le stelle quando fa buio.",
+  "Il tuo desiderio è partito. Viaggia alla velocità della luce, ma l'universo è grande: abbi pazienza.",
+  "La fortuna oggi ti guarda. Sorridi, non si sa mai.",
+  "Ogni stella che vedi è luce partita tanto tempo fa: anche le cose belle che ti aspettano sono già in viaggio.",
+  "Hai preso una stella al volo. Il resto della giornata sarà in discesa.",
+  "Il cielo ha preso nota del tuo desiderio. L'ha scritto a matita: puoi ancora cambiarlo.",
+  "Anche la luna ha le sue fasi. Va bene non brillare sempre.",
+  "Qualcosa che aspetti da tempo è più vicino di quanto pensi.",
+  "Le stelle non hanno fretta, eppure arrivano sempre in tempo.",
+  "Chi guarda il cielo di notte non è mai davvero perso.",
+  "Un desiderio detto ad alta voce perde metà della sua forza. Tienilo per te.",
+  "Oggi l'universo è dalla tua parte. Domani si vedrà.",
+  "Ci sono miliardi di stelle, e questa è venuta a cercare proprio te.",
+  "La fortuna aiuta chi alza lo sguardo.",
+  "Il buio passa sempre. È una delle poche certezze dell'universo.",
+  "Una piccola luce basta a cambiare una notte intera.",
+  "Questo desiderio si avvererà. Non sappiamo quando: il cielo ha i suoi tempi.",
+  "C'è una stella che brilla solo per te. Quale? È un segreto.",
+  "Ciò che è destinato a te troverà la strada, anche al buio.",
+  "Le comete tornano sempre. Anche le persone giuste.",
+  "Non aspettare il momento perfetto: le stelle cadenti non aspettano nessuno.",
+  "Anche la stella più luminosa, all'inizio, era una scintilla.",
+  "Chi semina pazienza raccoglie stelle.",
+  "Stanotte, prima di dormire, guarda in alto. Qualcuno ti sta salutando.",
+  "Il tuo desiderio è stato ricevuto. Consegna prevista: quando meno te lo aspetti.",
+  "Le stelle più belle si vedono lontano dalle luci della città. Anche le idee migliori nascono nel silenzio.",
+  "Hai preso una stella cadente. È più raro che vincere alla lotteria. Quasi.",
+  "Oggi è un buon giorno per iniziare qualcosa. Anche solo un pisolino.",
+  "La notte più buia è quella in cui le stelle si vedono meglio.",
+  "Il cielo non ha fretta, ma non dimentica niente.",
+  "Chi ha pazienza vede passare anche le comete.",
+  "Questa stella ha attraversato mezza galassia per arrivare da te. Non farle fare il viaggio a vuoto.",
+  "Anche le costellazioni più famose, all'inizio, erano solo puntini sparsi.",
+  "Il tuo prossimo passo sembrerà piccolo, ma visto dallo spazio è enorme.",
+  "La fortuna bussa piano. Ogni tanto abbassa il volume.",
+  "Le stelle non litigano per chi brilla di più: in cielo c'è posto per tutte.",
+  "Un buon amico è come una stella: non sempre lo vedi, ma sai che c'è.",
+  "Oggi una piccola gioia ti sta cercando. Fatti trovare.",
+  "Non contare le stelle: perderesti il conto, e anche il sonno.",
+  "La strada più lunga a volte è quella col panorama più bello.",
+  "Ogni costellazione è fatta di stelle che da sole non sapevano di essere un disegno.",
+  "C'è una strada che porta dove vuoi arrivare. Le serve solo il primo passo.",
+  "Non tutte le stelle cadenti esaudiscono desideri. Questa sì: ha firmato un contratto.",
+  "Una notte senza stelle è solo una notte che deve ancora finire.",
+  "La gentilezza che dai torna indietro, come la luce che la luna rimanda alla Terra.",
+  "Oggi qualcuno penserà a te con un sorriso.",
+  "Il segreto della luna? Non si preoccupa di essere sempre piena.",
+  "Il tuo desiderio è passato all'ufficio miracoli. Sono gentili, ma un po' lenti.",
+  "L'universo è infinito: c'è spazio anche per i sogni più grandi.",
+  "Domani sarà una giornata migliore. Se non lo è, c'è sempre dopodomani.",
+  "Le cose che contano davvero non fanno rumore. Brillano.",
+  "Una stella cadente non torna indietro. Nemmeno le occasioni: prendile al volo.",
+  "Stanotte il cielo ha deciso di farti un regalo. È questo.",
+  "Guardare le stelle è gratis. Anche sognare.",
+  "Da qualche parte, qualcuno sta esprimendo il tuo stesso desiderio. Siete in due a spingere.",
+  "Il tempo vola come una stella cadente. Goditi la scia.",
+  "I sogni non hanno orario di chiusura.",
+  "La tua stella fortunata oggi ha fatto gli straordinari.",
+  "La pazienza è la stella polare di chi arriva lontano.",
+  "Anche il sole, ogni sera, va a riposare. Prenditi una pausa senza sensi di colpa.",
+  "Hai catturato una stella. Ora non puoi più dire che non hai mai vinto niente.",
+  "Il destino ha una matita in mano. Tu hai la gomma.",
+  "Ogni notte il cielo si riaccende da capo. Anche tu puoi ricominciare.",
+  "Le cose migliori capitano a chi le aspetta guardando in alto.",
+  "Questo biscotto della fortuna è senza calorie. Goditelo tutto.",
+  "Il buonumore è contagioso come uno sbadiglio. Passalo a qualcuno.",
+  "Una galassia non nasce in un giorno. Nemmeno i grandi progetti.",
+  "Non preoccuparti del domani: il cielo ha già acceso le luci.",
+  "Sei più luminoso di quanto pensi. Chiedilo a chi ti vuole bene.",
+  "Il desiderio che hai appena espresso? Ottima scelta. Il cielo approva.",
+  "Le stelle insegnano una cosa: si può brillare anche da lontano.",
+  "Fortuna in arrivo. Lascia la porta socchiusa.",
+  "Ogni tanto alza lo sguardo dal telefono: il cielo ha uno schermo bellissimo.",
+  "La strada sembra buia solo finché non accendi la tua luce.",
+  "Il cielo non giudica. Ascolta e basta.",
+  "Una bella notizia sta prendendo la rincorsa.",
+  "Le stelle cadenti non passano a caso. Questa ti ha scelto.",
+  "Domani ti succederà una cosa piccola e bella. Tienila d'occhio.",
+  "Il coraggio è come una stella: si vede meglio quando è buio.",
+  "L'universo ti ha tenuto un posto in prima fila. Non arrivare tardi.",
+  "La fortuna è come il segnale del telefono: a volte basta spostarsi di un passo.",
+  "I lupi ululano alla luna per farsi sentire, non per lamentarsi. Fatti sentire anche tu.",
+  "Anche le stelle più vecchie brillano ancora. Non è mai troppo tardi.",
+  "Il cielo ha mille occhi, e stanotte sono tutti per te.",
+  "Le cose che lasci andare fanno spazio a cose più belle.",
+  "Quello che cerchi sta cercando te.",
+  "La notte porta consiglio. Le stelle, a volte, anche le risposte.",
+  "Cadere fa parte del viaggio: chiedilo a questa stella.",
+  "Il tuo desiderio è leggero. Arriverà prima degli altri.",
+  "Ci sono più stelle nell'universo che granelli di sabbia sulla Terra. Una era per te.",
+  "Un passo alla volta si arriva fino alla luna. O almeno fino al frigo.",
+  "Brilla a modo tuo: il cielo non ha bisogno di copie.",
+  "Oggi la fortuna ti fa l'occhiolino. Ricambia.",
+  "Le stelle non sanno di essere belle. Forse nemmeno tu lo sai. Lo sei.",
+  "Tieni stretto questo momento: tra miliardi di persone, è capitato a te.",
+  "Le stelle si vedono solo quando fa buio. Anche la forza, a volte.",
+  "Hai appena acchiappato una stella. Tienila in tasca per i giorni grigi.",
+  "Se oggi le cose vanno storte, ricorda: anche le stelle cadenti cadono, eppure tutti esprimono un desiderio.",
+  "Un desiderio è un seme. Annaffialo con un po' di impegno.",
+  "Lassù qualcuno tifa per te. Probabilmente una stella.",
+  "Ogni ululato del branco ha acceso una stella. Anche il tuo conta.",
+  "La fortuna premia chi ci riprova.",
+  "Quando la notte è lunga, ricordati che l'alba non ha mai saltato un giorno.",
+  "Le stelle non si spengono per un po' di nuvole.",
+  "Oggi ti aspetta una sorpresa. Potrebbe essere un caffè buono. Accontentati.",
+  "Non serve essere la stella più grande: basta brillare.",
+  "Il cielo ti manda un abbraccio. È un po' freddo, ma è sincero.",
+  "Questa stella ha esaudito molti desideri. Il tuo è in buona compagnia.",
+  "Ricorda di esprimere il desiderio: le stelle cadenti non accettano reclami.",
+  "Chi trova la sua stella non si sente mai solo, neanche di notte.",
+  "Più guardi in alto, più vedi lontano.",
+  "La tua costellazione non è ancora finita. Il bello deve ancora arrivare.",
+  "Le notti più belle non si programmano. Succedono.",
+  "Esprimi il desiderio adesso. Dopo la stella è già lontana." ];
 // sacchetto: escono tutte una volta prima di ripetersi (se lo ricorda anche tornando sul sito)
-function pescaFrase() { let b = []; try { b = JSON.parse(localStorage.getItem('lykFrasi') || '[]').filter(n => n < FRASI_DES.length); } catch {}
+function pescaFrase() { let b = []; try { b = JSON.parse(localStorage.getItem('lykFrasi2') || '[]').filter(n => n < FRASI_DES.length); } catch {}
   if (!b.length) { b = FRASI_DES.map((_, k) => k); for (let k = b.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [b[k], b[j]] = [b[j], b[k]]; } }
-  const n = b.pop(); try { localStorage.setItem('lykFrasi', JSON.stringify(b)); } catch {} return n; }
+  const n = b.pop(); try { localStorage.setItem('lykFrasi2', JSON.stringify(b)); } catch {} return n; }
+// ⚡ scie delle stelle cadenti già disegnate una volta: a ogni fotogramma si spostano e basta (scorrono lisce, niente scatti)
+let SCIA_D = null, SCIA_C = null;
+function sciaDes() { if (SCIA_D) return SCIA_D; const q = 2, c = document.createElement('canvas'); c.width = 200 * q; c.height = 48 * q; const g = c.getContext('2d'); g.scale(q, q);
+  const L = 170, hx = 178, hy = 24, gr = g.createLinearGradient(hx, hy, hx - L, hy); gr.addColorStop(0, 'rgba(255,230,160,0.95)'); gr.addColorStop(1, 'rgba(255,200,90,0)');
+  g.strokeStyle = gr; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath(); g.moveTo(hx, hy); g.lineTo(hx - L, hy); g.stroke();
+  const gg = g.createRadialGradient(hx, hy, 0, hx, hy, 18); gg.addColorStop(0, '#fffbe8'); gg.addColorStop(0.3, 'rgba(255,220,130,0.7)'); gg.addColorStop(1, 'rgba(255,200,90,0)'); g.fillStyle = gg; g.beginPath(); g.arc(hx, hy, 20, 0, 6.283); g.fill();
+  return (SCIA_D = c); }
+function sciaCad() { if (SCIA_C) return SCIA_C; const q = 2, c = document.createElement('canvas'); c.width = 200 * q; c.height = 6 * q; const g = c.getContext('2d'); g.scale(q, q);
+  const gr = g.createLinearGradient(200, 3, 0, 3); gr.addColorStop(0, 'rgba(255,250,235,0.55)'); gr.addColorStop(1, 'rgba(255,250,235,0)'); g.strokeStyle = gr; g.lineWidth = 1.2; g.lineCap = 'round'; g.beginPath(); g.moveTo(199, 3); g.lineTo(0, 3); g.stroke();
+  return (SCIA_C = c); }
 function disegnaDesiderio(now) {
   if (!des && now > prossimoDes && !nascita) { const sx = Math.random() < 0.5, x0 = sx ? -40 : W + 40, y0 = H * (0.38 + Math.random() * 0.22), a = (sx ? 0.08 : Math.PI - 0.08) + (Math.random() - 0.5) * 0.12;   // passa nella parte libera dello schermo
     des = { x0, y0, dx: Math.cos(a), dy: Math.sin(a), vel: (W + 200) / 7000, t0: now }; }
   if (des) {
     const t = now - des.t0, hx = des.x0 + des.dx * t * des.vel, hy = des.y0 + des.dy * t * des.vel; des.hx = hx; des.hy = hy;
     if (hx < -80 || hx > W + 80 || hy > H + 80) { des = null; prossimoDes = now + (D && D.finto ? 12000 : 30000 + Math.random() * 40000); }   // nell'anteprima finta passa spesso, per provarla
-    else { const L = 170, g = ctx.createLinearGradient(hx, hy, hx - des.dx * L, hy - des.dy * L); g.addColorStop(0, 'rgba(255,230,160,0.95)'); g.addColorStop(1, 'rgba(255,200,90,0)');
-      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 1; ctx.strokeStyle = g; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx - des.dx * L, hy - des.dy * L); ctx.stroke();
-      const gg = ctx.createRadialGradient(hx, hy, 0, hx, hy, 16 + 4 * Math.sin(now / 120)); gg.addColorStop(0, '#fffbe8'); gg.addColorStop(0.3, 'rgba(255,220,130,0.7)'); gg.addColorStop(1, 'rgba(255,200,90,0)');
-      ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(hx, hy, 20, 0, 6.283); ctx.fill(); ctx.restore(); } }
+    else { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.92 + 0.08 * Math.sin(now / 120); ctx.translate(hx, hy); ctx.rotate(Math.atan2(des.dy, des.dx)); ctx.drawImage(sciaDes(), -178, -24, 200, 48); ctx.restore(); } }
   if (scoppio) { const t = (now - scoppio.t0) / 1300; if (t > 1) scoppio = null; else { ctx.save(); ctx.globalCompositeOperation = 'lighter';
     for (const p of scoppio.p) { ctx.globalAlpha = 1 - t; ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(scoppio.x + p.vx * t * 90, scoppio.y + p.vy * t * 90 + t * t * 30, 2.2 * (1 - t) + 0.5, 0, 6.283); ctx.fill(); }
     ctx.restore(); ctx.globalAlpha = 1; } }
@@ -700,6 +810,61 @@ function condividi() { const s = stelle[scelta]; if (!s) return; const u = locat
   if (navigator.share) navigator.share({ title: 'La mia stella nel cielo di Lykaris', url: u }).catch(() => {}); else navigator.clipboard.writeText(u).then(() => alert('Link copiato: ' + u)); }
 
 // ---------- CERTIFICATO (immagine 1800x1200 da scaricare) ----------
+// 📱 IMMAGINE VERTICALE PER LE STORIE (Instagram, TikTok, WhatsApp…): 1080×1920, da telefono si condivide direttamente
+async function storia() {
+  const s = stelle[scelta]; if (!s) return;
+  try { await Promise.all([document.fonts.load("60px Bernoru"), document.fonts.load("bold 30px 'Space Mono'"), document.fonts.load("30px 'Space Mono'")]); } catch {}
+  const w = 1080, h = 1920, C = document.createElement('canvas'); C.width = w; C.height = h; const g = C.getContext('2d');
+  const col = s.r && D.op.rare ? '#d9a8ff' : colore(s, scelta, 0), c = s.c !== null && s.c !== undefined ? cost[s.c] : null;
+  let gr = g.createRadialGradient(w / 2, h * 0.38, 0, w / 2, h * 0.38, h * 0.75); gr.addColorStop(0, '#24143e'); gr.addColorStop(0.45, '#0c0a1e'); gr.addColorStop(1, '#040408'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  let seme = s.n.split('').reduce((a, ch) => a * 31 + ch.charCodeAt(0) >>> 0, 11); const caso = () => ((seme = (seme * 1664525 + 1013904223) >>> 0) / 4294967296);
+  g.save(); g.translate(w / 2, h * 0.4); g.rotate(-0.5); g.globalCompositeOperation = 'lighter';   // una via lattea leggera in diagonale
+  for (let k = 0; k < 900; k++) { const x = (caso() - 0.5) * h * 1.4, y = (caso() + caso() + caso() - 1.5) * 170; g.globalAlpha = 0.05 + caso() * 0.25; g.fillStyle = caso() < 0.3 ? '#c9b3ff' : '#fff'; g.beginPath(); g.arc(x, y, caso() * 1.4 + 0.3, 0, 6.283); g.fill(); }
+  g.restore(); g.globalAlpha = 1;
+  for (let k = 0; k < 520; k++) { g.globalAlpha = 0.12 + caso() * 0.6; g.fillStyle = '#fff'; g.beginPath(); g.arc(caso() * w, caso() * h, caso() * 1.7 + 0.3, 0, 6.283); g.fill(); }
+  g.globalAlpha = 1;
+  const oro = g.createLinearGradient(0, 0, w, h); oro.addColorStop(0, '#ffcf6b'); oro.addColorStop(0.5, '#E7A622'); oro.addColorStop(1, '#a8741a');
+  g.strokeStyle = oro; g.lineWidth = 4; g.strokeRect(36, 36, w - 72, h - 72); g.lineWidth = 1.5; g.strokeRect(54, 54, w - 108, h - 108);
+  g.textAlign = 'center'; g.fillStyle = '#E7A622'; g.font = "bold 28px 'Space Mono'"; spaziato(g, 'LYKARIS', w / 2, 150, 14);
+  neon(g, 'LA MIA STELLA', w / 2, 250, 84, w - 160);
+  // la stella al centro, con la sua costellazione dietro
+  const sx = w / 2, sy = 700;
+  if (c && c.m.length > 1) {
+    const pts = c.m.map(j => stelle[j]).filter(Boolean); let sc = 4;
+    for (const q of pts) { const dx = q.x - s.x, dy = q.y - s.y; if (dx > 0) sc = Math.min(sc, (w - 150 - sx) / dx); if (dx < 0) sc = Math.min(sc, (sx - 150) / -dx); if (dy > 0) sc = Math.min(sc, (1010 - sy) / dy); if (dy < 0) sc = Math.min(sc, (sy - 370) / -dy); }
+    const P = q => ({ x: sx + (q.x - s.x) * sc, y: sy + (q.y - s.y) * sc });
+    g.strokeStyle = 'rgba(245,210,122,0.55)'; g.lineWidth = 2.5; for (const [a, b] of lineeBelle(c, s.c)) { if (!stelle[a] || !stelle[b]) continue; const A = P(stelle[a]), B = P(stelle[b]); g.beginPath(); g.moveTo(A.x, A.y); g.lineTo(B.x, B.y); g.stroke(); }
+    for (const j of c.m) { if (!stelle[j] || j === scelta) continue; const q = P(stelle[j]), cc = colore(stelle[j], j, 0), gg = g.createRadialGradient(q.x, q.y, 0, q.x, q.y, 30); gg.addColorStop(0, '#fff'); gg.addColorStop(0.15, cc); gg.addColorStop(0.4, hexA(cc, 0.3)); gg.addColorStop(1, hexA(cc, 0)); g.fillStyle = gg; g.beginPath(); g.arc(q.x, q.y, 30, 0, 6.283); g.fill(); }
+  }
+  const al = g.createRadialGradient(sx, sy, 0, sx, sy, 300); al.addColorStop(0, '#ffffff'); al.addColorStop(0.07, col); al.addColorStop(0.28, hexA(col, 0.38)); al.addColorStop(1, hexA(col, 0)); g.fillStyle = al; g.beginPath(); g.arc(sx, sy, 300, 0, 6.283); g.fill();
+  g.globalCompositeOperation = 'lighter';
+  for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4 + 0.2, L = k % 2 ? 140 : 260, wd = k % 2 ? 4 : 7, sg = g.createLinearGradient(sx, sy, sx + Math.cos(a) * L, sy + Math.sin(a) * L); sg.addColorStop(0, 'rgba(255,255,255,0.95)'); sg.addColorStop(0.3, hexA(col, 0.6)); sg.addColorStop(1, hexA(col, 0));
+    g.fillStyle = sg; g.beginPath(); g.moveTo(sx - Math.sin(a) * wd, sy + Math.cos(a) * wd); g.lineTo(sx + Math.cos(a) * L, sy + Math.sin(a) * L); g.lineTo(sx + Math.sin(a) * wd, sy - Math.cos(a) * wd); g.closePath(); g.fill(); }
+  g.globalCompositeOperation = 'source-over';
+  g.fillStyle = '#fff'; g.beginPath(); g.arc(sx, sy, 20, 0, 6.283); g.fill();
+  if (s.ra) { raggi(g, sx, sy, 40, s, 1234, 1); g.fillStyle = '#fff'; g.beginPath(); g.arc(sx, sy, 20, 0, 6.283); g.fill(); }
+  if (s.r && D.op.rare) { g.strokeStyle = '#ffffff'; g.lineWidth = 3; g.beginPath(); g.ellipse(sx, sy, 110, 40, -0.35, 0, 6.283); g.stroke(); }
+  if ((s.m || 1) >= 12) corona(g, sx, sy, 24, 0.3, 1);
+  // il nome e chi è
+  g.textAlign = 'center'; g.fillStyle = '#cfc8b8'; g.font = "30px 'Space Mono'"; g.fillText(s.r && D.op.rare ? '✦ stella rara di ✦' : 'nel cielo di Lykaris brilla', w / 2, 1150);
+  neon(g, s.n.toUpperCase(), w / 2, 1250, 92, w - 150);
+  if (s.nc) { g.font = "italic bold 40px Georgia, serif"; g.fillStyle = '#f5d27a'; g.shadowColor = '#FFB21E'; g.shadowBlur = 16; adatta(g, '✦ ' + s.nc + ' ✦', w / 2, 1340, w - 160); g.shadowBlur = 0; }
+  const tipo = s.mc ? '✦ MECENATE' : s.pu ? '💚 PUNTI CANALE' : (TIERS[s.t] || TIERS.t1).nome.toUpperCase() + ((s.m || 1) > 1 ? ` · ${s.m} MESI` : '') + (s.ra ? ' · ✦ MECENATE' : '');
+  const dove = c ? (c.ch ? 'COSTELLAZIONE ' + c.n.toUpperCase() : 'COSTELLAZIONE IN FORMAZIONE') : 'STELLA LIBERA';
+  g.font = "bold 30px 'Space Mono'"; g.fillStyle = col; adatta(g, tipo, w / 2, 1420, w - 180); g.fillStyle = '#fff6d6'; adatta(g, dove, w / 2, 1468, w - 180);
+  if (s.ns || s.de) { g.font = "italic 30px Georgia, serif"; g.fillStyle = '#d9cdb0'; const testo = s.de ? '«' + s.de + '»' : storiaDi(s), parole = testo.split(' '), rr = []; let r = '';
+    for (const p of parole) { if (g.measureText(r + ' ' + p).width > w - 220 && r) { rr.push(r); r = p; } else r = r ? r + ' ' + p : p; } if (r) rr.push(r);
+    const max = 4; rr.slice(0, max).forEach((x, k) => g.fillText(k === max - 1 && rr.length > max ? x.replace(/\s*\S+$/, '') + '…' : x, w / 2, 1545 + k * 42)); }
+  // in fondo: dove trovarla
+  g.strokeStyle = oro; g.lineWidth = 2; g.beginPath(); g.moveTo(w / 2 - 200, 1730); g.lineTo(w / 2 + 200, 1730); g.stroke();
+  g.font = "bold 30px 'Space Mono'"; g.fillStyle = '#E7A622'; g.fillText('twitch.tv/baccano92', w / 2, 1785);
+  g.font = "24px 'Space Mono'"; g.fillStyle = '#b8ad95'; g.fillText('Cerca la tua stella → ' + (location.host + location.pathname).replace(/\/$/, ''), w / 2, 1830);
+  // condividi (da telefono si apre direttamente Instagram, TikTok, WhatsApp…), sennò si scarica
+  const nomeF = `Lykaris stella ${s.n.replace(/[^\w\-]+/g, '_')}.png`;
+  const blob = await new Promise(r => C.toBlob(r, 'image/png'));
+  try { const f = new File([blob], nomeF, { type: 'image/png' }); if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: 'La mia stella nel cielo di Lykaris' }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  const a = document.createElement('a'); a.download = nomeF; a.href = URL.createObjectURL(blob); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
 async function certificato() {
   const s = stelle[scelta]; if (!s) return;
   try { await Promise.all([document.fonts.load("60px Bernoru"), document.fonts.load("bold 30px 'Space Mono'"), document.fonts.load("30px 'Space Mono'")]); } catch {}
