@@ -188,7 +188,7 @@ body.conScheda #aiuto, body:has(#scheda[style*="block"]) #aiuto { display: none;
   <button onclick="leggenda(false)" style="margin-top:6px">Guarda il cielo ✦</button>
 </div></div>
 <div id="nascitaBox"><span id="nascitaTxt" style="display:none"></span><button onclick="fineNascita()">⏭ Salta</button></div>
-<div id="tutte"><span>✨ <b id="tutteNome"></b> <small style="opacity:.7">· clic nel cielo vuoto per tornare</small></span><button onclick="mostraTutte()">✕ Mostra tutto il cielo</button></div>
+<div id="tutte"><span>✨ <b id="tutteNome"></b></span><button onclick="mostraTutte()">✕ Mostra tutto il cielo</button></div>
 <div id="aiuto"></div>
 
 <script>
@@ -947,10 +947,10 @@ function areaLibera() {
   const aperta = $('scheda').style.display === 'block', t = document.querySelector('header').getBoundingClientRect().bottom;
   if (W < 760) return { l: 0, r: W, t, b: aperta ? H - 112 - 20 : H };
   const lt = $('lato').getBoundingClientRect(), filtroAperto = lt.height > 90 && lt.width > 0;   // il filtro aperto a sinistra copre il cielo: si centra nello spazio che resta
-  return { l: filtroAperto ? lt.right + 10 : 0, r: aperta ? $('scheda').getBoundingClientRect().left - 10 : W, t, b: H - 70 };   // in basso c'è la legenda
+  return { l: filtroAperto ? lt.right + 10 : 0, r: aperta ? $('scheda').getBoundingClientRect().left - 10 : W, t, b: H };
 }
-function zoomSu(pts, f) { if (!pts.length) return; pts = pts.concat([{ x: pts.reduce((a, p) => a + p.x, 0) / pts.length, y: Math.max(...pts.map(p => p.y)) + 40 }]); const mx = Math.min(...pts.map(p => p.x)), Mx = Math.max(...pts.map(p => p.x)), my = Math.min(...pts.map(p => p.y)), My = Math.max(...pts.map(p => p.y));
-  const A = areaLibera(), lw = A.r - A.l, lh = A.b - A.t, s = Math.min(lw * (W < 760 ? 0.8 : f * W / lw * lw / W) / Math.max(60, Mx - mx), lh * 0.7 / Math.max(60, My - my), 4);
+function zoomSu(pts, f) { if (!pts.length) return; const mx = Math.min(...pts.map(p => p.x)), Mx = Math.max(...pts.map(p => p.x)), my = Math.min(...pts.map(p => p.y)), My = Math.max(...pts.map(p => p.y));
+  const A = areaLibera(), lw = A.r - A.l, lh = A.b - A.t, s = Math.min(lw * (W < 760 ? 0.8 : f * W / lw * lw / W) / Math.max(60, Mx - mx), lh * 0.58 / Math.max(60, My - my + 60), 4);   // + spazio per il nome scritto sotto: la costellazione resta al centro e il nome si legge
   camTo = { x: (mx + Mx) / 2 - ((A.l + A.r) / 2 - W / 2) / s, y: (my + My) / 2 - ((A.t + A.b) / 2 - H / 2) / s, s }; }
 function vaiGalassia(z) { fuoco = -1; fuocoZ = z; boxTutte(); $('tutteNome').textContent = 'Galassia di ' + nomeGal(z);
   zoomSu(stelle.filter(s => s && s.z === z).map(mondo), 0.55); if (W < 760) apriFiltro(false); listaCostellazioni(); }
