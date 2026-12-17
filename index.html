@@ -188,7 +188,7 @@ body.conScheda #aiuto, body:has(#scheda[style*="block"]) #aiuto { display: none;
   <button onclick="leggenda(false)" style="margin-top:6px">Guarda il cielo ✦</button>
 </div></div>
 <div id="nascitaBox"><span id="nascitaTxt" style="display:none"></span><button onclick="fineNascita()">⏭ Salta</button></div>
-<div id="tutte"><span>✨ <b id="tutteNome"></b></span><button onclick="mostraTutte()">✕ Mostra tutto il cielo</button></div>
+<div id="tutte"><span>✨ <b id="tutteNome"></b> <small style="opacity:.7">· clic nel cielo vuoto per tornare</small></span><button onclick="mostraTutte()">✕ Mostra tutto il cielo</button></div>
 <div id="aiuto"></div>
 
 <script>
@@ -410,16 +410,18 @@ function vediNascita() {
 function fineNascita() { nascita = null; $('nascitaBox').style.display = 'none'; }
 const accesa = i => !nascita || (nascita.rank.has(i) && nascita.rank.get(i) < nascita.k);
 // ⚡ sfondo + galassie in un unico strato: si ridisegna solo quando la vista si muove, sennò è una copia sola (fluido anche da telefono)
-let strato = null, chiaveStrato = '';
+let strato = null, chiaveStrato = '', fermoDa = 0;
 function sfondoConGalassie() {
   const k = cam.s, chiave = D ? [cam.x.toFixed(2), cam.y.toFixed(2), k.toFixed(5), fuoco, fuocoZ, W, H, zone.length, gVert()].join() : 'vuoto' + W + H;
-  if (!strato || strato.width !== fondo.width || strato.height !== fondo.height) { strato = document.createElement('canvas'); strato.width = fondo.width; strato.height = fondo.height; chiaveStrato = ''; }
-  if (chiave !== chiaveStrato) { chiaveStrato = chiave; const g = strato.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.drawImage(fondo, 0, 0); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    if (D) zone.forEach(z => {   // 🌌 la galassia vera e propria (disegnata una volta in alta qualità), dietro alle stelle
-      const im = immagineGal(z), c = schermo(gCentro(z)), lato = im.mondo * k;
+  const galassie = g => { if (D) zone.forEach(z => { const im = immagineGal(z), c = schermo(gCentro(z)), lato = im.mondo * k;
       if (c.x + lato / 2 < 0 || c.x - lato / 2 > W || c.y + lato / 2 < 0 || c.y - lato / 2 > H) return;
-      g.globalAlpha = (fuoco >= 0 || (fuocoZ >= 0 && fuocoZ !== z) ? 0.35 : 1) * Math.max(0.2, Math.min(1, 1.45 - k * 0.3)); g.drawImage(im.cv, c.x - lato / 2, c.y - lato / 2, lato, lato); });
-    g.globalAlpha = 1; }
+      g.globalAlpha = (fuoco >= 0 || (fuocoZ >= 0 && fuocoZ !== z) ? 0.35 : 1) * Math.max(0.2, Math.min(1, 1.45 - k * 0.3)); g.drawImage(im.cv, c.x - lato / 2, c.y - lato / 2, lato, lato); }); g.globalAlpha = 1; };
+  if (chiave !== chiaveStrato) { chiaveStrato = chiave; fermoDa = now; }
+  // ⚡ mentre ti muovi si disegna direttamente (niente copia in più); appena ti fermi si prepara lo strato unico e da lì è una copia sola
+  if (now - fermoDa < 120 || !strato || strato.width !== fondo.width || strato.height !== fondo.height || strato.chiave !== chiave) {
+    if (now - fermoDa >= 120) { if (!strato || strato.width !== fondo.width || strato.height !== fondo.height) { strato = document.createElement('canvas'); strato.width = fondo.width; strato.height = fondo.height; }
+      const g = strato.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.drawImage(fondo, 0, 0); g.setTransform(dpr, 0, 0, dpr, 0, 0); galassie(g); strato.chiave = chiave; ctx.drawImage(strato, 0, 0, W, H); return; }
+    ctx.drawImage(fondo, 0, 0, W, H); galassie(ctx); return; }
   ctx.drawImage(strato, 0, 0, W, H);
 }
 function disegna(ts) {
@@ -503,7 +505,7 @@ cv.addEventListener('wheel', e => { e.preventDefault(); camTo = null; zoomA(e.cl
 function zoomA(x, y, f) { const prima = dalloSchermo(x, y); cam.s = Math.max(0.15, Math.min(8, cam.s * f)); const dopo = dalloSchermo(x, y); cam.x += prima.x - dopo.x; cam.y += prima.y - dopo.y; }
 // la stella dei desideri si prende ovunque passi, anche sopra pannelli e scritte
 addEventListener('pointerdown', e => { if (prendiDesiderio(e.clientX, e.clientY)) { e.preventDefault(); e.stopPropagation(); } }, true);
-function clicca(x, y) { let best = -1, bd = 26; stelle.forEach((s, i) => { if (!s) return; const p = schermo(mondo(s)), d = Math.hypot(p.x - x, p.y - y); if (d < bd) { bd = d; best = i; } }); if (best >= 0) scegli(best, true); }   // cliccando una stella la porta al centro (o centra la sua costellazione)
+function clicca(x, y) { let best = -1, bd = 26; stelle.forEach((s, i) => { if (!s) return; const p = schermo(mondo(s)), d = Math.hypot(p.x - x, p.y - y); if (d < bd) { bd = d; best = i; } }); if (best >= 0) scegli(best, true); else if (scelta >= 0) chiudiScheda(); else if (fuoco >= 0 || fuocoZ >= 0) mostraTutte(); }   // clic nel cielo vuoto: la scheda si chiude   // cliccando una stella la porta al centro (o centra la sua costellazione)
 
 // ---------- ricerca ----------
 const norm = t => String(t || '').toLowerCase().replace(/^@/, '').trim();
@@ -944,15 +946,16 @@ let fuocoZ = -1;   // galassia scelta dal filtro
 function areaLibera() {
   const aperta = $('scheda').style.display === 'block', t = document.querySelector('header').getBoundingClientRect().bottom;
   if (W < 760) return { l: 0, r: W, t, b: aperta ? H - 112 - 20 : H };
-  return { l: 0, r: aperta ? $('scheda').getBoundingClientRect().left - 10 : W, t, b: H };
+  const lt = $('lato').getBoundingClientRect(), filtroAperto = lt.height > 90 && lt.width > 0;   // il filtro aperto a sinistra copre il cielo: si centra nello spazio che resta
+  return { l: filtroAperto ? lt.right + 10 : 0, r: aperta ? $('scheda').getBoundingClientRect().left - 10 : W, t, b: H - 70 };   // in basso c'è la legenda
 }
-function zoomSu(pts, f) { if (!pts.length) return; const mx = Math.min(...pts.map(p => p.x)), Mx = Math.max(...pts.map(p => p.x)), my = Math.min(...pts.map(p => p.y)), My = Math.max(...pts.map(p => p.y));
+function zoomSu(pts, f) { if (!pts.length) return; pts = pts.concat([{ x: pts.reduce((a, p) => a + p.x, 0) / pts.length, y: Math.max(...pts.map(p => p.y)) + 40 }]); const mx = Math.min(...pts.map(p => p.x)), Mx = Math.max(...pts.map(p => p.x)), my = Math.min(...pts.map(p => p.y)), My = Math.max(...pts.map(p => p.y));
   const A = areaLibera(), lw = A.r - A.l, lh = A.b - A.t, s = Math.min(lw * (W < 760 ? 0.8 : f * W / lw * lw / W) / Math.max(60, Mx - mx), lh * 0.7 / Math.max(60, My - my), 4);
-  camTo = { x: (mx + Mx) / 2 - ((A.l + A.r) / 2 - W / 2) / s, y: (my + My) / 2 + 10 - ((A.t + A.b) / 2 - H / 2) / s, s }; }
-function vaiGalassia(z) { fuoco = -1; fuocoZ = z; $('tutte').style.display = 'block'; $('tutteNome').textContent = 'Galassia di ' + nomeGal(z);
+  camTo = { x: (mx + Mx) / 2 - ((A.l + A.r) / 2 - W / 2) / s, y: (my + My) / 2 - ((A.t + A.b) / 2 - H / 2) / s, s }; }
+function vaiGalassia(z) { fuoco = -1; fuocoZ = z; boxTutte(); $('tutteNome').textContent = 'Galassia di ' + nomeGal(z);
   zoomSu(stelle.filter(s => s && s.z === z).map(mondo), 0.55); if (W < 760) apriFiltro(false); listaCostellazioni(); }
 function vaiCostellazione(ci) {
-  const c = cost[ci]; if (!c) return; fuoco = ci; fuocoZ = -1; $('tutte').style.display = 'block'; $('tutteNome').textContent = c.n;
+  const c = cost[ci]; if (!c) return; fuoco = ci; fuocoZ = -1; boxTutte(); $('tutteNome').textContent = c.n;
   zoomSu(c.m.map(j => stelle[j]).filter(Boolean).map(mondo), 0.6); if (W < 760) apriFiltro(false); listaCostellazioni();
 }
 let tabClass = 'mesi';
@@ -971,6 +974,9 @@ function classifica(t) { if (t) tabClass = t; $('tabMesi').classList.toggle('on'
   $('listaClass').querySelectorAll('[data-i]').forEach(d => d.onclick = () => scegli(Number(d.dataset.i), true));
   $('listaDes').innerHTML = (D.des || []).slice(0, 15).map(([n, t, q]) => `<div><b>🌠 ${esc(n)}</b> <small>${data(q)}</small><i>«${esc(t)}»</i></div>`).join('') || '<div style="color:#8f8a7f;font-style:italic">Ancora nessun desiderio… il primo sarà il tuo? 🌠</div>';
 }
+// il riquadro in basso ("✨ nome · Mostra tutto il cielo") compare per qualche secondo e poi sparisce da solo:
+// per tornare a tutto il cielo basta anche un clic nel cielo vuoto
+function boxTutte() { $('tutte').style.display = 'block'; clearTimeout(boxTutte.t); boxTutte.t = setTimeout(() => { $('tutte').style.display = 'none'; }, 5000); }
 function mostraTutte() { fuoco = -1; fuocoZ = -1; listaCostellazioni(); $('tutte').style.display = 'none'; inquadraTutto(false); }
 function listaCostellazioni() {
   const gz = zone.filter(z => stelle.some(s => s && s.z === z));
