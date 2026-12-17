@@ -77,6 +77,9 @@ button:hover { filter: brightness(1.1); }
 #legendaBox .pill .raggio { margin: 0; font-size: 13px; }
 #musVol { position: fixed; z-index: 8; display: none; align-items: center; gap: 8px; padding: 8px 10px; background: rgba(10,10,18,0.95); border: 1px solid var(--bordo); border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.6); }
 #musVol input { width: 120px; accent-color: #e7a622; } #musVol button { background: none; border: 1px solid var(--bordo); color: var(--oro); border-radius: 50%; width: 26px; height: 26px; padding: 0; cursor: pointer; font-size: 12px; }
+#desBox { position: fixed; left: 50%; bottom: 70px; transform: translateX(-50%) translateY(20px); z-index: 7; width: min(440px, calc(100% - 24px)); background: rgba(10,10,18,0.95); border: 1px solid var(--oro); border-radius: 14px; padding: 14px 18px; text-align: center; box-shadow: 0 0 30px rgba(255,200,90,0.35); opacity: 0; pointer-events: none; transition: opacity .5s, transform .5s; }
+#desBox.su { opacity: 1; transform: translateX(-50%) translateY(0); }
+#desBox .t { font-family: 'Bernoru'; color: var(--oro); font-size: 13px; letter-spacing: 1px; } #desBox .f { font-family: Georgia, serif; font-style: italic; color: #f5e7c4; font-size: 15px; line-height: 1.5; margin: 8px 0 4px; } #desBox .n { font-size: 11px; color: #9c968a; }
 #fintoBanner { white-space: nowrap; position: fixed; left: 50%; transform: translateX(-50%); bottom: 78px; z-index: 5; background: rgba(120,20,20,0.85); border: 1px solid #ff6060; color: #fff; font-size: 12px; font-weight: 700; letter-spacing: 1px; padding: 6px 14px; border-radius: 999px; display: none; }
 #legendaBox .raggio { color: #ff8be0; font-style: normal; text-shadow: 0 0 6px #ff6bd5; margin-right: 3px; font-size: 13px; }
 #legendaBox .apri { background: rgba(231,166,34,0.14); border: 1px solid var(--bordo); border-radius: 8px; color: var(--oro); font: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer; padding: 4px 9px; white-space: nowrap; }
@@ -155,7 +158,7 @@ body.conScheda #aiuto, body:has(#scheda[style*="block"]) #aiuto { display: none;
     <div class="sez" data-s="class"><h3>🏆 CLASSIFICHE <span class="fr">▸</span></h3><div class="cont"><div class="schede"><button id="tabMesi" class="on" onclick="classifica('mesi')">🐺 Più fedeli</button><button id="tabDon" onclick="classifica('don')">🎁 Più generosi</button><button id="tabBits" onclick="classifica('bits')">💎 Bits</button></div><div id="listaClass"></div><div class="nota" id="notaClass"></div></div></div>
     <div class="sez" data-s="des"><h3>🌠 DESIDERI DEL BRANCO <span class="fr">▸</span></h3><div class="cont"><div id="listaDes"></div></div></div>
   </div></div>
-<div id="musVol" onpointermove="rimandaChiusura()" onpointerdown="rimandaChiusura()"><span id="musIco" onclick="mutaVol()" style="cursor:pointer" title="Muto">🔉</span><input type="range" id="musSl" min="0" max="100" oninput="volume(+this.value)"><button onclick="musica()" title="Spegni la musica">✕</button></div><div id="fintoBanner">🧪 ANTEPRIMA · STELLE FINTE</div><div id="legSfondo" onclick="apriLegenda(false)"></div><div id="legendaBox"></div>
+<div id="musVol" onpointermove="rimandaChiusura()" onpointerdown="rimandaChiusura()"><span id="musIco" onclick="mutaVol()" style="cursor:pointer" title="Muto">🔉</span><input type="range" id="musSl" min="0" max="100" oninput="volume(+this.value)"><button onclick="musica()" title="Spegni la musica">✕</button></div><div id="desBox"><div class="t">🌠 HAI PRESO UNA STELLA CADENTE!</div><div class="f" id="desFrase"></div><div class="n" id="desNum"></div></div><div id="fintoBanner">🧪 ANTEPRIMA · STELLE FINTE</div><div id="legSfondo" onclick="apriLegenda(false)"></div><div id="legendaBox"></div>
 <div id="scheda"><button class="chiudi" onclick="chiudiScheda()">✕</button><button class="allarga" id="sAllarga" onclick="allargaScheda()">▲</button><div class="sotto" id="sCosa">LA STELLA DI</div><div class="nome" id="sNome"></div><div id="sRighe"></div>
   <div class="bottoni"><button onclick="certificato()">⬇ SCARICA IL CERTIFICATO</button><button class="vuoto" onclick="condividi()">🔗 Condividi</button></div><button class="nascLink" onclick="nascondimi(1)">🙈 Non voglio comparire sul sito</button></div>
 <div id="nasc" onclick="if(event.target===this)nascondimi(0)"><div class="box" id="nascBox"></div></div>
@@ -280,14 +283,14 @@ function immagineGal(z) {
   g.globalCompositeOperation = 'lighter';
   // disco diffuso
   g.save(); g.translate(S / 2, S / 2); g.rotate(gIncl(z)); g.scale(1, GRY / GRX);
-  let gr = g.createRadialGradient(0, 0, 0, 0, 0, GRX * sc); gr.addColorStop(0, `hsla(${hueC},90%,85%,0.55)`); gr.addColorStop(0.12, `hsla(${hueC},80%,70%,0.25)`); gr.addColorStop(0.45, `hsla(${hueA},60%,60%,0.08)`); gr.addColorStop(1, `hsla(${hueA},60%,50%,0)`);
+  let gr = g.createRadialGradient(0, 0, 0, 0, 0, GRX * sc); gr.addColorStop(0, `hsla(${hueC},70%,80%,0.10)`); gr.addColorStop(0.12, `hsla(${hueC},60%,70%,0.07)`); gr.addColorStop(0.45, `hsla(${hueA},60%,60%,0.08)`); gr.addColorStop(1, `hsla(${hueA},60%,50%,0)`);
   g.fillStyle = gr; g.beginPath(); g.arc(0, 0, GRX * sc, 0, 6.283); g.fill(); g.restore();
   // bracci a spirale: tanti soffi di luce
   const SP = [sprite(`hsl(${hueA},80%,75%)`, 32), sprite(`hsl(${hueA + 30},70%,80%)`, 32), sprite(`hsl(${hueC},90%,80%)`, 32), sprite('#ffffff', 16)];
   const NB = 2 + (h >>> 3) % 4, AV = 3.2 + ((h >>> 5) % 100) / 100 * 1.8, fase = b => b * 6.2832 / NB + Math.sin(b * 2.3 + h) * 0.25;   // da 2 a 5 bracci, avvolti in modo diverso
   const braccioTh = (b, t) => fase(b) + dir * t * AV + (b % 2 ? 0.15 * Math.sin(t * 9 + b) : 0);
   for (let k = 0; k < 9000; k++) { const br = k % NB, ramo = rnd() < 0.18, t = Math.pow(rnd(), 0.8), sp = (rnd() + rnd() + rnd() - 1.5) * 0.26 * (1.1 - t * 0.6) + (ramo && t > 0.35 ? dir * (t - 0.35) * 0.9 : 0), r = 0.06 + t * 0.98, th = braccioTh(br, t) + sp, p = pt(r, th);
-    const im = t < 0.18 ? SP[2] : rnd() < 0.5 ? SP[0] : SP[1], d = (4 + rnd() * 14) * (1.2 - t * 0.5); g.globalAlpha = 0.05 + (1 - t) * 0.07; g.drawImage(im, p.x - d / 2, p.y - d / 2, d, d); }
+    const im = t < 0.18 ? SP[2] : rnd() < 0.5 ? SP[0] : SP[1], d = (4 + rnd() * 14) * (1.2 - t * 0.5); g.globalAlpha = t < 0.25 ? 0.025 : 0.05 + (1 - t) * 0.06; g.drawImage(im, p.x - d / 2, p.y - d / 2, d, d); }
   // stelline nitide del disco
   for (let k = 0; k < 2600; k++) { const br = k % NB, t = rnd(), sp = (rnd() - 0.5) * 0.7 * (1.2 - t), p = pt(0.04 + t * 1.0, braccioTh(br, t) + sp), d = 1.2 + rnd() * 2.2; g.globalAlpha = 0.25 + rnd() * 0.5; g.drawImage(SP[3], p.x - d / 2, p.y - d / 2, d, d); }
   // nebulose rosa lungo i bracci
@@ -297,7 +300,7 @@ function immagineGal(z) {
   g.globalCompositeOperation = 'destination-out'; const SC = sprite('#000000', 32);
   for (let k = 0; k < 1800; k++) { const br = k % NB, t = 0.12 + rnd() * 0.8, p = pt(0.06 + t * 0.95, braccioTh(br, t) - dir * 0.22 + (rnd() - 0.5) * 0.1), d = 5 + rnd() * 9; g.globalAlpha = 0.12; g.drawImage(SC, p.x - d / 2, p.y - d / 2, d, d); }
   // nucleo brillante
-  g.globalCompositeOperation = 'lighter'; gr = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S * 0.07); gr.addColorStop(0, 'rgba(255,248,230,0.9)'); gr.addColorStop(0.4, `hsla(${hueC},90%,75%,0.35)`); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  g.globalCompositeOperation = 'lighter'; gr = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S * 0.07); gr.addColorStop(0, 'rgba(255,248,230,0.16)'); gr.addColorStop(0.4, `hsla(${hueC},70%,75%,0.05)`); gr.addColorStop(1, 'rgba(0,0,0,0)');
   g.globalAlpha = 1; g.fillStyle = gr; g.beginPath(); g.arc(S / 2, S / 2, S * 0.07, 0, 6.283); g.fill();
   return IMG_GAL[kk] = { cv, mondo: mondoL };
 }
@@ -387,6 +390,7 @@ function disegna(ts) {
   // ☄️ stelle cadenti lievi, lontane, nello sfondo
   if (now > prossimaCad) { prossimaCad = now + 5000 + Math.random() * 9000; const a = 0.35 + Math.random() * 0.4; cadenti.push({ x: Math.random() * W * 0.9, y: Math.random() * H * 0.45, a, dx: Math.cos(a), dy: Math.sin(a), l: 70 + Math.random() * 110, t0: now, dur: 700 + Math.random() * 500 }); }
   cadenti = cadenti.filter(c => now - c.t0 < c.dur);
+  disegnaDesiderio(now);
   for (const c of cadenti) { const p = (now - c.t0) / c.dur, hx = c.x + c.dx * p * c.l * 3, hy = c.y + c.dy * p * c.l * 3, g = ctx.createLinearGradient(hx, hy, hx - c.dx * c.l, hy - c.dy * c.l);
     g.addColorStop(0, 'rgba(255,250,235,0.55)'); g.addColorStop(1, 'rgba(255,250,235,0)'); ctx.globalAlpha = Math.sin(p * Math.PI) * 0.6; ctx.strokeStyle = g; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx - c.dx * c.l, hy - c.dy * c.l); ctx.stroke(); }
   ctx.globalAlpha = 1;
@@ -425,12 +429,7 @@ function disegna(ts) {
     const spS = nascita ? false : s.sp; if (s.ra && !spS) raggi(ctx, p.x, p.y, r, s, now, dim);
     stella(p.x, p.y, r * (appena < 2 ? 1.8 - appena * 0.35 : 1), colore(s, i), spS, s.r && D.op.rare ? { alone: 0.6, nucleo: '#fff' } : s.ra && !spS ? { r: T.r, alone: 0.15, nucleo: '#fff' } : T, dim, s.ra && !spS ? null : hashNome(s.n));
     if (nascita && appena < 1) { ctx.globalAlpha = 0.8; ctx.strokeStyle = colore(s, i); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.x, p.y, r * 4, 0, 6.283); ctx.stroke(); ctx.globalAlpha = 1; }
-    if ((s.m || 1) >= 12 && !s.sp) {   // 💍 un anno di sub: anello d'oro sottile e inclinato, con una scintilla che gli gira intorno
-      const R = r * 2.6, inc = 0.35 + (hashNome(s.n) % 50) / 100, rot = (hashNome(s.n) % 628) / 100, t = now / 1800 + i;
-      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(rot); ctx.scale(1, inc); ctx.globalAlpha = 0.55 * dim; ctx.strokeStyle = '#ffd36b'; ctx.lineWidth = Math.max(0.7, r * 0.12) / inc * 0.6;
-      ctx.beginPath(); ctx.arc(0, 0, R, 0, 6.283); ctx.stroke(); ctx.restore();
-      const sx = p.x + Math.cos(rot) * Math.cos(t) * R - Math.sin(rot) * Math.sin(t) * R * inc, sy = p.y + Math.sin(rot) * Math.cos(t) * R + Math.cos(rot) * Math.sin(t) * R * inc;
-      ctx.globalAlpha = 0.9 * dim; ctx.fillStyle = '#fff3c4'; ctx.beginPath(); ctx.arc(sx, sy, Math.max(1, r * 0.25), 0, 6.283); ctx.fill(); ctx.globalAlpha = 1; }
+    if ((s.m || 1) >= 12 && !s.sp) corona(ctx, p.x, p.y, r, now / 4000 + i, dim);   // 👑 un anno di sub: corona di raggi d'oro
     const nomeSi = nascita ? nataDa < 2000 : fuoco >= 0 ? s.c === fuoco : fuocoZ >= 0 ? s.z === fuocoZ : k > 1.15;
     if (nascita && nomeSi) { ctx.globalAlpha = Math.min(1, nataDa / 250, (2000 - nataDa) / 400); ctx.fillStyle = '#f5d27a'; ctx.shadowColor = '#FFB21E'; ctx.shadowBlur = 10; ctx.font = "bold 15px 'Space Mono'"; ctx.textAlign = 'center'; ctx.fillText(s.n, p.x, p.y + r + 18); ctx.shadowBlur = 0; ctx.globalAlpha = 1; }
     else if (nomeSi || i === scelta) { ctx.globalAlpha = i === scelta || fuoco >= 0 || fuocoZ >= 0 ? 1 : Math.min(1, (k - 1.15) * 2) * (s.sp ? 0.4 : 0.85); ctx.fillStyle = '#e8e6e1'; ctx.font = `bold ${i === scelta ? 15 : 12}px 'Space Mono'`; ctx.textAlign = 'center'; ctx.fillText(s.n, p.x, p.y + r + 15); ctx.globalAlpha = 1; }
@@ -456,7 +455,7 @@ const fine = e => { tocchi.delete(e.pointerId); if (!tocchi.size) cv.classList.r
 cv.addEventListener('pointerup', fine); cv.addEventListener('pointercancel', fine);
 cv.addEventListener('wheel', e => { e.preventDefault(); camTo = null; zoomA(e.clientX, e.clientY, Math.exp(-e.deltaY * 0.0015)); }, { passive: false });
 function zoomA(x, y, f) { const prima = dalloSchermo(x, y); cam.s = Math.max(0.15, Math.min(8, cam.s * f)); const dopo = dalloSchermo(x, y); cam.x += prima.x - dopo.x; cam.y += prima.y - dopo.y; }
-function clicca(x, y) { let best = -1, bd = 26; stelle.forEach((s, i) => { if (!s) return; const p = schermo(mondo(s)), d = Math.hypot(p.x - x, p.y - y); if (d < bd) { bd = d; best = i; } }); if (best >= 0) scegli(best, false); }
+function clicca(x, y) { if (prendiDesiderio(x, y)) return; let best = -1, bd = 26; stelle.forEach((s, i) => { if (!s) return; const p = schermo(mondo(s)), d = Math.hypot(p.x - x, p.y - y); if (d < bd) { bd = d; best = i; } }); if (best >= 0) scegli(best, false); }
 
 // ---------- ricerca ----------
 const norm = t => String(t || '').toLowerCase().replace(/^@/, '').trim();
@@ -489,6 +488,49 @@ function fattiCost(c) {   // fatti veri della costellazione: quante stelle, chi 
 }
 // quando apri una stella: si vede bene solo lei e la sua costellazione, il resto si affievolisce
 const fuoriFuoco = (s, i) => { if (scelta < 0 || !stelle[scelta]) return false; const t = stelle[scelta]; return t.c !== null && t.c !== undefined ? s.c !== t.c : i !== scelta; };
+// 👑 CORONA D'ORO (un anno di sub): un anello fatto di raggetti d'oro corti che girano piano e luccicano
+function corona(c, x, y, r, t, a0) {
+  const R1 = r * 2.1, R2 = r * 2.9, n = 24;
+  const g = c.createRadialGradient(x, y, R1 * 0.8, x, y, R2 * 1.25); g.addColorStop(0, 'rgba(255,211,107,0)'); g.addColorStop(0.5, 'rgba(255,211,107,0.14)'); g.addColorStop(1, 'rgba(255,211,107,0)');
+  c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = a0; c.fillStyle = g; c.beginPath(); c.arc(x, y, R2 * 1.25, 0, 6.283); c.fill();
+  c.lineCap = 'round';
+  for (let k = 0; k < n; k++) { const a = t + k * 6.2832 / n, lungo = k % 2 === 0, luce = 0.55 + 0.45 * Math.sin(t * 7 + k * 1.3), ri = lungo ? R1 : R1 + (R2 - R1) * 0.3;
+    c.globalAlpha = a0 * luce * (lungo ? 0.95 : 0.6); c.strokeStyle = lungo ? '#ffe39a' : '#ffc94a'; c.lineWidth = Math.max(0.6, r * (lungo ? 0.14 : 0.1));
+    c.beginPath(); c.moveTo(x + Math.cos(a) * ri, y + Math.sin(a) * ri); c.lineTo(x + Math.cos(a) * R2, y + Math.sin(a) * R2); c.stroke(); }
+  c.restore(); c.globalAlpha = 1;
+}
+// 🌠 STELLA DEI DESIDERI: ogni 30-70 secondi ne passa una lenta, dorata e più grande delle altre (ci mette 5 secondi).
+// Se la tocchi esce una frase del branco e "esprimi un desiderio". Le altre stelle cadenti restano veloci e solo di sfondo.
+let des = null, prossimoDes = performance.now() + 20000 + Math.random() * 20000, scoppio = null, timerDes = null;
+const FRASI_DES = ['Lykar ha sentito il tuo desiderio. Ora tienilo stretto, e non dirlo a nessuno.', 'I vecchi del branco dicono che chi prende una stella cadente non si perde più nel buio.',
+  'Un lupo che guarda in alto non è mai davvero solo.', 'Le stelle che cadono non si spengono: tornano a casa, come i lupi dopo la caccia.',
+  'Chi esprime un desiderio sotto Lykaris deve poi ulularlo alla luna. Piano, però.', 'Si dice che ogni stella cadente sia un lupo del branco che corre a salutare qualcuno.',
+  'Il desiderio è espresso. Adesso tocca a te fare il primo passo.', 'Non tutti la vedono passare. Tu l\'hai presa: oggi è una buona notte.',
+  'Lykar ne lascia cadere una ogni tanto, solo per vedere chi è sveglio.', 'Quello che hai chiesto lo sa solo il cielo. E il cielo, si sa, mantiene i segreti.'];
+function disegnaDesiderio(now) {
+  if (!des && now > prossimoDes && !nascita) { const sx = Math.random() < 0.5, x0 = sx ? -40 : W + 40, y0 = 80 + Math.random() * H * 0.35, a = (sx ? 0.18 : Math.PI - 0.18) + (Math.random() - 0.5) * 0.25;
+    des = { x0, y0, dx: Math.cos(a), dy: Math.sin(a), vel: (W + 200) / 5200, t0: now }; }
+  if (des) {
+    const t = now - des.t0, hx = des.x0 + des.dx * t * des.vel, hy = des.y0 + des.dy * t * des.vel; des.hx = hx; des.hy = hy;
+    if (hx < -80 || hx > W + 80 || hy > H + 80) { des = null; prossimoDes = now + 30000 + Math.random() * 40000; }
+    else { const L = 170, g = ctx.createLinearGradient(hx, hy, hx - des.dx * L, hy - des.dy * L); g.addColorStop(0, 'rgba(255,230,160,0.95)'); g.addColorStop(1, 'rgba(255,200,90,0)');
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 1; ctx.strokeStyle = g; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx - des.dx * L, hy - des.dy * L); ctx.stroke();
+      const gg = ctx.createRadialGradient(hx, hy, 0, hx, hy, 16 + 4 * Math.sin(now / 120)); gg.addColorStop(0, '#fffbe8'); gg.addColorStop(0.3, 'rgba(255,220,130,0.7)'); gg.addColorStop(1, 'rgba(255,200,90,0)');
+      ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(hx, hy, 20, 0, 6.283); ctx.fill(); ctx.restore(); } }
+  if (scoppio) { const t = (now - scoppio.t0) / 1300; if (t > 1) scoppio = null; else { ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (const p of scoppio.p) { ctx.globalAlpha = 1 - t; ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(scoppio.x + p.vx * t * 90, scoppio.y + p.vy * t * 90 + t * t * 30, 2.2 * (1 - t) + 0.5, 0, 6.283); ctx.fill(); }
+    ctx.restore(); ctx.globalAlpha = 1; } }
+}
+function prendiDesiderio(x, y) {
+  if (!des || des.hx == null || Math.hypot(des.hx - x, des.hy - y) > 55) return false;   // bersaglio largo: anche col dito si prende
+  scoppio = { x: des.hx, y: des.hy, t0: performance.now(), p: Array.from({ length: 36 }, () => { const a = Math.random() * 6.283, v = 0.4 + Math.random(); return { vx: Math.cos(a) * v, vy: Math.sin(a) * v, c: Math.random() < 0.5 ? '#ffe39a' : '#fff' }; }) };
+  des = null; prossimoDes = performance.now() + 40000 + Math.random() * 40000;
+  let n = 1; try { n = (parseInt(localStorage.getItem('lykarisDesideri')) || 0) + 1; localStorage.setItem('lykarisDesideri', n); } catch {}
+  $('desFrase').textContent = '«' + FRASI_DES[Math.floor(Math.random() * FRASI_DES.length)] + '»';
+  $('desNum').textContent = n === 1 ? 'Esprimi il tuo desiderio in silenzio… è la tua prima stella cadente!' : `Esprimi il tuo desiderio in silenzio… ne hai prese ${n}.`;
+  $('desBox').classList.add('su'); clearTimeout(timerDes); timerDes = setTimeout(() => $('desBox').classList.remove('su'), 8000);
+  return true;
+}
 // ✨ LINEE DELLE COSTELLAZIONI fatte bene: si uniscono le stelle con il percorso più corto possibile (mai linee che si incrociano),
 // e dalle 5 stelle in su si chiude un anello se è corto e pulito, come nelle costellazioni vere
 const LINEE = new Map();
@@ -579,9 +621,10 @@ function legenda() {
     <div class="voce"><span class="ic">🌈</span><div><div class="tt">Stella rara</div><div class="dd">Ogni tanto, per pura fortuna, una stella nasce coi colori dell'arcobaleno e un anellino che le gira attorno. Non si compra e non si sceglie: capita e basta.</div></div></div>
     <div class="voce"><span class="ic"><em class="raggio" style="margin:0;font-size:19px">✦</em></span><div><div class="tt">Raggi · Mecenate</div><div class="dd">È la stella di chi sostiene il canale regalando sub, bits o donazioni. Più sostiene, più i raggi crescono: <b>4</b>, poi <b>6</b>, poi <b>8</b> con le scintille che girano, fino a <b>10</b>. Ogni mecenate ha i <b>suoi</b> raggi: colore, numero e ritmo sono solo suoi. Anche chi dona senza essere sub riceve la sua stella.</div></div></div>
     <div class="voce"><span class="ic">⭐</span><div><div class="tt">La grandezza</div><div class="dd">Più mesi di sub, più la stella <b>cresce</b>.</div></div></div>
-    <div class="voce"><span class="ic" style="color:#ffd36b">◯</span><div><div class="tt">Anello d'oro</div><div class="dd">Arriva dopo <b>un anno</b> di sub. Il branco non dimentica chi resta.</div></div></div>
+    <div class="voce"><span class="ic" style="color:#ffd36b">◯</span><div><div class="tt">Anello d'oro</div><div class="dd">Dopo <b>un anno</b> di sub la stella riceve una <b>corona di raggi d'oro</b> che le gira intorno. Il branco non dimentica chi resta.</div></div></div>
     <div class="voce"><span class="ic" style="opacity:.6">●</span><div><div class="tt">Stella sbiadita</div><div class="dd">La sub non è più attiva. La stella non sparisce mai: resta lì ad aspettare e, se torni, <b>si riaccende</b>.</div></div></div>
     <div class="voce"><span class="ic">✨</span><div><div class="tt">Costellazioni e galassie</div><div class="dd">Le linee uniscono le stelle in <b>costellazioni</b>, da 3 a 10 stelle a caso. Quando una si completa riceve un nome e una sua leggenda. Ogni pagina di cielo è una <b>galassia</b> col suo nome.</div></div></div>
+    <div class="voce"><span class="ic">🌠</span><div><div class="tt">Stella dei desideri</div><div class="dd">Ogni tanto passa una stella cadente <b>lenta e dorata</b>. Se riesci a toccarla mentre passa, puoi esprimere un desiderio.</div></div></div>
     <div class="voce"><span class="ic">📜</span><div><div class="tt">Nome celeste e storia</div><div class="dd">Ogni stella ha un nome e una storia <b>tutta sua</b>: tocca una stella per leggerla e scaricare il certificato.</div></div></div>
   </div>`;
 }
@@ -627,7 +670,7 @@ async function certificato() {
   g.fillStyle = '#fff'; g.beginPath(); g.arc(sx, sy, 16, 0, 6.283); g.fill();
   if (s.ra) { raggi(g, sx, sy, 34, s, 1234, 1); g.fillStyle = '#fff'; g.beginPath(); g.arc(sx, sy, 16, 0, 6.283); g.fill(); }
   if (s.r && D.op.rare) { g.strokeStyle = '#ffffff'; g.lineWidth = 3; g.beginPath(); g.ellipse(sx, sy, 90, 34, -0.35, 0, 6.283); g.stroke(); for (let k = 0; k < 3; k++) stellina4(g, sx + Math.cos(k * 2.1) * 90, sy + Math.sin(k * 2.1) * 34, 7, '#fff'); }
-  if ((s.m || 1) >= 12) { g.strokeStyle = '#ffd36b'; g.lineWidth = 5; g.beginPath(); g.arc(sx, sy, 48, 0, 6.283); g.stroke(); }
+  if ((s.m || 1) >= 12) corona(g, sx, sy, 20, 0.3, 1);
   if (s.nc) {   // nome celeste e storia sotto la stella
     g.textAlign = 'center'; g.font = "italic bold 34px Georgia, serif"; g.fillStyle = '#f5d27a'; g.shadowColor = '#FFB21E'; g.shadowBlur = 14; adatta(g, '✦ ' + s.nc + ' ✦', sx, 900, 720); g.shadowBlur = 0;
     g.font = "italic 21px Georgia, serif"; g.fillStyle = '#d9cdb0'; const parole = storiaDi(s).split(' '), righeS = []; let r = '';
