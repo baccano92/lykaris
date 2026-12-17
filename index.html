@@ -804,6 +804,11 @@ function condividi() { const s = stelle[scelta]; if (!s) return; const u = locat
 
 // ---------- CERTIFICATO (immagine 1800x1200 da scaricare) ----------
 // 📱 IMMAGINE VERTICALE PER LE STORIE (Instagram, TikTok, WhatsApp…): 1080×1920, da telefono si condivide direttamente
+// la storia va sempre INTERA: se è lunga il testo si rimpicciolisce un po' finché ci sta nello spazio
+function testoInRiquadro(g, testo, x, y0, larg, alt, px0, pxMin, fam) {
+  for (let px = px0; px >= pxMin; px--) { g.font = `italic ${px}px ${fam}`; const lh = Math.round(px * 1.38), rr = []; let r = '';
+    for (const p of testo.split(' ')) { if (g.measureText(r + ' ' + p).width > larg && r) { rr.push(r); r = p; } else r = r ? r + ' ' + p : p; } if (r) rr.push(r);
+    if (rr.length * lh <= alt || px === pxMin) { rr.forEach((x2, k) => g.fillText(x2, x, y0 + k * lh)); return; } } }
 async function storia() {
   const s = stelle[scelta]; if (!s) return;
   try { await Promise.all([document.fonts.load("60px Bernoru"), document.fonts.load("bold 30px 'Space Mono'"), document.fonts.load("30px 'Space Mono'")]); } catch {}
@@ -845,9 +850,7 @@ async function storia() {
   const tipo = s.mc ? '✦ MECENATE' : s.pu ? '💚 PUNTI CANALE' : (TIERS[s.t] || TIERS.t1).nome.toUpperCase() + ((s.m || 1) > 1 ? ` · ${s.m} MESI` : '') + (s.ra ? ' · ✦ MECENATE' : '');
   const dove = c ? (c.ch ? 'COSTELLAZIONE ' + c.n.toUpperCase() : 'COSTELLAZIONE IN FORMAZIONE') : 'STELLA LIBERA';
   g.font = "bold 30px 'Space Mono'"; g.fillStyle = col; adatta(g, tipo, w / 2, 1420, w - 180); g.fillStyle = '#fff6d6'; adatta(g, dove, w / 2, 1468, w - 180);
-  if (s.ns || s.de) { g.font = "italic 30px Georgia, serif"; g.fillStyle = '#d9cdb0'; const testo = s.de ? '«' + s.de + '»' : storiaDi(s), parole = testo.split(' '), rr = []; let r = '';
-    for (const p of parole) { if (g.measureText(r + ' ' + p).width > w - 220 && r) { rr.push(r); r = p; } else r = r ? r + ' ' + p : p; } if (r) rr.push(r);
-    const max = 4; rr.slice(0, max).forEach((x, k) => g.fillText(k === max - 1 && rr.length > max ? x.replace(/\s*\S+$/, '') + '…' : x, w / 2, 1545 + k * 42)); }
+  if (s.ns || s.de) { g.fillStyle = '#d9cdb0'; testoInRiquadro(g, s.de ? '«' + s.de + '»' : storiaDi(s), w / 2, 1535, w - 190, 180, 30, 19, 'Georgia, serif'); }
   // in fondo: dove trovarla
   g.strokeStyle = oro; g.lineWidth = 2; g.beginPath(); g.moveTo(w / 2 - 200, 1730); g.lineTo(w / 2 + 200, 1730); g.stroke();
   g.font = "bold 30px 'Space Mono'"; g.fillStyle = '#E7A622'; g.fillText('twitch.tv/baccano92', w / 2, 1785);
@@ -895,10 +898,8 @@ async function certificato() {
   if (s.r && D.op.rare) { g.strokeStyle = '#ffffff'; g.lineWidth = 3; g.beginPath(); g.ellipse(sx, sy, 90, 34, -0.35, 0, 6.283); g.stroke(); for (let k = 0; k < 3; k++) stellina4(g, sx + Math.cos(k * 2.1) * 90, sy + Math.sin(k * 2.1) * 34, 7, '#fff'); }
   if ((s.m || 1) >= 12) corona(g, sx, sy, 20, 0.3, 1);
   if (s.nc) {   // nome celeste e storia sotto la stella
-    g.textAlign = 'center'; g.font = "italic bold 34px Georgia, serif"; g.fillStyle = '#f5d27a'; g.shadowColor = '#FFB21E'; g.shadowBlur = 14; adatta(g, '✦ ' + s.nc + ' ✦', sx, 900, 720); g.shadowBlur = 0;
-    g.font = "italic 21px Georgia, serif"; g.fillStyle = '#d9cdb0'; const parole = storiaDi(s).split(' '), righeS = []; let r = '';
-    for (const p of parole) { if (g.measureText(r + ' ' + p).width > 700 && r) { righeS.push(r); r = p; } else r = r ? r + ' ' + p : p; } if (r) righeS.push(r);
-    righeS.slice(0, 4).forEach((t, k) => g.fillText(t, sx, 944 + k * 28)); }
+    g.textAlign = 'center'; g.font = "italic bold 34px Georgia, serif"; g.fillStyle = '#f5d27a'; g.shadowColor = '#FFB21E'; g.shadowBlur = 14; adatta(g, '✦ ' + s.nc + ' ✦', sx, 872, 760); g.shadowBlur = 0;
+    g.fillStyle = '#d9cdb0'; testoInRiquadro(g, storiaDi(s), sx, 912, 760, 140, 22, 16, 'Georgia, serif'); }
   // testo a destra
   const tx = 1220; g.textAlign = 'center';
   g.fillStyle = '#cfc8b8'; g.font = "26px 'Space Mono'"; g.fillText(s.r && D.op.rare ? '✦ Questa STELLA RARA appartiene a ✦' : 'Questa stella appartiene a', tx, 380);
