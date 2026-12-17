@@ -455,7 +455,9 @@ const fine = e => { tocchi.delete(e.pointerId); if (!tocchi.size) cv.classList.r
 cv.addEventListener('pointerup', fine); cv.addEventListener('pointercancel', fine);
 cv.addEventListener('wheel', e => { e.preventDefault(); camTo = null; zoomA(e.clientX, e.clientY, Math.exp(-e.deltaY * 0.0015)); }, { passive: false });
 function zoomA(x, y, f) { const prima = dalloSchermo(x, y); cam.s = Math.max(0.15, Math.min(8, cam.s * f)); const dopo = dalloSchermo(x, y); cam.x += prima.x - dopo.x; cam.y += prima.y - dopo.y; }
-function clicca(x, y) { if (prendiDesiderio(x, y)) return; let best = -1, bd = 26; stelle.forEach((s, i) => { if (!s) return; const p = schermo(mondo(s)), d = Math.hypot(p.x - x, p.y - y); if (d < bd) { bd = d; best = i; } }); if (best >= 0) scegli(best, false); }
+// la stella dei desideri si prende ovunque passi, anche sopra pannelli e scritte
+addEventListener('pointerdown', e => { if (prendiDesiderio(e.clientX, e.clientY)) { e.preventDefault(); e.stopPropagation(); } }, true);
+function clicca(x, y) { let best = -1, bd = 26; stelle.forEach((s, i) => { if (!s) return; const p = schermo(mondo(s)), d = Math.hypot(p.x - x, p.y - y); if (d < bd) { bd = d; best = i; } }); if (best >= 0) scegli(best, true); }   // cliccando una stella la porta al centro (o centra la sua costellazione)
 
 // ---------- ricerca ----------
 const norm = t => String(t || '').toLowerCase().replace(/^@/, '').trim();
@@ -489,14 +491,11 @@ function fattiCost(c) {   // fatti veri della costellazione: quante stelle, chi 
 // quando apri una stella: si vede bene solo lei e la sua costellazione, il resto si affievolisce
 const fuoriFuoco = (s, i) => { if (scelta < 0 || !stelle[scelta]) return false; const t = stelle[scelta]; return t.c !== null && t.c !== undefined ? s.c !== t.c : i !== scelta; };
 // 👑 CORONA D'ORO (un anno di sub): un anello fatto di raggetti d'oro corti che girano piano e luccicano
-function corona(c, x, y, r, t, a0) {
-  const R1 = r * 2.1, R2 = r * 2.9, n = 24;
-  const g = c.createRadialGradient(x, y, R1 * 0.8, x, y, R2 * 1.25); g.addColorStop(0, 'rgba(255,211,107,0)'); g.addColorStop(0.5, 'rgba(255,211,107,0.14)'); g.addColorStop(1, 'rgba(255,211,107,0)');
-  c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = a0; c.fillStyle = g; c.beginPath(); c.arc(x, y, R2 * 1.25, 0, 6.283); c.fill();
-  c.lineCap = 'round';
-  for (let k = 0; k < n; k++) { const a = t + k * 6.2832 / n, lungo = k % 2 === 0, luce = 0.55 + 0.45 * Math.sin(t * 7 + k * 1.3), ri = lungo ? R1 : R1 + (R2 - R1) * 0.3;
-    c.globalAlpha = a0 * luce * (lungo ? 0.95 : 0.6); c.strokeStyle = lungo ? '#ffe39a' : '#ffc94a'; c.lineWidth = Math.max(0.6, r * (lungo ? 0.14 : 0.1));
-    c.beginPath(); c.moveTo(x + Math.cos(a) * ri, y + Math.sin(a) * ri); c.lineTo(x + Math.cos(a) * R2, y + Math.sin(a) * R2); c.stroke(); }
+function corona(c, x, y, r, t, a0) {   // sobria: 12 raggetti sottili e corti, girano piano
+  const R1 = r * 2.2, R2 = r * 2.75, n = 12;
+  c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round'; c.strokeStyle = '#ffd98a'; c.lineWidth = Math.max(0.5, r * 0.08);
+  for (let k = 0; k < n; k++) { const a = t * 0.5 + k * 6.2832 / n; c.globalAlpha = a0 * (0.4 + 0.2 * Math.sin(t * 3 + k * 1.7));
+    c.beginPath(); c.moveTo(x + Math.cos(a) * R1, y + Math.sin(a) * R1); c.lineTo(x + Math.cos(a) * R2, y + Math.sin(a) * R2); c.stroke(); }
   c.restore(); c.globalAlpha = 1;
 }
 // 🌠 STELLA DEI DESIDERI: ogni 30-70 secondi ne passa una lenta, dorata e più grande delle altre (ci mette 5 secondi).
@@ -508,8 +507,8 @@ const FRASI_DES = ['Lykar ha sentito il tuo desiderio. Ora tienilo stretto, e no
   'Il desiderio è espresso. Adesso tocca a te fare il primo passo.', 'Non tutti la vedono passare. Tu l\'hai presa: oggi è una buona notte.',
   'Lykar ne lascia cadere una ogni tanto, solo per vedere chi è sveglio.', 'Quello che hai chiesto lo sa solo il cielo. E il cielo, si sa, mantiene i segreti.'];
 function disegnaDesiderio(now) {
-  if (!des && now > prossimoDes && !nascita) { const sx = Math.random() < 0.5, x0 = sx ? -40 : W + 40, y0 = 80 + Math.random() * H * 0.35, a = (sx ? 0.18 : Math.PI - 0.18) + (Math.random() - 0.5) * 0.25;
-    des = { x0, y0, dx: Math.cos(a), dy: Math.sin(a), vel: (W + 200) / 5200, t0: now }; }
+  if (!des && now > prossimoDes && !nascita) { const sx = Math.random() < 0.5, x0 = sx ? -40 : W + 40, y0 = H * (0.38 + Math.random() * 0.22), a = (sx ? 0.08 : Math.PI - 0.08) + (Math.random() - 0.5) * 0.12;   // passa nella parte libera dello schermo
+    des = { x0, y0, dx: Math.cos(a), dy: Math.sin(a), vel: (W + 200) / 7000, t0: now }; }
   if (des) {
     const t = now - des.t0, hx = des.x0 + des.dx * t * des.vel, hy = des.y0 + des.dy * t * des.vel; des.hx = hx; des.hy = hy;
     if (hx < -80 || hx > W + 80 || hy > H + 80) { des = null; prossimoDes = now + 30000 + Math.random() * 40000; }
@@ -522,7 +521,8 @@ function disegnaDesiderio(now) {
     ctx.restore(); ctx.globalAlpha = 1; } }
 }
 function prendiDesiderio(x, y) {
-  if (!des || des.hx == null || Math.hypot(des.hx - x, des.hy - y) > 55) return false;   // bersaglio largo: anche col dito si prende
+  if (!des || des.hx == null) return false;   // bersaglio largo: la testa e il primo pezzo di scia, anche col dito
+  const u = Math.max(0, Math.min(90, (des.hx - x) * des.dx + (des.hy - y) * des.dy)), px = des.hx - des.dx * u, py = des.hy - des.dy * u; if (Math.hypot(px - x, py - y) > 60) return false;
   scoppio = { x: des.hx, y: des.hy, t0: performance.now(), p: Array.from({ length: 36 }, () => { const a = Math.random() * 6.283, v = 0.4 + Math.random(); return { vx: Math.cos(a) * v, vy: Math.sin(a) * v, c: Math.random() < 0.5 ? '#ffe39a' : '#fff' }; }) };
   des = null; prossimoDes = performance.now() + 40000 + Math.random() * 40000;
   let n = 1; try { n = (parseInt(localStorage.getItem('lykarisDesideri')) || 0) + 1; localStorage.setItem('lykarisDesideri', n); } catch {}
@@ -539,7 +539,14 @@ function lineeBelle(c, ci) {
   if (m.length < 2) { LINEE.set(kk, []); return []; }
   const P = m.map(j => mondo(stelle[j])), d = (a, b) => Math.hypot(P[a].x - P[b].x, P[a].y - P[b].y), dentro = [0], fuori = new Set(m.map((_, k) => k).slice(1)), lati = [];
   while (fuori.size) { let best = null; for (const a of dentro) for (const b of fuori) { const x = d(a, b); if (!best || x < best[2]) best = [a, b, x]; } lati.push(best); dentro.push(best[1]); fuori.delete(best[1]); }
-  if (m.length >= 5) {   // anello: unisce due stelle "di punta" vicine, solo se non incrocia nessuna linea
+  const tipo = hashNome('linee' + c.n) % 10;   // ogni costellazione è diversa: 5 su 10 restano semplici, 3 hanno un "rampino" (un piccolo triangolo), 2 si chiudono ad anello
+  const incr = (a, b) => lati.some(([p, q]) => { if ([p, q].includes(a) || [p, q].includes(b)) return false; const o = (u, v, w) => Math.sign((P[v].x - P[u].x) * (P[w].y - P[u].y) - (P[v].y - P[u].y) * (P[w].x - P[u].x)); return o(a, b, p) !== o(a, b, q) && o(p, q, a) !== o(p, q, b); });
+  if (tipo >= 5 && tipo <= 7 && m.length >= 4) {   // rampino: unisce due stelle a due passi di distanza, se sono vicine e la linea non incrocia niente
+    const media = lati.reduce((a, l) => a + l[2], 0) / lati.length, vicini = k => lati.filter(l => l[0] === k || l[1] === k).map(l => l[0] === k ? l[1] : l[0]); let best = null;
+    for (let a = 0; a < m.length; a++) for (const v of vicini(a)) for (const b of vicini(v)) if (b > a && !vicini(a).includes(b)) { const x = d(a, b); if (x < media * 1.3 && !incr(a, b) && (!best || x < best[2])) best = [a, b, x]; }
+    if (best) lati.push(best);
+  }
+  if (tipo >= 8 && m.length >= 5) {   // anello: unisce due stelle "di punta" vicine, solo se non incrocia nessuna linea
     const grado = m.map((_, k) => lati.filter(l => l[0] === k || l[1] === k).length), media = lati.reduce((a, l) => a + l[2], 0) / lati.length, punte = grado.map((g, k) => g === 1 ? k : -1).filter(k => k >= 0);
     const incrocia = (a, b) => lati.some(([p, q]) => { if ([p, q].includes(a) || [p, q].includes(b)) return false; const o = (u, v, w) => Math.sign((P[v].x - P[u].x) * (P[w].y - P[u].y) - (P[v].y - P[u].y) * (P[w].x - P[u].x)); return o(a, b, p) !== o(a, b, q) && o(p, q, a) !== o(p, q, b); });
     let anello = null; for (let i = 0; i < punte.length; i++) for (let j = i + 1; j < punte.length; j++) { const x = d(punte[i], punte[j]); if (x < media * 1.5 && !incrocia(punte[i], punte[j]) && (!anello || x < anello[2])) anello = [punte[i], punte[j], x]; }
@@ -568,10 +575,10 @@ function scegli(i, vola) {
   if (s.de) $('sRighe').insertAdjacentHTML('afterbegin', `<div class="dedica">✍️ «${esc(s.de)}»</div>`);
   $('scheda').style.display = 'block'; if (innerWidth < 760) { document.body.classList.add('conScheda'); $('scheda').classList.add('ridotta'); $('sAllarga').textContent = '▲'; $('scheda').scrollTop = 0; }
   if (vola && c && c.m.length > 1) { zoomSu(c.m.map(j => stelle[j]).filter(Boolean).map(mondo), 0.6); }
-  else if (vola) { const p = mondo(s), sc = Math.max(cam.s, 2.2);
-    let ys = H / 2;   // dove deve finire la stella sullo schermo: in mezzo allo spazio libero
-    if (W < 760) { const top = document.querySelector('header').getBoundingClientRect().bottom, bot = $('scheda').getBoundingClientRect().top; ys = (top + bot) / 2; apriFiltro(false); $('suggerimenti').style.display = 'none'; document.activeElement && document.activeElement.blur && document.activeElement.blur(); }
-    camTo = { x: p.x, y: p.y - (ys - H / 2) / sc, s: sc }; }
+  else if (vola) { const p = mondo(s), sc = Math.max(cam.s, 2.2), A = areaLibera();
+    let ys = (A.t + A.b) / 2, xs = (A.l + A.r) / 2;   // dove deve finire la stella sullo schermo: in mezzo allo spazio libero
+    if (W < 760) { apriFiltro(false); $('suggerimenti').style.display = 'none'; document.activeElement && document.activeElement.blur && document.activeElement.blur(); }
+    camTo = { x: p.x - (xs - W / 2) / sc, y: p.y - (ys - H / 2) / sc, s: sc }; }
   history.replaceState(null, '', '#' + encodeURIComponent(s.n));
 }
 // ---------- "non voglio comparire sul sito": spiega, chiede conferma due volte, poi dice cosa scrivere in chat ----------
@@ -716,10 +723,15 @@ function sottoTestata() { const b = document.querySelector('header').getBounding
 legenda(); sottoTestata(); addEventListener('resize', sottoTestata); setTimeout(sottoTestata, 500);
 $('q').addEventListener('focus', () => { if (innerWidth < 760) apriFiltro(false); });
 let fuocoZ = -1;   // galassia scelta dal filtro
+// lo spazio dello schermo che resta libero (senza testata e senza scheda aperta): lì si centra quello che hai scelto
+function areaLibera() {
+  const aperta = $('scheda').style.display === 'block', t = document.querySelector('header').getBoundingClientRect().bottom;
+  if (W < 760) return { l: 0, r: W, t, b: aperta ? H - 112 - 20 : H };
+  return { l: 0, r: aperta ? $('scheda').getBoundingClientRect().left - 10 : W, t, b: H };
+}
 function zoomSu(pts, f) { if (!pts.length) return; const mx = Math.min(...pts.map(p => p.x)), Mx = Math.max(...pts.map(p => p.x)), my = Math.min(...pts.map(p => p.y)), My = Math.max(...pts.map(p => p.y));
-  let alto = 0, basso = H;   // da telefono con la scheda aperta: inquadra nello spazio libero tra la testata e la scheda
-  if (W < 760 && $('scheda').style.display === 'block') { alto = document.querySelector('header').getBoundingClientRect().bottom; basso = H - 112 - 20; }
-  const libero = basso - alto, s = Math.min(W * f / Math.max(60, Mx - mx), libero * 0.7 / Math.max(60, My - my), 4); camTo = { x: (mx + Mx) / 2, y: (my + My) / 2 + 10 - ((alto + basso) / 2 - H / 2) / s, s }; }
+  const A = areaLibera(), lw = A.r - A.l, lh = A.b - A.t, s = Math.min(lw * (W < 760 ? 0.8 : f * W / lw * lw / W) / Math.max(60, Mx - mx), lh * 0.7 / Math.max(60, My - my), 4);
+  camTo = { x: (mx + Mx) / 2 - ((A.l + A.r) / 2 - W / 2) / s, y: (my + My) / 2 + 10 - ((A.t + A.b) / 2 - H / 2) / s, s }; }
 function vaiGalassia(z) { fuoco = -1; fuocoZ = z; $('tutte').style.display = 'block'; $('tutteNome').textContent = 'Galassia di ' + nomeGal(z);
   zoomSu(stelle.filter(s => s && s.z === z).map(mondo), 0.55); if (W < 760) apriFiltro(false); listaCostellazioni(); }
 function vaiCostellazione(ci) {
