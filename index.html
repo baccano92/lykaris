@@ -63,6 +63,7 @@ button:hover { filter: brightness(1.1); }
 #legendaBox:not(.aperta) { width: max-content; max-width: calc(100vw - 36px); }
 #legendaBox .riga1 { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-size: 11px; color: #bdb7a8; }
 #legendaBox .riga1 i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
+#legendaBox .lc { display: flex; align-items: center; gap: 8px; margin: 4px 0 4px 4px; } #legendaBox .lc:last-of-type { margin-bottom: 8px; } #legendaBox .lc i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: 0 0 10px; }
 #legendaBox .tiers { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 4px 0 8px; }
 #legendaBox .tiers > div { display: flex; align-items: center; gap: 8px; padding: 7px 9px; border-radius: 9px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); }
 #legendaBox .tiers i { width: 14px; height: 14px; border-radius: 50%; flex: 0 0 14px; box-shadow: 0 0 10px currentColor; }
@@ -72,6 +73,8 @@ button:hover { filter: brightness(1.1); }
 #legendaBox .pill.arc { --c: #ffd36b; color: #fff; border-color: rgba(255,255,255,0.35); background: linear-gradient(90deg, rgba(255,90,90,0.18), rgba(255,220,90,0.18), rgba(90,255,140,0.18), rgba(90,200,255,0.18), rgba(180,100,255,0.18)); }
 #legendaBox .pill.arc i { background: conic-gradient(#f66, #fd6, #6f8, #6df, #b6f, #f66); box-shadow: 0 0 8px #fff8; }
 #legendaBox .pill .raggio { margin: 0; font-size: 13px; }
+#musVol { position: fixed; z-index: 8; display: none; align-items: center; gap: 8px; padding: 8px 10px; background: rgba(10,10,18,0.95); border: 1px solid var(--bordo); border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.6); }
+#musVol input { width: 120px; accent-color: #e7a622; } #musVol button { background: none; border: 1px solid var(--bordo); color: var(--oro); border-radius: 50%; width: 26px; height: 26px; padding: 0; cursor: pointer; font-size: 12px; }
 #fintoBanner { white-space: nowrap; position: fixed; left: 50%; transform: translateX(-50%); bottom: 78px; z-index: 5; background: rgba(120,20,20,0.85); border: 1px solid #ff6060; color: #fff; font-size: 12px; font-weight: 700; letter-spacing: 1px; padding: 6px 14px; border-radius: 999px; display: none; }
 #legendaBox .raggio { color: #ff8be0; font-style: normal; text-shadow: 0 0 6px #ff6bd5; margin-right: 3px; font-size: 13px; }
 #legendaBox .apri { background: rgba(231,166,34,0.14); border: 1px solid var(--bordo); border-radius: 8px; color: var(--oro); font: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer; padding: 4px 9px; white-space: nowrap; }
@@ -148,7 +151,7 @@ button:hover { filter: brightness(1.1); }
     <div class="sez" data-s="class"><h3>🏆 CLASSIFICHE <span class="fr">▸</span></h3><div class="cont"><div class="schede"><button id="tabMesi" class="on" onclick="classifica('mesi')">🐺 Più fedeli</button><button id="tabDon" onclick="classifica('don')">🎁 Più generosi</button><button id="tabBits" onclick="classifica('bits')">💎 Bits</button></div><div id="listaClass"></div><div class="nota" id="notaClass"></div></div></div>
     <div class="sez" data-s="des"><h3>🌠 DESIDERI DEL BRANCO <span class="fr">▸</span></h3><div class="cont"><div id="listaDes"></div></div></div>
   </div></div>
-<div id="fintoBanner">🧪 ANTEPRIMA · STELLE FINTE</div><div id="legSfondo" onclick="apriLegenda(false)"></div><div id="legendaBox"></div>
+<div id="musVol"><span id="musIco">🔉</span><input type="range" id="musSl" min="0" max="100" oninput="volume(+this.value)"><button onclick="musica()" title="Spegni la musica">✕</button></div><div id="fintoBanner">🧪 ANTEPRIMA · STELLE FINTE</div><div id="legSfondo" onclick="apriLegenda(false)"></div><div id="legendaBox"></div>
 <div id="scheda"><button class="chiudi" onclick="chiudiScheda()">✕</button><div class="sotto" id="sCosa">LA STELLA DI</div><div class="nome" id="sNome"></div><div id="sRighe"></div>
   <div class="bottoni"><button onclick="certificato()">⬇ SCARICA IL CERTIFICATO</button><button class="vuoto" onclick="condividi()">🔗 Condividi</button></div><button class="nascLink" onclick="nascondimi(1)">🙈 Non voglio comparire sul sito</button></div>
 <div id="nasc" onclick="if(event.target===this)nascondimi(0)"><div class="box" id="nascBox"></div></div>
@@ -240,11 +243,67 @@ function colore(s, i, t) {
   const b = (TIERS[s.t] || TIERS.t1).col; if (!D.op.sfumature) return b;
   if (!s.sf) s.sf = ((hashNome(s.n) >>> 11) % 2000) / 1000 - 1;   // stelle senza sfumatura salvata: la ricava dal nome
   // sfumatura ben visibile: tonalità ±30°, luminosità e saturazione proprie (dal nome), così non ce ne sono due uguali
-  const [h, sa, l] = hsl(b), q = ((hashNome(s.n) % 1000) / 1000) * 2 - 1;
+  const [h, sa, l] = hsl(b), q = ((hashNome(s.n) % 1000) / 1000) * 2 - 1, q2 = (((hashNome(s.n) >>> 10) % 1000) / 1000) * 2 - 1;
+  return daHsl((h + (s.sf * 0.6 + q2 * 0.4) * 34 + 360) % 360, Math.max(40, Math.min(100, sa - 10 + q * 35)), Math.max(42, Math.min(86, (l > 80 ? 70 : l) + q2 * 16)));
   return daHsl((h + s.sf * 30 + 360) % 360, Math.max(45, Math.min(100, sa + q * 20)), Math.max(45, Math.min(82, (l > 80 ? 74 : l) + q * 10)));
 }
-const zx = z => (zone.indexOf(z)) * (WW + SPAZIO);   // posizione orizzontale della zona
-const mondo = s => ({ x: zx(s.z) + s.x, y: s.y });
+const zx = z => (zone.indexOf(z)) * (WW + SPAZIO);   // posizione orizzontale della zona (vecchia, rettangolare)
+// 🌌 sul sito le galassie sono TONDE e a spirale (nell'overlay restano rettangolari): il rettangolo del cielo
+// viene "piegato" in un disco ovale, girato a spirale e un po' inclinato, diverso per ogni galassia
+const GRX = 460, GRY = 330, GGAP = 240;
+const gVert = () => innerWidth < 760;   // da telefono le galassie vanno una sotto l'altra
+const gCentro = z => gVert() ? { x: GRX, y: zone.indexOf(z) * (2 * GRY + GGAP) + GRY } : { x: zone.indexOf(z) * (2 * GRX + GGAP) + GRX, y: 500 };
+const gIncl = z => ((hashNome('g' + z) % 1000) / 1000 - 0.5) * 0.7, gVerso = z => hashNome('v' + z) & 1 ? 1 : -1;
+function forma(z, x, y) {
+  const u = Math.max(-1, Math.min(1, x / WW * 2 - 1)), v = Math.max(-1, Math.min(1, y / WH * 2 - 1));
+  const dx = u * Math.sqrt(Math.max(0, 1 - v * v / 2)), dy = v * Math.sqrt(Math.max(0, 1 - u * u / 2)), r = Math.hypot(dx, dy), th = Math.atan2(dy, dx) + r * 1.1 * gVerso(z);
+  return ellisse(z, r, th);
+}
+function ellisse(z, r, th) { const c = gCentro(z), a = gIncl(z), X = Math.cos(th) * r * GRX, Y = Math.sin(th) * r * GRY; return { x: c.x + X * Math.cos(a) - Y * Math.sin(a), y: c.y + X * Math.sin(a) + Y * Math.cos(a) }; }
+const mondo = s => forma(s.z, s.x, s.y);
+// 🌌 GALASSIA IN ALTA QUALITÀ: nucleo caldo, disco, due bracci a spirale fatti di migliaia di soffi di luce,
+// polvere scura tra i bracci e qualche nebulosa rosa. Colori e forma propri per ogni galassia. Si disegna una volta sola.
+const IMG_GAL = {};
+function sprite(col, n) { const c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'), gr = g.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2);
+  gr.addColorStop(0, col); gr.addColorStop(0.4, hexA(col, 0.35)); gr.addColorStop(1, hexA(col, 0)); g.fillStyle = gr; g.fillRect(0, 0, n, n); return c; }
+function immagineGal(z) {
+  const kk = z + (gVert() ? 'v' : 'o'); if (IMG_GAL[kk]) return IMG_GAL[kk];
+  const S = 1100, mondoL = GRX * 2.3, sc = S / mondoL, c0 = gCentro(z), cv = document.createElement('canvas'); cv.width = cv.height = S; const g = cv.getContext('2d');
+  const h = hashNome('gal' + z), dir = gVerso(z), hueA = 205 + h % 70, hueC = 28 + (h >>> 7) % 25; let q = h || 7;
+  const rnd = () => { q ^= q << 13; q >>>= 0; q ^= q >>> 17; q ^= q << 5; q >>>= 0; return q / 4294967296; };
+  const loc = p => ({ x: (p.x - c0.x) * sc + S / 2, y: (p.y - c0.y) * sc + S / 2 });
+  const pt = (r, th) => loc(ellisse(z, r, th));
+  g.globalCompositeOperation = 'lighter';
+  // disco diffuso
+  g.save(); g.translate(S / 2, S / 2); g.rotate(gIncl(z)); g.scale(1, GRY / GRX);
+  let gr = g.createRadialGradient(0, 0, 0, 0, 0, GRX * sc); gr.addColorStop(0, `hsla(${hueC},90%,85%,0.55)`); gr.addColorStop(0.12, `hsla(${hueC},80%,70%,0.25)`); gr.addColorStop(0.45, `hsla(${hueA},60%,60%,0.08)`); gr.addColorStop(1, `hsla(${hueA},60%,50%,0)`);
+  g.fillStyle = gr; g.beginPath(); g.arc(0, 0, GRX * sc, 0, 6.283); g.fill(); g.restore();
+  // bracci a spirale: tanti soffi di luce
+  const SP = [sprite(`hsl(${hueA},80%,75%)`, 32), sprite(`hsl(${hueA + 30},70%,80%)`, 32), sprite(`hsl(${hueC},90%,80%)`, 32), sprite('#ffffff', 16)];
+  for (let k = 0; k < 7000; k++) { const br = k % 2, t = Math.pow(rnd(), 0.8), sp = (rnd() + rnd() + rnd() - 1.5) * 0.32 * (1.1 - t * 0.6), r = 0.06 + t * 0.98, th = br * Math.PI + dir * t * 3.6 + sp, p = pt(r, th);
+    const im = t < 0.18 ? SP[2] : rnd() < 0.5 ? SP[0] : SP[1], d = (4 + rnd() * 14) * (1.2 - t * 0.5); g.globalAlpha = 0.05 + (1 - t) * 0.07; g.drawImage(im, p.x - d / 2, p.y - d / 2, d, d); }
+  // stelline nitide del disco
+  for (let k = 0; k < 2200; k++) { const br = k % 2, t = rnd(), sp = (rnd() - 0.5) * 0.9 * (1.2 - t), p = pt(0.04 + t * 1.0, br * Math.PI + dir * t * 3.6 + sp), d = 1.2 + rnd() * 2.2; g.globalAlpha = 0.25 + rnd() * 0.5; g.drawImage(SP[3], p.x - d / 2, p.y - d / 2, d, d); }
+  // nebulose rosa lungo i bracci
+  const ROSA = sprite('hsl(330,90%,70%)', 32);
+  for (let k = 0; k < 26; k++) { const br = k % 2, t = 0.3 + rnd() * 0.6, p = pt(0.06 + t * 0.95, br * Math.PI + dir * t * 3.6 + (rnd() - 0.5) * 0.2), d = 10 + rnd() * 18; g.globalAlpha = 0.35; g.drawImage(ROSA, p.x - d / 2, p.y - d / 2, d, d); }
+  // polvere scura tra i bracci (corsie di polvere)
+  g.globalCompositeOperation = 'destination-out'; const SC = sprite('#000000', 32);
+  for (let k = 0; k < 1600; k++) { const br = k % 2, t = 0.12 + rnd() * 0.8, p = pt(0.06 + t * 0.95, br * Math.PI + dir * t * 3.6 - dir * 0.28 + (rnd() - 0.5) * 0.12), d = 5 + rnd() * 9; g.globalAlpha = 0.12; g.drawImage(SC, p.x - d / 2, p.y - d / 2, d, d); }
+  // nucleo brillante
+  g.globalCompositeOperation = 'lighter'; gr = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S * 0.07); gr.addColorStop(0, 'rgba(255,248,230,0.9)'); gr.addColorStop(0.4, `hsla(${hueC},90%,75%,0.35)`); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  g.globalAlpha = 1; g.fillStyle = gr; g.beginPath(); g.arc(S / 2, S / 2, S * 0.07, 0, 6.283); g.fill();
+  return IMG_GAL[kk] = { cv, mondo: mondoL };
+}
+
+const POLVERE = {};   // bracci a spirale di polvere luminosa, fatti una volta per galassia
+function polvere(z) {
+  const kk = z + (gVert() ? 'v' : 'o'); if (POLVERE[kk]) return POLVERE[kk]; const l = [], h = hashNome('p' + z), hue = 200 + (h % 90), dir = gVerso(z); let q = h;
+  const rnd = () => { q = Math.imul(q ^ (q >>> 15), 2246822507) >>> 0; q = Math.imul(q ^ (q >>> 13), 3266489909) >>> 0; return ((q ^= q >>> 16) >>> 0) / 4294967296; };
+  for (let k = 0; k < 1100; k++) { const braccio = k % 2, t = Math.pow(rnd(), 0.7), sp = (rnd() - 0.5) * 0.4 * (1 - t * 0.5), r = 0.08 + t * 0.95, th = braccio * Math.PI + dir * t * 3.4 + sp;
+    const p = ellisse(z, r, th); l.push({ x: p.x, y: p.y, a: (1 - t) * 0.5 + 0.12, s: rnd() < 0.2 ? 1.8 : 1.1, c: `hsl(${hue + rnd() * 40},70%,${70 + rnd() * 20}%)` }); }
+  return POLVERE[kk] = l;
+}
 const schermo = p => ({ x: (p.x - cam.x) * cam.s + W / 2, y: (p.y - cam.y) * cam.s + H / 2 });
 const dalloSchermo = (x, y) => ({ x: (x - W / 2) / cam.s + cam.x, y: (y - H / 2) / cam.s + cam.y });
 
@@ -252,7 +311,7 @@ function ridimensiona() { dpr = Math.min(2, window.devicePixelRatio || 1); W = i
 addEventListener('resize', () => { ridimensiona(); });
 function inquadraTutto(subito) {
   const pts = stelle.filter(Boolean).map(mondo); let t;
-  if (!pts.length) { const larg = Math.max(1, zone.length) * (WW + SPAZIO) - SPAZIO; t = { x: larg / 2, y: WH / 2, s: Math.min(W / (larg + 160), (H - 150) / (WH + 120)) }; }
+  if (!pts.length) { const larg = Math.max(1, zone.length) * (2 * GRX + GGAP) - GGAP; t = { x: larg / 2, y: 500, s: Math.min(W / (larg + 160), (H - 150) / (2 * GRY + 120)) }; }
   else {
     const mx = Math.min(...pts.map(p => p.x)), Mx = Math.max(...pts.map(p => p.x)), my = Math.min(...pts.map(p => p.y)), My = Math.max(...pts.map(p => p.y));
     const alto = W < 760 ? 260 : 150, basso = W < 760 ? 40 : 60, lati = W < 760 ? 30 : 120;   // spazio per scritte e riquadri
@@ -267,11 +326,18 @@ function inquadraTutto(subito) {
 let fuoco = -1;   // costellazione scelta dal filtro (-1 = tutte)
 const VIVI = new Map();   // l'alone usa il colore più carico della stella, così la sfumatura si vede
 function vivo(col) { let v = VIVI.get(col); if (!v) { const [h, sa, l] = hsl(col); v = daHsl(h, Math.min(100, sa + 25), Math.min(l, 64)); VIVI.set(col, v); if (VIVI.size > 3000) VIVI.clear(); } return v; }
-function stella(x, y, r, col, spenta, T, dim) {
-  const alone = (T && T.alone) || 0.42, gr = r * 4 * (T && T.alone ? 1.25 : 1), cv2 = spenta ? col : vivo(col);
-  ctx.globalAlpha = (spenta ? 0.22 : 1) * (dim || 1);
-  const g = ctx.createRadialGradient(x, y, 0, x, y, gr); g.addColorStop(0, col); g.addColorStop(0.25, hexA(cv2, alone)); g.addColorStop(1, hexA(cv2, 0));
+function stella(x, y, r, col, spenta, T, dim, semi) {
+  const alone = (T && T.alone) || 0.42, gr = r * 4 * (T && T.alone ? 1.25 : 1), cv2 = spenta ? col : vivo(col), A = (spenta ? 0.22 : 1) * (dim || 1);
+  ctx.globalAlpha = A;
+  const g = ctx.createRadialGradient(x, y, 0, x, y, gr); g.addColorStop(0, col); g.addColorStop(0.18, hexA(cv2, alone)); g.addColorStop(0.5, hexA(cv2, alone * 0.25)); g.addColorStop(1, hexA(cv2, 0));
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, gr, 0, 6.283); ctx.fill();
+  if (!spenta && semi != null && r > 0.9) {   // ✧ punte di luce come le stelle vere nelle foto del telescopio: lunghezza, inclinazione e respiro diversi per ognuna
+    const L = Math.min(r * (5 + (semi % 97) / 97 * 5), 22 + (semi % 97) / 97 * 26) * (1 + 0.14 * Math.sin(now / (600 + semi % 500) + semi)), rot = ((semi >>> 8) % 100 / 100 - 0.5) * 0.5, w = Math.max(0.6, r * 0.16);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (let k = 0; k < 8; k++) { const a = rot + k * Math.PI / 4, lungo = k % 2 === 0, l = lungo ? L : L * 0.42, ex = x + Math.cos(a) * l, ey = y + Math.sin(a) * l, px = -Math.sin(a) * w, py = Math.cos(a) * w;
+      const sg = ctx.createLinearGradient(x, y, ex, ey); sg.addColorStop(0, 'rgba(255,255,255,0.9)'); sg.addColorStop(0.3, hexA(cv2, 0.55)); sg.addColorStop(1, hexA(cv2, 0));
+      ctx.globalAlpha = A * (lungo ? 0.85 : 0.4); ctx.fillStyle = sg; ctx.beginPath(); ctx.moveTo(x + px, y + py); ctx.lineTo(ex, ey); ctx.lineTo(x - px, y - py); ctx.closePath(); ctx.fill(); }
+    ctx.restore(); ctx.globalAlpha = A; }
   ctx.fillStyle = spenta ? '#888' : ((T && T.nucleo) || '#fff'); ctx.beginPath(); ctx.arc(x, y, r * 0.6, 0, 6.283); ctx.fill(); ctx.globalAlpha = 1;
 }
 // ✦ MECENATI: chi dona (sub regalate, PayPal, bits) ha la stella coi RAGGI, ognuno coi suoi (colore, numero, verso, ritmo)
@@ -322,10 +388,14 @@ function disegna(ts) {
   const k = cam.s;
   // zone: cornice leggera e numero
   // nome della galassia sopra ogni isola di stelle
-  zone.forEach(z => { const ys = stelle.filter(s => s && s.z === z).map(s => s.y); if (!ys.length) return;
-    const p = schermo({ x: zx(z) + WW / 2, y: Math.min(...ys) }), px = Math.round(Math.max(11, Math.min(26, 17 * k)));
+  zone.forEach(z => {   // 🌌 la galassia vera e propria (disegnata una volta in alta qualità), dietro alle stelle
+    const im = immagineGal(z), c = schermo(gCentro(z)), lato = im.mondo * k;
+    if (c.x + lato / 2 < 0 || c.x - lato / 2 > W || c.y + lato / 2 < 0 || c.y - lato / 2 > H) return;
+    ctx.globalAlpha = (fuoco >= 0 || (fuocoZ >= 0 && fuocoZ !== z) ? 0.35 : 1) * Math.max(0.2, Math.min(1, 1.45 - k * 0.3)); ctx.drawImage(im.cv, c.x - lato / 2, c.y - lato / 2, lato, lato); ctx.globalAlpha = 1; });
+  zone.forEach(z => { const ys = stelle.filter(s => s && s.z === z).map(s => mondo(s).y); if (!ys.length) return;
+    const p = schermo({ x: gCentro(z).x, y: Math.min(...ys) }), px = Math.round(Math.max(11, Math.min(26, 17 * k)));
     ctx.globalAlpha = fuoco >= 0 || (fuocoZ >= 0 && fuocoZ !== z) ? 0.35 : 0.95; ctx.textAlign = 'center'; let tg = 'GALASSIA DI ' + nomeGal(z).toUpperCase(), fpx = px; ctx.font = `${fpx}px Bernoru, 'Arial Black', sans-serif`;
-    const maxW = WW * k * 0.92, w0 = ctx.measureText(tg).width; if (w0 > maxW) { fpx = Math.max(8, Math.floor(px * maxW / w0)); if (fpx < 10) { tg = nomeGal(z).toUpperCase(); fpx = Math.max(9, Math.min(px, Math.floor(fpx * 1.6))); } ctx.font = `${fpx}px Bernoru, 'Arial Black', sans-serif`; }   // da lontano i titoli non si accavallano
+    const maxW = 2 * GRX * k * 0.92, w0 = ctx.measureText(tg).width; if (w0 > maxW) { fpx = Math.max(8, Math.floor(px * maxW / w0)); if (fpx < 10) { tg = nomeGal(z).toUpperCase(); fpx = Math.max(9, Math.min(px, Math.floor(fpx * 1.6))); } ctx.font = `${fpx}px Bernoru, 'Arial Black', sans-serif`; }   // da lontano i titoli non si accavallano
     ctx.shadowColor = '#FFB21E'; ctx.shadowBlur = 12; ctx.fillStyle = '#f5d27a'; ctx.fillText(tg, p.x, p.y - Math.max(30, 46 * k)); ctx.shadowBlur = 0; ctx.globalAlpha = 1; });
   // linee e nomi delle costellazioni
   cost.forEach((c, ci) => {
@@ -333,7 +403,7 @@ function disegna(ts) {
     for (const [a, b] of c.l) { const A = stelle[a], B = stelle[b]; if (!A || !B || !accesa(a) || !accesa(b)) continue; const pa = schermo(mondo(A)), pb = schermo(mondo(B));
       ctx.strokeStyle = chiusa ? (A.sp && B.sp ? 'rgba(245,210,122,0.18)' : 'rgba(245,210,122,0.55)') : 'rgba(200,220,255,0.28)'; ctx.lineWidth = Math.max(0.8, 1.4 * Math.min(2, k));
       ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y); ctx.stroke(); }
-    if (chiusa && c.m.length && c.m.every(accesa)) { const ys = Math.max(...c.m.filter(j => stelle[j]).map(j => stelle[j].y)) + 34, p = schermo({ x: zx(c.z) + c.x, y: ys });
+    if (chiusa && c.m.length && c.m.every(accesa)) { const mm = c.m.filter(j => stelle[j]).map(j => mondo(stelle[j])), ys = Math.max(...mm.map(q => q.y)) + 34, p = schermo({ x: mm.reduce((a, q) => a + q.x, 0) / mm.length, y: ys });
       ctx.font = `italic bold ${Math.round(Math.max(11, Math.min(30, 22 * k)))}px Georgia, serif`; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(245,210,122,0.9)'; ctx.fillText(c.n, p.x, p.y); }
     ctx.globalAlpha = 1;
   });
@@ -346,7 +416,7 @@ function disegna(ts) {
     const cresce = 1 + Math.min(Math.max((s.m || 1) - 1, 0), 24) / 24 * 0.7, r = T.r * r0 * cresce * (1 + 0.12 * Math.sin(now / 600 + i));
     const dim = (fuoco >= 0 && s.c !== fuoco) || (fuocoZ >= 0 && s.z !== fuocoZ) ? 0.18 : 1;
     const spS = nascita ? false : s.sp; if (s.ra && !spS) raggi(ctx, p.x, p.y, r, s, now, dim);
-    stella(p.x, p.y, r * (appena < 2 ? 1.8 - appena * 0.35 : 1), colore(s, i), spS, s.r && D.op.rare ? { alone: 0.6, nucleo: '#fff' } : s.ra && !spS ? { r: T.r, alone: 0.15, nucleo: '#fff' } : T, dim);
+    stella(p.x, p.y, r * (appena < 2 ? 1.8 - appena * 0.35 : 1), colore(s, i), spS, s.r && D.op.rare ? { alone: 0.6, nucleo: '#fff' } : s.ra && !spS ? { r: T.r, alone: 0.15, nucleo: '#fff' } : T, dim, s.ra && !spS ? null : hashNome(s.n));
     if (nascita && appena < 1) { ctx.globalAlpha = 0.8; ctx.strokeStyle = colore(s, i); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.x, p.y, r * 4, 0, 6.283); ctx.stroke(); ctx.globalAlpha = 1; }
     if ((s.m || 1) >= 12 && !s.sp) { ctx.globalAlpha = 0.7; ctx.strokeStyle = '#ffd36b'; ctx.lineWidth = Math.max(1, r * 0.22); ctx.beginPath(); ctx.arc(p.x, p.y, r * 1.9, 0, 6.283); ctx.stroke(); ctx.globalAlpha = 1; }
     const nomeSi = nascita ? nataDa < 2000 : fuoco >= 0 ? s.c === fuoco : fuocoZ >= 0 ? s.z === fuocoZ : k > 1.15;
@@ -436,10 +506,11 @@ function nascondimi(passo) {
 }
 // ---------- LEGENDA: sempre in basso a sinistra, si apre con le spiegazioni ----------
 // 🎵 MUSICA DI SOTTOFONDO: suonata dal browser (accordi lenti + qualche nota di campanella), niente file e niente diritti. Spenta di base.
-let AU = null;
+let AU = null, volMus = 0.5; try { const v = parseFloat(localStorage.getItem('lykarisVol')); if (v >= 0 && v <= 1) volMus = v; } catch {}
+function volume(v) { volMus = v / 100; try { localStorage.setItem('lykarisVol', volMus); } catch {} if (AU) AU.master.gain.setTargetAtTime(0.26 * volMus, AU.c.currentTime, 0.15); $('musIco').textContent = volMus === 0 ? '🔇' : volMus < 0.4 ? '🔈' : '🔉'; }
 function musica() {
-  if (AU) { AU.master.gain.setTargetAtTime(0, AU.c.currentTime, 0.6); const v = AU; setTimeout(() => v.c.close(), 2500); clearInterval(AU.t1); clearInterval(AU.t2); AU = null; $('musBtn').textContent = '🔇'; return; }
-  const c = new (window.AudioContext || window.webkitAudioContext)(), master = c.createGain(); master.gain.value = 0; master.connect(c.destination); master.gain.setTargetAtTime(0.13, c.currentTime, 1.5);
+  if (AU) { AU.master.gain.setTargetAtTime(0, AU.c.currentTime, 0.6); const v = AU; setTimeout(() => v.c.close(), 2500); clearInterval(AU.t1); clearInterval(AU.t2); AU = null; $('musBtn').textContent = '🔇'; $('musVol').style.display = 'none'; return; }
+  const c = new (window.AudioContext || window.webkitAudioContext)(), master = c.createGain(); master.gain.value = 0; master.connect(c.destination); master.gain.setTargetAtTime(0.26 * volMus, c.currentTime, 1.5);
   const eco = c.createDelay(); eco.delayTime.value = 0.45; const fb = c.createGain(); fb.gain.value = 0.35; eco.connect(fb); fb.connect(eco); eco.connect(master);
   const filtro = c.createBiquadFilter(); filtro.type = 'lowpass'; filtro.frequency.value = 900; filtro.connect(master);
   const ACC = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]], hz = m => 440 * Math.pow(2, (m - 69) / 12), PENTA = [69, 72, 74, 76, 79, 81, 84];
@@ -449,6 +520,7 @@ function musica() {
   const campanella = () => { if (Math.random() < 0.35) return; const t = c.currentTime + Math.random(), o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.value = hz(PENTA[Math.floor(Math.random() * PENTA.length)]);
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.05, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 3.5); o.connect(g); g.connect(master); g.connect(eco); o.start(t); o.stop(t + 3.6); };
   accordo(); AU = { c, master, t1: setInterval(accordo, 9000), t2: setInterval(campanella, 2200) }; $('musBtn').textContent = '🔊';
+  const r = $('musBtn').getBoundingClientRect(), mv = $('musVol'); mv.style.display = 'flex'; mv.style.top = (r.bottom + 8) + 'px'; mv.style.left = Math.max(8, Math.min(innerWidth - 200, r.left + r.width / 2 - 96)) + 'px'; $('musSl').value = Math.round(volMus * 100);
 }
 function apriLegenda(si) { if (si && !$('lato').classList.contains('chiuso')) apriFiltro(false);   // legenda e filtro non si sovrappongono: se apri una, l'altro si chiude
  $('legendaBox').classList.toggle('aperta', si); document.body.classList.toggle('legAperta', si); }
@@ -457,9 +529,9 @@ function legenda() {
   b.innerHTML = `<div class="riga1"><span><i style="background:#cfe8ff"></i>Tier 1</span><span><i style="background:#b44dff"></i>Prime</span><span><i style="background:#ffcc33"></i>Tier 2</span><span><i style="background:#ff5050"></i>Tier 3</span><span><i style="background:linear-gradient(90deg,#f66,#fd6,#6f8,#6df,#b6f)"></i>Rara</span><span><em class="raggio">✦</em>Mecenate</span><button class="apri" onclick="apriLegenda(true)">${mob ? '🎨 Legenda ▸' : 'ℹ️ Cosa significano ▸'}</button></div>
   <div class="testa"><b>🎨 LEGENDA</b><button class="chiudiL" onclick="apriLegenda(false)" aria-label="Chiudi">✕</button></div>
   <div class="spiega">
-    <div class="voce"><span class="ic">🎨</span><div><div class="tt">Il colore</div><div class="dd">Dice il tipo di sub:</div>
-      <div class="tiers"><div><i style="background:#cfe8ff;color:#cfe8ff"></i><span><b style="color:#cfe8ff">Azzurra</b><small>TIER 1</small></span></div><div><i style="background:#b44dff;color:#b44dff"></i><span><b style="color:#c77dff">Viola</b><small>PRIME</small></span></div><div><i style="background:#ffcc33;color:#ffcc33"></i><span><b style="color:#ffcc33">Oro</b><small>TIER 2</small></span></div><div><i style="background:#ff5050;color:#ff5050"></i><span><b style="color:#ff6a6a">Rossa</b><small>TIER 3</small></span></div></div>
-      <div class="dd">Ogni stella ha anche una sua <b>sfumatura</b>: non ce ne sono due identiche.</div></div></div>
+    <div class="voce"><span class="ic">🎨</span><div><div class="tt">Il colore</div><div class="dd">Dice il tipo di sub:
+      <span class="lc"><i style="background:#cfe8ff"></i><b style="color:#cfe8ff">Azzurra</b> → Tier 1</span><span class="lc"><i style="background:#b44dff"></i><b style="color:#c77dff">Viola</b> → Prime</span><span class="lc"><i style="background:#ffcc33"></i><b style="color:#ffcc33">Oro</b> → Tier 2</span><span class="lc"><i style="background:#ff5050"></i><b style="color:#ff6a6a">Rossa</b> → Tier 3</span>
+      Ogni stella ha anche una sua <b>sfumatura</b>: non ce ne sono due identiche.</div></div></div>
     <div class="voce"><span class="ic">🌈</span><div><div class="tt">Stella rara</div><div class="dd">Ogni tanto, per pura fortuna, una stella nasce coi colori dell'arcobaleno e un anellino che le gira attorno. Non si compra e non si sceglie: capita e basta.</div></div></div>
     <div class="voce"><span class="ic"><em class="raggio" style="margin:0;font-size:19px">✦</em></span><div><div class="tt">Raggi · Mecenate</div><div class="dd">È la stella di chi sostiene il canale regalando sub, bits o donazioni. Più sostiene, più i raggi crescono: <b>4</b>, poi <b>6</b>, poi <b>8</b> con le scintille che girano, fino a <b>10</b>. Ogni mecenate ha i <b>suoi</b> raggi: colore, numero e ritmo sono solo suoi. Anche chi dona senza essere sub riceve la sua stella.</div></div></div>
     <div class="voce"><span class="ic">⭐</span><div><div class="tt">La grandezza</div><div class="dd">Più mesi di sub, più la stella <b>cresce</b>.</div></div></div>
