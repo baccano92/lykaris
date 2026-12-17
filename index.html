@@ -182,7 +182,7 @@ body.conScheda #aiuto, body:has(#scheda[style*="block"]) #aiuto { display: none;
   ▸ A volte la stella entra in una costellazione. Ognuna ha la sua grandezza, da 3 a 10 stelle a caso: quando è piena prende il suo nome.<br>
   ▸ Ogni tanto nasce una <b>stella rara</b>, coi colori dell'arcobaleno: è solo fortuna.<br>
   ▸ Chi regala sub, manda bits o dona ha la stella coi <b>raggi del mecenate</b>: più sostiene, più raggi.<br>
-  ▸ Più mesi di sub, più la stella è grande; a un anno prende la <b>corona d'oro</b>.<br>
+  ▸ Più mesi di sub, più la stella è grande; a un anno prende la <b>polvere d'oro</b>.<br>
   ▸ Se la sub scade la stella si affievolisce ma resta lì. Se era in una costellazione, quando torni si riaccende al suo posto; sennò ne nasce una nuova.<br>
   ▸ Cerca il tuo nome qui sopra e scarica il tuo <b>certificato</b>.</p>
   <button onclick="leggenda(false)" style="margin-top:6px">Guarda il cielo ✦</button>
@@ -207,7 +207,7 @@ let fondo = null; const brilla = [];
 function creaFondo() {
   let seme = 92; const rnd = () => ((seme = (seme * 1664525 + 1013904223) >>> 0) / 4294967296);
   const gau = () => (rnd() + rnd() + rnd() + rnd() - 2) / 2;   // più o meno a campana
-  const w = W, h = H, c = document.createElement('canvas'); c.width = w * dpr; c.height = h * dpr; const g = c.getContext('2d'); g.scale(dpr, dpr);
+  const w = W, h = H, c = document.createElement('canvas'); c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); const g = c.getContext('2d'); g.scale(dpr, dpr);
   const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#04040b'); gr.addColorStop(0.5, '#080716'); gr.addColorStop(1, '#0b0718'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
   // la via lattea: una fascia storta che attraversa lo schermo
   const ang = -0.42, cx = w * 0.5, cy = h * 0.55, L = Math.hypot(w, h), larg = Math.min(w, h) * 0.2;
@@ -320,8 +320,16 @@ function polvere(z) {
 const schermo = p => ({ x: (p.x - cam.x) * cam.s + W / 2, y: (p.y - cam.y) * cam.s + H / 2 });
 const dalloSchermo = (x, y) => ({ x: (x - W / 2) / cam.s + cam.x, y: (y - H / 2) / cam.s + cam.y });
 
-function ridimensiona() { dpr = Math.min(matchMedia('(pointer: coarse)').matches ? 1.5 : 2, window.devicePixelRatio || 1); /* da telefono 1,5: nitido uguale a occhio, molto più leggero */ W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+// ⚡ QUALITÀ AUTOMATICA: il cielo si disegna al massimo con ~2 milioni di punti (uno schermo Full HD); sui monitor più grandi
+// un pelo più morbido ma fluido. Se il dispositivo fa comunque fatica (sotto i ~40 fotogrammi al secondo) scala da solo ancora un po'.
+let qualita = 1;
+function ridimensiona() { W = innerWidth; H = innerHeight;
+  dpr = Math.min(matchMedia('(pointer: coarse)').matches ? 1.5 : 2, window.devicePixelRatio || 1, Math.sqrt(2.1e6 * qualita / (W * H))); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
 addEventListener('resize', () => { ridimensiona(); });
+const tempiF = []; let ultimoF = 0, cali = 0;
+function controllaFluidita(ts) { if (ultimoF && !document.hidden) { const d = ts - ultimoF; if (d < 250) tempiF.push(d); } ultimoF = ts;
+  if (tempiF.length >= 90) { const m = tempiF.reduce((a, b) => a + b, 0) / tempiF.length; tempiF.length = 0;
+    if (m > 25 && cali < 3) { cali++; qualita *= 0.7; ridimensiona(); } } }
 function inquadraTutto(subito) {
   const pts = stelle.filter(Boolean).map(mondo); let t;
   if (!pts.length) { const larg = Math.max(1, zone.length) * (2 * GRX + GGAP) - GGAP; t = { x: larg / 2, y: 500, s: Math.min(W / (larg + 160), (H - 150) / (2 * GRY + 120)) }; }
@@ -425,7 +433,7 @@ function sfondoConGalassie() {
   ctx.drawImage(strato, 0, 0, W, H);
 }
 function disegna(ts) {
-  now = ts; timbriNuovi = 0;
+  now = ts; controllaFluidita(ts); timbriNuovi = 0;
   if (nascita) { const p = Math.max(0, Math.min(1, (now - nascita.t0) / nascita.dur)); nascita.k = Math.floor(p * nascita.n + (p >= 1 ? 1 : 0));
     /* niente contatore né nomi sotto: si vede già a schermo */
     if (p >= 1 && now - nascita.t0 > nascita.dur + 2500) fineNascita(); }
@@ -479,7 +487,7 @@ function disegna(ts) {
     const spS = nascita ? false : s.sp; if (s.ra && !spS) raggi(ctx, p.x, p.y, r, s, now, dim);
     stella(p.x, p.y, r * (appena < 2 ? 1.8 - appena * 0.35 : 1), colore(s, i), spS, s.r && D.op.rare ? { alone: 0.6, nucleo: '#fff' } : s.ra && !spS ? { r: T.r, alone: 0.15, nucleo: '#fff' } : T, dim, s.ra && !spS ? null : hashNome(s.n));
     if (nascita && appena < 1) { ctx.globalAlpha = 0.8; ctx.strokeStyle = colore(s, i); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.x, p.y, r * 4, 0, 6.283); ctx.stroke(); ctx.globalAlpha = 1; }
-    if ((s.m || 1) >= 12 && !s.sp) corona(ctx, p.x, p.y, r, now / 4000 + i, dim);   // 👑 un anno di sub: corona di raggi d'oro
+    if ((s.m || 1) >= 12 && !s.sp) corona(ctx, p.x, p.y, rFermo, now / 4000 + i * 1.7, dim);   // ✨ un anno di sub: polvere d'oro
     const nomeSi = nascita ? nataDa < 2000 : fuoco >= 0 ? s.c === fuoco : fuocoZ >= 0 ? s.z === fuocoZ : k > 1.15;
     if (nascita && nomeSi) { ctx.globalAlpha = Math.min(1, nataDa / 250, (2000 - nataDa) / 400); ctx.fillStyle = '#f5d27a'; ctx.shadowColor = '#FFB21E'; ctx.shadowBlur = 10; ctx.font = "bold 15px 'Space Mono'"; ctx.textAlign = 'center'; ctx.fillText(s.n, Math.round(p.x), yNome + 18); ctx.shadowBlur = 0; ctx.globalAlpha = 1; }
     else { const fuocoAttivo = scelta >= 0 || fuoco >= 0 || fuocoZ >= 0, nelGruppo = dim === 1, vicino = k > 1.15;
@@ -548,12 +556,18 @@ function fattiCost(c) {   // fatti veri della costellazione: quante stelle, chi 
 }
 // quando apri una stella: si vede bene solo lei e la sua costellazione, il resto si affievolisce
 const fuoriFuoco = (s, i) => { if (scelta < 0 || !stelle[scelta]) return false; const t = stelle[scelta]; return t.c !== null && t.c !== undefined ? s.c !== t.c : i !== scelta; };
-// 👑 CORONA D'ORO (un anno di sub): un anello fatto di raggetti d'oro corti che girano piano e luccicano
-function corona(c, x, y, r, t, a0) {   // sobria: 12 raggetti sottili e corti, girano piano
-  const R1 = r * 2.2, R2 = r * 2.75, n = 12;
-  c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round'; c.strokeStyle = '#ffd98a'; c.lineWidth = Math.max(0.5, r * 0.08);
-  for (let k = 0; k < n; k++) { const a = t * 0.5 + k * 6.2832 / n; c.globalAlpha = a0 * (0.4 + 0.2 * Math.sin(t * 3 + k * 1.7));
-    c.beginPath(); c.moveTo(x + Math.cos(a) * R1, y + Math.sin(a) * R1); c.lineTo(x + Math.cos(a) * R2, y + Math.sin(a) * R2); c.stroke(); }
+// 👑 POLVERE D'ORO (un anno di sub): granelli d'oro sparsi intorno alla stella, girano piano e luccicano ognuno col suo ritmo.
+// Sta intorno alla stella e non ne cambia il colore: si riconosce su qualsiasi tipo di sub.
+const GRANELLI_ORO = (() => { let q = 9173; const rnd = () => ((q = (q * 1664525 + 1013904223) >>> 0) / 4294967296); return Array.from({ length: 56 }, () => ({ a: rnd() * 6.2832, d: rnd(), s: 0.45 + rnd() * 0.55, f: rnd() * 6.2832, v: 0.6 + rnd() * 0.8 })); })();
+function corona(c, x, y, r, t, a0) {
+  const R = Math.max(r, 2.2), tt = (typeof now === 'number' ? now : performance.now());
+  c.save(); c.globalCompositeOperation = 'lighter';
+  const alo = c.createRadialGradient(x, y, R * 1.6, x, y, R * 3.1); alo.addColorStop(0, 'rgba(255,205,110,0)'); alo.addColorStop(0.45, 'rgba(255,205,110,0.10)'); alo.addColorStop(1, 'rgba(255,205,110,0)');
+  c.globalAlpha = a0; c.fillStyle = alo; c.beginPath(); c.arc(x, y, R * 3.1, 0, 6.2832); c.fill();   // un velo dorato leggerissimo che tiene insieme i granelli
+  c.fillStyle = '#ffe2a0';
+  for (const p of GRANELLI_ORO) { const a = p.a + t * 0.35 * (p.d > 0.5 ? 1 : 0.7), dist = R * (1.9 + Math.pow(p.d, 1.6) * 1.0), px = Math.max(0.6, R * 0.11 * p.s);
+    c.globalAlpha = a0 * (0.35 + 0.65 * (0.5 + 0.5 * Math.sin(tt / (520 / p.v) + p.f)));
+    c.beginPath(); c.arc(x + Math.cos(a) * dist, y + Math.sin(a) * dist, px, 0, 6.2832); c.fill(); }
   c.restore(); c.globalAlpha = 1;
 }
 // 🌠 STELLA DEI DESIDERI: ogni 30-70 secondi ne passa una lenta, dorata e più grande delle altre (ci mette 5 secondi).
@@ -801,7 +815,7 @@ function legenda() {
     <div class="voce"><span class="ic" style="color:#3ff0a6">●</span><div><div class="tt">Stella verde smeraldo</div><div class="dd">È la stella di chi <b>non è sub</b> e l'ha accesa coi <b>punti canale</b>. Una sola a testa, per sempre: entra nelle costellazioni come le altre. Non cresce coi mesi; se poi fai la sub, prende il colore della tua sub.</div></div></div>
     <div class="voce"><span class="ic"><em class="raggio" style="margin:0;font-size:19px">✦</em></span><div><div class="tt">Raggi · Mecenate</div><div class="dd">È la stella di chi sostiene il canale regalando sub, bits o donazioni. Più sostiene, più i raggi crescono: <b>4</b>, poi <b>6</b>, poi <b>8</b> con le scintille che girano, fino a <b>10</b>. I raggi sono <b>arancione fuoco</b>, un colore che nessun'altra stella ha, e ogni mecenate ha i <b>suoi</b>: sfumatura, verso e ritmo sono solo suoi. Anche chi dona senza essere sub riceve la sua stella.</div></div></div>
     <div class="voce"><span class="ic">⭐</span><div><div class="tt">La grandezza</div><div class="dd">Più mesi di sub, più la stella <b>cresce</b>.</div></div></div>
-    <div class="voce"><span class="ic" style="color:#ffd36b">◯</span><div><div class="tt">Anello d'oro</div><div class="dd">Dopo <b>un anno</b> di sub la stella riceve una <b>corona di raggi d'oro</b> che le gira intorno. Il branco non dimentica chi resta.</div></div></div>
+    <div class="voce"><span class="ic" style="color:#ffd36b">✨</span><div><div class="tt">Polvere d'oro</div><div class="dd">Dopo <b>un anno</b> di sub intorno alla stella compare una <b>polvere d'oro</b> che le gira attorno e luccica. Il branco non dimentica chi resta.</div></div></div>
     <div class="voce"><span class="ic" style="opacity:.6">●</span><div><div class="tt">Stella sbiadita</div><div class="dd">La sub non è più attiva. La stella non sparisce mai: resta lì ad aspettare e, se torni, <b>si riaccende</b>.</div></div></div>
     <div class="voce"><span class="ic">✨</span><div><div class="tt">Costellazioni e galassie</div><div class="dd">Le linee uniscono le stelle in <b>costellazioni</b>, da 3 a 10 stelle a caso. Quando una si completa riceve un nome e una sua leggenda. Ogni pagina di cielo è una <b>galassia</b> col suo nome.</div></div></div>
     <div class="voce"><span class="ic">🌠</span><div><div class="tt">Stella dei desideri</div><div class="dd">Ogni tanto passa una stella cadente <b>lenta e dorata</b>. Se riesci a toccarla mentre passa, puoi esprimere un desiderio.</div></div></div>
