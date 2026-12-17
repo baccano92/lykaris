@@ -81,7 +81,7 @@ button:hover { filter: brightness(1.1); }
 #desBox.su { opacity: 1; transform: translateX(-50%) translateY(0); }
 #desBox .t { font-family: 'Bernoru'; color: var(--oro); font-size: 13px; letter-spacing: 1px; } #desBox .f { font-family: Georgia, serif; font-style: italic; color: #f5e7c4; font-size: 15px; line-height: 1.5; margin: 8px 0 4px; } #desBox .n { font-size: 11px; color: #9c968a; }
 #fintoBanner { white-space: nowrap; position: fixed; left: 50%; transform: translateX(-50%); bottom: 78px; z-index: 5; background: rgba(120,20,20,0.85); border: 1px solid #ff6060; color: #fff; font-size: 12px; font-weight: 700; letter-spacing: 1px; padding: 6px 14px; border-radius: 999px; display: none; }
-#legendaBox .raggio { color: #ff8be0; font-style: normal; text-shadow: 0 0 6px #ff6bd5; margin-right: 3px; font-size: 13px; }
+#legendaBox .raggio { color: #ff8a2a; font-style: normal; text-shadow: 0 0 6px #ff6a00; margin-right: 3px; font-size: 13px; }
 #legendaBox .apri { background: rgba(231,166,34,0.14); border: 1px solid var(--bordo); border-radius: 8px; color: var(--oro); font: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer; padding: 4px 9px; white-space: nowrap; }
 #legendaBox .testa, #legendaBox .spiega { display: none; }
 #legendaBox.aperta { z-index: 7; width: 440px; padding: 0; overflow: hidden; display: flex; flex-direction: column; max-height: calc(100vh - 230px); box-shadow: 0 10px 40px rgba(0,0,0,0.7); background: rgba(10,10,18,0.96); }
@@ -379,12 +379,12 @@ function stella(x, y, r, col, spenta, T, dim, semi) {
 function hashNome(n) { let h = 2166136261; for (const ch of String(n || '').toLowerCase()) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; }
 // il verde è delle stelle coi punti canale: i raggi dei mecenati non sono mai verdi
 function senzaVerde(h, alt) { h = ((h % 360) + 360) % 360; if (alt === undefined) return h >= 85 ? h + 90 : h; return h >= 85 && h < 175 ? ((alt % 360) + 360) % 360 : h; }
-// raggi dei mecenati: solo ARANCIONE o ROSA/FUCSIA → mai viola, blu, bianchi, verdi, gialli o rossi, così non si confondono coi tipi di stella
-function coloreMecenate(h, base) { if (base === undefined) return (h >>> 3) & 1 ? 20 + h % 16 : 318 + h % 26;   // arancione 20-35° o rosa/fucsia 318-343°
-  return base < 100 ? Math.min(38, Math.max(18, base + ((h >>> 5) & 1 ? 8 : -6))) : Math.min(346, Math.max(314, base + ((h >>> 5) & 1 ? 10 : -10))); }
+// raggi dei mecenati: famiglia ARANCIONE FUOCO (dal rame all'arancio acceso) → l'unico colore che nessun tipo di stella usa, così spiccano sempre
+function coloreMecenate(h, base) { if (base === undefined) return 17 + h % 15;   // 17-31°
+  return Math.min(34, Math.max(14, base + ((h >>> 5) & 1 ? 6 : -5))); }
 function raggi(c, x, y, r, s, t, a0) {
   const liv = Math.min(4, s.ra || 0); if (!liv) return;
-  const h = hashNome(s.n || s.nome), hue = coloreMecenate(h), col = daHsl(hue, 92, 64), col2 = daHsl(coloreMecenate(h, hue), 95, 72);
+  const h = hashNome(s.n || s.nome), hue = coloreMecenate(h), col = daHsl(hue, 96, 52 + (h >>> 9) % 12), col2 = daHsl(coloreMecenate(h, hue), 100, 66);
   const n = [0, 4, 6, 8, 10][liv], verso = h & 1 ? 1 : -1, rot = (h % 628) / 100 + verso * t / (9000 + (h % 5000)), L0 = r * (3.2 + liv * 1.3);
   c.save(); c.globalCompositeOperation = 'lighter';
   for (let k = 0; k < n; k++) {
@@ -794,7 +794,7 @@ function legenda() {
       Ogni stella ha anche una sua <b>sfumatura</b>: non ce ne sono due identiche.</div></div></div>
     <div class="voce"><span class="ic">🌈</span><div><div class="tt">Stella rara</div><div class="dd">Ogni tanto, per pura fortuna, una stella nasce coi colori dell'arcobaleno e un anellino che le gira attorno. Non si compra e non si sceglie: capita e basta.</div></div></div>
     <div class="voce"><span class="ic" style="color:#3ff0a6">●</span><div><div class="tt">Stella verde smeraldo</div><div class="dd">È la stella di chi <b>non è sub</b> e l'ha accesa coi <b>punti canale</b>. Una sola a testa, per sempre: entra nelle costellazioni come le altre. Non cresce coi mesi; se poi fai la sub, prende il colore della tua sub.</div></div></div>
-    <div class="voce"><span class="ic"><em class="raggio" style="margin:0;font-size:19px">✦</em></span><div><div class="tt">Raggi · Mecenate</div><div class="dd">È la stella di chi sostiene il canale regalando sub, bits o donazioni. Più sostiene, più i raggi crescono: <b>4</b>, poi <b>6</b>, poi <b>8</b> con le scintille che girano, fino a <b>10</b>. Ogni mecenate ha i <b>suoi</b> raggi: colore, numero e ritmo sono solo suoi. Anche chi dona senza essere sub riceve la sua stella.</div></div></div>
+    <div class="voce"><span class="ic"><em class="raggio" style="margin:0;font-size:19px">✦</em></span><div><div class="tt">Raggi · Mecenate</div><div class="dd">È la stella di chi sostiene il canale regalando sub, bits o donazioni. Più sostiene, più i raggi crescono: <b>4</b>, poi <b>6</b>, poi <b>8</b> con le scintille che girano, fino a <b>10</b>. I raggi sono <b>arancione fuoco</b>, un colore che nessun'altra stella ha, e ogni mecenate ha i <b>suoi</b>: sfumatura, verso e ritmo sono solo suoi. Anche chi dona senza essere sub riceve la sua stella.</div></div></div>
     <div class="voce"><span class="ic">⭐</span><div><div class="tt">La grandezza</div><div class="dd">Più mesi di sub, più la stella <b>cresce</b>.</div></div></div>
     <div class="voce"><span class="ic" style="color:#ffd36b">◯</span><div><div class="tt">Anello d'oro</div><div class="dd">Dopo <b>un anno</b> di sub la stella riceve una <b>corona di raggi d'oro</b> che le gira intorno. Il branco non dimentica chi resta.</div></div></div>
     <div class="voce"><span class="ic" style="opacity:.6">●</span><div><div class="tt">Stella sbiadita</div><div class="dd">La sub non è più attiva. La stella non sparisce mai: resta lì ad aspettare e, se torni, <b>si riaccende</b>.</div></div></div>
