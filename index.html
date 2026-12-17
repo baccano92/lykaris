@@ -246,13 +246,15 @@ function hsl(h) { const n = parseInt(h.slice(1), 16); let r = (n >> 16) / 255, g
   return [hh, ss * 100, l * 100]; }
 function daHsl(h, s, l) { s /= 100; l /= 100; const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l), f = n => l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));
   const x = v => Math.round(v * 255).toString(16).padStart(2, '0'); return '#' + x(f(0)) + x(f(8)) + x(f(4)); }
+const SFUMA = { t1: [-14, 14], prime: [-5, 14], t2: [-10, 8], t3: [-8, 10], punti: [-10, 10] };   // quanto può cambiare la tonalità per tipo: le Prime restano viola (mai blu), ogni tipo si riconosce sempre
 function colore(s, i, t) {
   if (s.r && D.op.rare) return daHsl(Math.round(((t || now) / 14 + i * 47) % 360 / 10) * 10, 95, 70);   // a scatti di 10° (non si nota): così i timbri si riusano
   const b = (TIERS[s.t] || TIERS.t1).col; if (!D.op.sfumature) return b;
   if (!s.sf) s.sf = ((hashNome(s.n) >>> 11) % 2000) / 1000 - 1;   // stelle senza sfumatura salvata: la ricava dal nome
   // sfumatura ben visibile: tonalità ±30°, luminosità e saturazione proprie (dal nome), così non ce ne sono due uguali
   const [h, sa, l] = hsl(b), q = ((hashNome(s.n) % 1000) / 1000) * 2 - 1, q2 = (((hashNome(s.n) >>> 10) % 1000) / 1000) * 2 - 1;
-  return daHsl((h + (s.sf * 0.6 + q2 * 0.4) * 34 + 360) % 360, Math.max(40, Math.min(100, sa - 10 + q * 35)), Math.max(42, Math.min(86, (l > 80 ? 70 : l) + q2 * 16)));
+  const [lo, hi] = SFUMA[s.t] || SFUMA.t1, v = s.sf * 0.6 + q2 * 0.4, dh = v < 0 ? -v * lo : v * hi, minS = s.t === 'prime' ? 72 : 40;
+  return daHsl((h + dh + 360) % 360, Math.max(minS, Math.min(100, sa - 10 + q * 35)), Math.max(s.t === 'prime' ? 50 : 42, Math.min(86, (l > 80 ? 70 : l) + q2 * 16)));
   return daHsl((h + s.sf * 30 + 360) % 360, Math.max(45, Math.min(100, sa + q * 20)), Math.max(45, Math.min(82, (l > 80 ? 74 : l) + q * 10)));
 }
 const zx = z => (zone.indexOf(z)) * (WW + SPAZIO);   // posizione orizzontale della zona (vecchia, rettangolare)
@@ -317,7 +319,7 @@ function polvere(z) {
 const schermo = p => ({ x: (p.x - cam.x) * cam.s + W / 2, y: (p.y - cam.y) * cam.s + H / 2 });
 const dalloSchermo = (x, y) => ({ x: (x - W / 2) / cam.s + cam.x, y: (y - H / 2) / cam.s + cam.y });
 
-function ridimensiona() { dpr = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+function ridimensiona() { dpr = Math.min(matchMedia('(pointer: coarse)').matches ? 1.5 : 2, window.devicePixelRatio || 1); /* da telefono 1,5: nitido uguale a occhio, molto più leggero */ W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
 addEventListener('resize', () => { ridimensiona(); });
 function inquadraTutto(subito) {
   const pts = stelle.filter(Boolean).map(mondo); let t;
@@ -337,10 +339,12 @@ let fuoco = -1;   // costellazione scelta dal filtro (-1 = tutte)
 const VIVI = new Map();   // l'alone usa il colore più carico della stella, così la sfumatura si vede
 function vivo(col) { let v = VIVI.get(col); if (!v) { const [h, sa, l] = hsl(col); v = daHsl(h, Math.min(100, sa + 25), Math.min(l, 64)); VIVI.set(col, v); if (VIVI.size > 3000) VIVI.clear(); } return v; }
 // ⚡ ogni stella (alone + punte + nucleo) è un "timbro" disegnato una volta sola e poi solo copiato: così il sito resta fluido anche col cielo pieno e da telefono
+const PUNTE = [];   // le punte si disegnano tutte insieme alla fine (una passata sola in modalità luce: più leggero)
+function disegnaPunte() { if (!PUNTE.length) return; ctx.globalCompositeOperation = 'lighter'; for (let k = 0; k < PUNTE.length; k += 5) { ctx.globalAlpha = PUNTE[k + 4]; ctx.drawImage(PUNTE[k], PUNTE[k + 1], PUNTE[k + 2], PUNTE[k + 3], PUNTE[k + 3]); } ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; PUNTE.length = 0; }
 const TIMBRI = new Map(); let timbriNuovi = 0, timbriTot = 0;   // massimo pochi timbri nuovi per fotogramma: durante lo zoom si usa il più vicino già pronto, niente scatti
 function stella(x, y, r, col, spenta, T, dim, semi) {
   const alone = (T && T.alone) || 0.42, A = (spenta ? 0.22 : 1) * (dim || 1), nucleo = spenta ? '#888' : ((T && T.nucleo) || '#fff');
-  const rb = Math.pow(1.1, Math.round(Math.log(Math.max(0.2, r)) / Math.log(1.1))), sc = r / rb, punte = !spenta && semi != null && rb > 0.9;
+  const rb = Math.pow(1.1, Math.round(Math.log(Math.max(0.2, r)) / Math.log(1.1))), punte = !spenta && semi != null && rb > 0.9;
   const base = col + nucleo + alone + (T && T.alone ? 1 : 0) + (spenta ? 's' : '') + (punte ? semi : '');
   let fam = TIMBRI.get(base); if (!fam) { fam = new Map(); TIMBRI.set(base, fam); }
   let tb = fam.get(rb);
@@ -348,20 +352,27 @@ function stella(x, y, r, col, spenta, T, dim, semi) {
   if (!tb) {
     timbriNuovi++; if (++timbriTot > 900) { TIMBRI.clear(); timbriTot = 0; fam = new Map(); TIMBRI.set(base, fam); }
     const gr = rb * 4 * (T && T.alone ? 1.25 : 1), cv2 = spenta ? col : vivo(col);
-    const L = punte ? Math.min(rb * (5 + (semi % 97) / 97 * 5), 22 + (semi % 97) / 97 * 26) * 1.07 : 0, R = Math.max(gr, L) + 2, q = Math.min(2, dpr), n = Math.ceil(R * 2 * q);
+    const L = punte ? Math.min(rb * (5 + (semi % 97) / 97 * 5), 22 + (semi % 97) / 97 * 26) : 0, R = gr + 2, q = Math.min(2, dpr), n = Math.ceil(R * 2 * q);
     const c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'); g.scale(q, q); g.translate(R, R);
     const gg = g.createRadialGradient(0, 0, 0, 0, 0, gr); gg.addColorStop(0, col); gg.addColorStop(0.18, hexA(cv2, alone)); gg.addColorStop(0.5, hexA(cv2, alone * 0.25)); gg.addColorStop(1, hexA(cv2, 0));
     g.fillStyle = gg; g.beginPath(); g.arc(0, 0, gr, 0, 6.283); g.fill();
-    if (punte) {   // ✧ punte di luce come le stelle vere nelle foto del telescopio: lunghezza e inclinazione diverse per ognuna
-      const rot = ((semi >>> 8) % 100 / 100 - 0.5) * 0.5, w = Math.max(0.6, rb * 0.16); g.globalCompositeOperation = 'lighter';
+    g.fillStyle = nucleo; g.beginPath(); g.arc(0, 0, rb * 0.6, 0, 6.283); g.fill();
+    let p = null, RP = 0;
+    if (punte) {   // ✧ punte di luce come le stelle vere nelle foto del telescopio (timbro a parte, così scintillano da sole)
+      RP = L * 1.25 + 2; const np = Math.ceil(RP * 2 * q); p = document.createElement('canvas'); p.width = p.height = np; const g2 = p.getContext('2d'); g2.scale(q, q); g2.translate(RP, RP);
+      const rot = ((semi >>> 8) % 100 / 100 - 0.5) * 0.5, w = Math.max(0.6, rb * 0.16), g = g2; g.globalCompositeOperation = 'lighter';
       for (let k = 0; k < 8; k++) { const a = rot + k * Math.PI / 4, lungo = k % 2 === 0, l = lungo ? L : L * 0.42, ex = Math.cos(a) * l, ey = Math.sin(a) * l, px = -Math.sin(a) * w, py = Math.cos(a) * w;
         const sg = g.createLinearGradient(0, 0, ex, ey); sg.addColorStop(0, 'rgba(255,255,255,0.9)'); sg.addColorStop(0.3, hexA(cv2, 0.55)); sg.addColorStop(1, hexA(cv2, 0));
         g.globalAlpha = lungo ? 0.85 : 0.4; g.fillStyle = sg; g.beginPath(); g.moveTo(px, py); g.lineTo(ex, ey); g.lineTo(-px, -py); g.closePath(); g.fill(); }
       g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
-    g.fillStyle = nucleo; g.beginPath(); g.arc(0, 0, rb * 0.6, 0, 6.283); g.fill();
-    tb = { c, R, rb }; fam.set(rb, tb);
+    tb = { c, R: gr + 2, rb, p, RP }; fam.set(rb, tb);
   }
-  const lato = tb.R * 2 * (r / tb.rb); ctx.globalAlpha = A; ctx.drawImage(tb.c, x - lato / 2, y - lato / 2, lato, lato); ctx.globalAlpha = 1;
+  const sc = r / tb.rb, lato = tb.R * 2 * sc;
+  // ✨ scintillio da stella vera: due ritmi diversi per stella, le punte si allungano e si accorciano e la luce trema appena
+  const sm = semi || 0, tw = punte ? 0.6 * Math.sin(now / (330 + sm % 410) + sm) + 0.4 * Math.sin(now / (170 + (sm >>> 5) % 190) + (sm >>> 3)) : 0;
+  ctx.globalAlpha = A * (1 + 0.07 * tw); ctx.drawImage(tb.c, x - lato / 2, y - lato / 2, lato, lato);
+  if (tb.p) { const lp = tb.RP * 2 * sc * (1 + 0.22 * tw); PUNTE.push(tb.p, x - lp / 2, y - lp / 2, lp, A * Math.max(0.3, 0.78 + 0.22 * tw)); }
+  ctx.globalAlpha = 1;
 }
 // ✦ MECENATI: chi dona (sub regalate, PayPal, bits) ha la stella coi RAGGI, ognuno coi suoi (colore, numero, verso, ritmo)
 function hashNome(n) { let h = 2166136261; for (const ch of String(n || '').toLowerCase()) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; }
@@ -417,7 +428,7 @@ function disegna(ts) {
   sfondoConGalassie();
   for (const p of brilla) { const t = Math.sin(now / p.v + p.p); if (t < 0.2) continue; ctx.globalAlpha = (t - 0.2) * 0.6; ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill(); }
   // ☄️ stelle cadenti lievi, lontane, nello sfondo
-  if (now > prossimaCad) { prossimaCad = now + 5000 + Math.random() * 9000; const a = 0.35 + Math.random() * 0.4; cadenti.push({ x: Math.random() * W * 0.9, y: Math.random() * H * 0.45, a, dx: Math.cos(a), dy: Math.sin(a), l: 70 + Math.random() * 110, t0: now, dur: 700 + Math.random() * 500 }); }
+  if (now > prossimaCad) { prossimaCad = now + 8000 + Math.random() * 12000; const a = 0.35 + Math.random() * 0.4; cadenti.push({ x: Math.random() * W * 0.9, y: Math.random() * H * 0.45, a, dx: Math.cos(a), dy: Math.sin(a), l: 70 + Math.random() * 110, t0: now, dur: 700 + Math.random() * 500 }); }
   cadenti = cadenti.filter(c => now - c.t0 < c.dur);
   disegnaDesiderio(now);
   for (const c of cadenti) { const p = (now - c.t0) / c.dur, hx = c.x + c.dx * p * c.l * 3, hy = c.y + c.dy * p * c.l * 3, g = ctx.createLinearGradient(hx, hy, hx - c.dx * c.l, hy - c.dy * c.l);
@@ -463,6 +474,7 @@ function disegna(ts) {
     if (nascita && nomeSi) { ctx.globalAlpha = Math.min(1, nataDa / 250, (2000 - nataDa) / 400); ctx.fillStyle = '#f5d27a'; ctx.shadowColor = '#FFB21E'; ctx.shadowBlur = 10; ctx.font = "bold 15px 'Space Mono'"; ctx.textAlign = 'center'; ctx.fillText(s.n, p.x, p.y + r + 18); ctx.shadowBlur = 0; ctx.globalAlpha = 1; }
     else if (nomeSi || i === scelta) { ctx.globalAlpha = i === scelta || fuoco >= 0 || fuocoZ >= 0 ? 1 : Math.min(1, (k - 1.15) * 2) * (s.sp ? 0.4 : 0.85); ctx.fillStyle = '#e8e6e1'; ctx.font = `bold ${i === scelta ? 15 : 12}px 'Space Mono'`; ctx.textAlign = 'center'; ctx.fillText(s.n, p.x, p.y + r + 15); ctx.globalAlpha = 1; }
   });
+  disegnaPunte();
   // stella scelta: cerchi che pulsano
   if (scelta >= 0 && stelle[scelta]) { const p = schermo(mondo(stelle[scelta])), a = (now - sceltaT) / 1000;
     const R = 22 + 3 * Math.sin(a * 2.2), g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, R * 2.2); g.addColorStop(0, 'rgba(255,230,160,0.22)'); g.addColorStop(1, 'rgba(255,230,160,0)');
@@ -529,7 +541,7 @@ function corona(c, x, y, r, t, a0) {   // sobria: 12 raggetti sottili e corti, g
 }
 // 🌠 STELLA DEI DESIDERI: ogni 30-70 secondi ne passa una lenta, dorata e più grande delle altre (ci mette 5 secondi).
 // Se la tocchi esce una frase del branco e "esprimi un desiderio". Le altre stelle cadenti restano veloci e solo di sfondo.
-let des = null, prossimoDes = performance.now() + 20000 + Math.random() * 20000, scoppio = null, timerDes = null;
+let D0finto = false, des = null, prossimoDes = performance.now() + 20000 + Math.random() * 20000, scoppio = null, timerDes = null;
 const FRASI_DES = [   // come i biscotti della fortuna: spazio, fortuna e desideri. Metà sul serio, metà col sorriso
   'Le cose belle arrivano piano, come le stelle all\'imbrunire.', 'Il tuo desiderio è partito. Viaggia alla velocità della luce, ma l\'universo è grande: abbi pazienza.',
   'Una stella che sembra lontana a volte è solo timida.', 'La fortuna oggi ti guarda. Sorridi, non si sa mai.',
@@ -545,13 +557,18 @@ const FRASI_DES = [   // come i biscotti della fortuna: spazio, fortuna e deside
   'Smetti di aspettare il momento perfetto: il cielo non aspetta nessuno.', 'Il branco ulula più forte quando è al completo. Tu fai parte del coro.',
   'Oggi conta le cose belle invece delle stelle: finisci prima.', 'Lykar approva questo desiderio. Con un sopracciglio alzato, ma lo approva.',
   'Anche la stella più luminosa, all\'inizio, era una scintilla.', 'Un consiglio del cielo: spegni ogni tanto, e guarda fuori dalla finestra.',
-  'Chi semina pazienza raccoglie stelle.', 'Stanotte, prima di dormire, guarda in alto. Qualcuno ti sta salutando.' ];
+  'Chi semina pazienza raccoglie stelle.', 'Stanotte, prima di dormire, guarda in alto. Qualcuno ti sta salutando.',
+  "Il tuo desiderio è stato ricevuto. Tempo di consegna stimato: quando meno te lo aspetti.", "Le stelle più belle si vedono lontano dalle luci della città. Anche le idee migliori.", "Hai preso una stella cadente. Statisticamente, è più raro che vincere alla lotteria. Quasi.", "Oggi è un buon giorno per iniziare qualcosa. Anche solo un pisolino.", "La notte più buia è quella in cui le stelle si vedono meglio.", "Il cielo non ha fretta, ma non dimentica mai niente.", "Chi ha pazienza vede passare anche le comete.", "Questa stella ha attraversato mezza galassia per arrivare da te. Non farle fare il viaggio a vuoto.", "Un desiderio al giorno toglie la malinconia di torno.", "Anche Orione, all'inizio, era solo un puntino che ci credeva.", "Ricorda: la luce delle stelle che vedi è partita prima che tu nascessi. Le cose importanti arrivano.", "Il tuo prossimo passo sarà piccolo, ma visto dallo spazio sembrerà enorme.", "La fortuna bussa piano. Abbassa il volume, ogni tanto.", "Stasera il cielo è sereno anche se fuori piove.", "Le stelle non litigano per chi brilla di più. C'è posto per tutte.", "Un buon amico è come una stella: non sempre lo vedi, ma sai che c'è.", "Il tuo desiderio è in coda. Sei il numero uno.", "Oggi una piccola gioia ti sta cercando. Fatti trovare.", "Non contare le stelle: perderesti il conto, e anche il sonno.", "La via più lunga a volte è quella col panorama migliore.", "Se una stella cade, è per farsi notare. Tu non ne hai bisogno: si nota già.", "La fortuna è cieca, ma la sfortuna ci vede benissimo. Oggi però è distratta.", "Ogni costellazione è fatta di stelle che da sole non sapevano di essere un disegno.", "Il cielo ti fa i complimenti per i riflessi.", "C'è una strada che porta dove vuoi andare. Ha solo bisogno di un primo passo.", "Non tutte le stelle cadenti esaudiscono desideri. Questa sì, ha firmato un contratto.", "Una notte senza stelle è solo una notte che deve ancora finire.", "La gentilezza che dai torna indietro, come la luce riflessa dalla luna.", "Oggi qualcuno penserà a te con un sorriso.", "Il segreto della luna? Non si preoccupa di essere sempre piena.", "Il tuo desiderio è stato inoltrato al reparto miracoli. Sono gentili ma un po' lenti.", "Hai le stesse probabilità di farcela di una stella di nascere: e guarda quante ce ne sono.", "L'universo è infinito: c'è spazio anche per i tuoi sogni più grandi.", "Domani sarà un giorno migliore. Se non lo è, c'è sempre dopodomani.", "Le cose che contano davvero non fanno rumore. Brillano.", "Una stella cadente non torna indietro. Nemmeno le occasioni: prendile.", "Il cielo stanotte ha deciso di farti un regalo. Questo.", "Guardare le stelle è gratis. Anche sognare.", "Qualcuno, da qualche parte, sta esprimendo lo stesso desiderio. Siete in due a spingere.", "Chi ride guardando il cielo non ha bisogno di fortuna. Ma un po' non guasta.", "Il tempo passa veloce come una stella cadente. Goditi la scia.", "I sogni non hanno orario di chiusura.", "Oggi evita le scale sotto cui passa un gatto nero. Per sicurezza.", "La tua stella fortunata ha appena fatto gli straordinari.", "La pazienza è la stella polare dei saggi.", "Anche il sole, ogni sera, va a riposare. Prenditi una pausa senza sensi di colpa.", "Le stelle si spengono solo per chi smette di guardarle.", "Hai catturato una stella. Ora non puoi più dire che non hai mai vinto niente.", "Il destino ha una matita in mano. Tu hai la gomma.", "Ogni notte il cielo si riaccende. Anche tu puoi ricominciare.", "Una stella cadente in mano vale più di cento nel cielo.", "Le cose migliori capitano a chi le aspetta guardando in alto.", "Questo biscotto è senza calorie. Goditi la fortuna.", "Il buonumore è contagioso, come lo sbadiglio. Passalo a qualcuno.", "Una galassia non nasce in un giorno. Nemmeno i grandi progetti.", "Non preoccuparti del domani: il cielo ha già acceso le luci.", "Sei più luminoso di quanto pensi. Chiedilo a chi ti vuole bene.", "Il desiderio che hai appena fatto? Ottima scelta. Il cielo ha buon gusto.", "Le stelle insegnano una cosa: si può brillare anche da lontano.", "Fortuna in arrivo. Lascia la porta socchiusa.", "Hai appena fatto sorridere una stella. È più difficile di quanto sembri.", "Chi trova un amico trova una costellazione.", "Ogni tanto alza lo sguardo dal telefono: il cielo ha un ottimo schermo.", "La strada è buia solo finché non accendi la tua luce.", "Il cielo non giudica. Ascolta e basta.", "Una buona notizia sta prendendo la rincorsa.", "Le stelle cadenti non scelgono a caso. Ti ha scelto lei.", "Domani ti succederà una cosa piccola e bella. Tienila d'occhio.", "Il coraggio è come una stella: si vede meglio quando è buio.", "L'universo ti ha riservato un posto in prima fila. Non arrivare in ritardo.", "La fortuna è come il wi-fi: a volte basta spostarsi di un passo.", "I lupi ululano alla luna non per lamentarsi, ma per farsi sentire. Fatti sentire.", "Anche le stelle più vecchie brillano ancora. Non è mai tardi.", "Hai una stella fortunata. Questa sera fa il doppio turno.", "Il cielo ha mille occhi e stanotte sono tutti per te.", "Le cose che lasci andare fanno spazio a cose più belle.", "Quello che cerchi sta cercando te.", "La notte porta consiglio. Le stelle, anche qualche risposta.", "Un sorriso al giorno e le nuvole si spostano da sole.", "Cadere fa parte del viaggio: chiedilo a questa stella.", "Sei il protagonista di una storia che il cielo segue con interesse.", "Il tuo desiderio è leggero. Arriverà prima degli altri.", "Ci sono più stelle nell'universo che granelli di sabbia sulla Terra. Una era per te.", "Un passo alla volta si arriva fino alla luna. O almeno al frigo.", "Brilla a modo tuo: il cielo non ha bisogno di copie.", "Oggi la fortuna ti fa l'occhiolino. Ricambia.", "Il silenzio della notte è il momento in cui l'universo parla.", "Hai fermato una stella cadente. Ora lei deve esprimere un desiderio su di te.", "Le stelle non sanno di essere belle. Forse nemmeno tu. Lo sei.", "Tieni stretto questo momento: tra miliardi, è capitato proprio a te." ];
+// sacchetto: escono tutte una volta prima di ripetersi (se lo ricorda anche tornando sul sito)
+function pescaFrase() { let b = []; try { b = JSON.parse(localStorage.getItem('lykFrasi') || '[]').filter(n => n < FRASI_DES.length); } catch {}
+  if (!b.length) { b = FRASI_DES.map((_, k) => k); for (let k = b.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [b[k], b[j]] = [b[j], b[k]]; } }
+  const n = b.pop(); try { localStorage.setItem('lykFrasi', JSON.stringify(b)); } catch {} return n; }
 function disegnaDesiderio(now) {
   if (!des && now > prossimoDes && !nascita) { const sx = Math.random() < 0.5, x0 = sx ? -40 : W + 40, y0 = H * (0.38 + Math.random() * 0.22), a = (sx ? 0.08 : Math.PI - 0.08) + (Math.random() - 0.5) * 0.12;   // passa nella parte libera dello schermo
     des = { x0, y0, dx: Math.cos(a), dy: Math.sin(a), vel: (W + 200) / 7000, t0: now }; }
   if (des) {
     const t = now - des.t0, hx = des.x0 + des.dx * t * des.vel, hy = des.y0 + des.dy * t * des.vel; des.hx = hx; des.hy = hy;
-    if (hx < -80 || hx > W + 80 || hy > H + 80) { des = null; prossimoDes = now + (D && D.finto ? 4000 : 30000 + Math.random() * 40000); }   // nell'anteprima finta passa spesso, per provarla
+    if (hx < -80 || hx > W + 80 || hy > H + 80) { des = null; prossimoDes = now + (D && D.finto ? 12000 : 30000 + Math.random() * 40000); }   // nell'anteprima finta passa spesso, per provarla
     else { const L = 170, g = ctx.createLinearGradient(hx, hy, hx - des.dx * L, hy - des.dy * L); g.addColorStop(0, 'rgba(255,230,160,0.95)'); g.addColorStop(1, 'rgba(255,200,90,0)');
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 1; ctx.strokeStyle = g; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx - des.dx * L, hy - des.dy * L); ctx.stroke();
       const gg = ctx.createRadialGradient(hx, hy, 0, hx, hy, 16 + 4 * Math.sin(now / 120)); gg.addColorStop(0, '#fffbe8'); gg.addColorStop(0.3, 'rgba(255,220,130,0.7)'); gg.addColorStop(1, 'rgba(255,200,90,0)');
@@ -564,9 +581,9 @@ function prendiDesiderio(x, y) {
   if (!des || des.hx == null) return false;   // bersaglio largo: la testa e il primo pezzo di scia, anche col dito
   const u = Math.max(0, Math.min(90, (des.hx - x) * des.dx + (des.hy - y) * des.dy)), px = des.hx - des.dx * u, py = des.hy - des.dy * u; if (Math.hypot(px - x, py - y) > 60) return false;
   scoppio = { x: des.hx, y: des.hy, t0: performance.now(), p: Array.from({ length: 36 }, () => { const a = Math.random() * 6.283, v = 0.4 + Math.random(); return { vx: Math.cos(a) * v, vy: Math.sin(a) * v, c: Math.random() < 0.5 ? '#ffe39a' : '#fff' }; }) };
-  des = null; prossimoDes = performance.now() + (D && D.finto ? 6000 : 40000 + Math.random() * 40000);
+  des = null; prossimoDes = performance.now() + (D && D.finto ? 12000 : 40000 + Math.random() * 40000);
   let n = 1; try { n = (parseInt(localStorage.getItem('lykarisDesideri')) || 0) + 1; localStorage.setItem('lykarisDesideri', n); } catch {}
-  $('desFrase').textContent = '«' + FRASI_DES[Math.floor(Math.random() * FRASI_DES.length)] + '»';
+  $('desFrase').textContent = '«' + FRASI_DES[pescaFrase()] + '»';
   $('desNum').textContent = n === 1 ? 'È la tua prima stella cadente!' : `Stelle cadenti prese: ${n}`;
   $('desBox').classList.add('su'); clearTimeout(timerDes); timerDes = setTimeout(() => $('desBox').classList.remove('su'), 8000);
   return true;
@@ -821,7 +838,7 @@ document.addEventListener('input', e => { if (e.target.id === 'filtroCost') list
 async function carica(primaVolta) {
   try {
     const j = await (await fetch('stelle.json?v=' + Date.now(), { cache: 'no-store' })).json();
-    D = j; D.op = D.op || {}; if (j.finto) prossimoDes = Math.min(prossimoDes, performance.now() + 3000); $('fintoBanner').style.display = j.finto ? 'block' : 'none'; stelle = j.stelle || []; cost = j.cost || []; zone = [...new Set(stelle.filter(Boolean).map(s => s.z))].sort((a, b) => a - b); if (!zone.length) zone = [1];
+    D = j; D.op = D.op || {}; if (j.finto && !D0finto) prossimoDes = Math.min(prossimoDes, performance.now() + 5000); D0finto = !!j.finto; $('fintoBanner').style.display = j.finto ? 'block' : 'none'; stelle = j.stelle || []; cost = j.cost || []; zone = [...new Set(stelle.filter(Boolean).map(s => s.z))].sort((a, b) => a - b); if (!zone.length) zone = [1];
     const vive = stelle.filter(s => s && !s.sp).length;
     $('numeri').textContent = `${vive} stelle accese · ${cost.filter(c => c.ch).length} costellazioni`; sottoTestata(); classifica();
     $('vuoto').style.display = stelle.filter(Boolean).length ? 'none' : 'flex';
