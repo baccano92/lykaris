@@ -345,14 +345,14 @@ function disegnaPunte() { if (!PUNTE.length) return; ctx.globalCompositeOperatio
 const TIMBRI = new Map(); let timbriNuovi = 0, timbriTot = 0;   // massimo pochi timbri nuovi per fotogramma: durante lo zoom si usa il più vicino già pronto, niente scatti
 function stella(x, y, r, col, spenta, T, dim, semi) {
   const alone = (T && T.alone) || 0.42, A = (spenta ? 0.22 : 1) * (dim || 1), nucleo = spenta ? '#888' : ((T && T.nucleo) || '#fff');
-  const rb = Math.pow(1.1, Math.round(Math.log(Math.max(0.2, r)) / Math.log(1.1))), punte = !spenta && semi != null && rb > 0.9;
+  const rb = Math.pow(1.15, Math.round(Math.log(Math.max(0.2, r)) / Math.log(1.15))), punte = !spenta && semi != null && rb > 0.9;
   const base = col + nucleo + alone + (T && T.alone ? 1 : 0) + (spenta ? 's' : '') + (punte ? semi : '');
   let fam = TIMBRI.get(base); if (!fam) { fam = new Map(); TIMBRI.set(base, fam); }
   let tb = fam.get(rb);
   if (!tb && fam.size && timbriNuovi >= 8) { let best = null, bd = 1e9; for (const [k, v] of fam) { const d = Math.abs(Math.log(k / rb)); if (d < bd) { bd = d; best = v; } } tb = best; }
   if (!tb) {
     timbriNuovi++; if (++timbriTot > 900) { TIMBRI.clear(); timbriTot = 0; fam = new Map(); TIMBRI.set(base, fam); }
-    const gr = rb * 4 * (T && T.alone ? 1.25 : 1), cv2 = spenta ? col : vivo(col);
+    const gr = Math.min(rb * 4 * (T && T.alone ? 1.25 : 1), 46 + rb * 1.5), cv2 = spenta ? col : vivo(col);   // da vicino l'alone non si gonfia all'infinito: più vero e più leggero
     const L = punte ? Math.min(rb * (5 + (semi % 97) / 97 * 5), 22 + (semi % 97) / 97 * 26) : 0, R = gr + 2, q = Math.min(2, dpr), n = Math.ceil(R * 2 * q);
     const c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'); g.scale(q, q); g.translate(R, R);
     const gg = g.createRadialGradient(0, 0, 0, 0, 0, gr); gg.addColorStop(0, col); gg.addColorStop(0.18, hexA(cv2, alone)); gg.addColorStop(0.5, hexA(cv2, alone * 0.25)); gg.addColorStop(1, hexA(cv2, 0));
@@ -462,7 +462,10 @@ function disegna(ts) {
       ctx.strokeStyle = chiusa ? (A.sp && B.sp ? 'rgba(245,210,122,0.18)' : 'rgba(245,210,122,0.55)') : 'rgba(200,220,255,0.28)'; ctx.lineWidth = Math.max(0.8, 1.4 * Math.min(2, k));
       ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y); ctx.stroke(); }
     if (chiusa && c.m.length && c.m.every(accesa)) { const mm = c.m.filter(j => stelle[j]).map(j => mondo(stelle[j])), ys = Math.max(...mm.map(q => q.y)) + 34, p = schermo({ x: mm.reduce((a, q) => a + q.x, 0) / mm.length, y: ys });
-      ctx.font = `italic bold ${Math.round(Math.max(11, Math.min(30, 22 * k)))}px Georgia, serif`; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(245,210,122,0.9)'; ctx.fillText(c.n, p.x, p.y); }
+      const evid = fuoco === ci || (scelta >= 0 && stelle[scelta] && stelle[scelta].c === ci), fuocoAttivo = scelta >= 0 || fuoco >= 0 || fuocoZ >= 0, la = ctx.globalAlpha;
+      ctx.font = `italic bold ${Math.round(Math.max(11, Math.min(30, 22 * k)) * (evid ? 1.12 : 1))}px Georgia, serif`; ctx.textAlign = 'center';
+      if (evid) { ctx.globalAlpha = 1; ctx.fillStyle = '#ffd36b'; ctx.shadowColor = '#FFB21E'; ctx.shadowBlur = 14; } else { ctx.globalAlpha = fuocoAttivo ? 0.2 : la; ctx.fillStyle = 'rgba(245,210,122,0.9)'; }
+      ctx.fillText(c.n, Math.round(p.x), Math.round(p.y)); ctx.shadowBlur = 0; ctx.globalAlpha = la; }
     ctx.globalAlpha = 1;
   });
   // stelle
@@ -471,15 +474,22 @@ function disegna(ts) {
     const appena = nascita ? (nascita.k - 1 - nascita.rank.get(i)) : 99;   // le ultime accese fanno un lampo
     const nataDa = nascita ? now - (nascita.t0 + (nascita.rank.get(i) + 1) * nascita.dur / nascita.n) : 1e9;   // da quanti ms è nata (il nome resta 2 secondi)
     if (p.x < -60 || p.y < -60 || p.x > W + 60 || p.y > H + 60) return;
-    const cresce = 1 + Math.min(Math.max((s.m || 1) - 1, 0), 24) / 24 * 0.7, r = T.r * r0 * cresce * (1 + 0.12 * Math.sin(now / 600 + i));
+    const cresce = 1 + Math.min(Math.max((s.m || 1) - 1, 0), 24) / 24 * 0.7, rFermo = T.r * r0 * cresce, r = rFermo * (1 + 0.12 * Math.sin(now / 600 + i)), yNome = Math.round(p.y + rFermo * 1.12);   // i nomi stanno fermi: respira solo la stella
     const dim = (fuoco >= 0 && s.c !== fuoco) || (fuocoZ >= 0 && s.z !== fuocoZ) || fuoriFuoco(s, i) ? 0.14 : 1;
     const spS = nascita ? false : s.sp; if (s.ra && !spS) raggi(ctx, p.x, p.y, r, s, now, dim);
     stella(p.x, p.y, r * (appena < 2 ? 1.8 - appena * 0.35 : 1), colore(s, i), spS, s.r && D.op.rare ? { alone: 0.6, nucleo: '#fff' } : s.ra && !spS ? { r: T.r, alone: 0.15, nucleo: '#fff' } : T, dim, s.ra && !spS ? null : hashNome(s.n));
     if (nascita && appena < 1) { ctx.globalAlpha = 0.8; ctx.strokeStyle = colore(s, i); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.x, p.y, r * 4, 0, 6.283); ctx.stroke(); ctx.globalAlpha = 1; }
     if ((s.m || 1) >= 12 && !s.sp) corona(ctx, p.x, p.y, r, now / 4000 + i, dim);   // 👑 un anno di sub: corona di raggi d'oro
     const nomeSi = nascita ? nataDa < 2000 : fuoco >= 0 ? s.c === fuoco : fuocoZ >= 0 ? s.z === fuocoZ : k > 1.15;
-    if (nascita && nomeSi) { ctx.globalAlpha = Math.min(1, nataDa / 250, (2000 - nataDa) / 400); ctx.fillStyle = '#f5d27a'; ctx.shadowColor = '#FFB21E'; ctx.shadowBlur = 10; ctx.font = "bold 15px 'Space Mono'"; ctx.textAlign = 'center'; ctx.fillText(s.n, p.x, p.y + r + 18); ctx.shadowBlur = 0; ctx.globalAlpha = 1; }
-    else if (nomeSi || i === scelta) { ctx.globalAlpha = i === scelta || fuoco >= 0 || fuocoZ >= 0 ? 1 : Math.min(1, (k - 1.15) * 2) * (s.sp ? 0.4 : 0.85); ctx.fillStyle = '#e8e6e1'; ctx.font = `bold ${i === scelta ? 15 : 12}px 'Space Mono'`; ctx.textAlign = 'center'; ctx.fillText(s.n, p.x, p.y + r + 15); ctx.globalAlpha = 1; }
+    if (nascita && nomeSi) { ctx.globalAlpha = Math.min(1, nataDa / 250, (2000 - nataDa) / 400); ctx.fillStyle = '#f5d27a'; ctx.shadowColor = '#FFB21E'; ctx.shadowBlur = 10; ctx.font = "bold 15px 'Space Mono'"; ctx.textAlign = 'center'; ctx.fillText(s.n, Math.round(p.x), yNome + 18); ctx.shadowBlur = 0; ctx.globalAlpha = 1; }
+    else { const fuocoAttivo = scelta >= 0 || fuoco >= 0 || fuocoZ >= 0, nelGruppo = dim === 1, vicino = k > 1.15;
+      let a = 0, col = '#e8e6e1', px = 12;
+      if (i === scelta) { a = 1; col = '#ffd36b'; px = 16; }   // ⭐ la stella scelta: oro, più grande
+      else if (fuocoAttivo && nelGruppo) { a = s.sp ? 0.5 : 0.95; col = '#f6e3b0'; }   // le sue compagne: crema chiaro
+      else if (fuocoAttivo) { a = vicino ? 0.16 : 0; }   // tutte le altre: si vedono appena
+      else if (vicino) a = Math.min(1, (k - 1.15) * 2) * (s.sp ? 0.4 : 0.85);
+      if (a > 0) { ctx.globalAlpha = a; ctx.fillStyle = col; ctx.font = `bold ${px}px 'Space Mono'`; ctx.textAlign = 'center';
+        if (i === scelta) { ctx.shadowColor = '#FFB21E'; ctx.shadowBlur = 10; } ctx.fillText(s.n, Math.round(p.x), yNome + (i === scelta ? 18 : 15)); ctx.shadowBlur = 0; ctx.globalAlpha = 1; } }
   });
   disegnaPunte();
   // stella scelta: cerchi che pulsano
@@ -721,7 +731,7 @@ function scegli(i, vola) {
   if (vola && ((fuoco >= 0 && s.c !== fuoco) || (fuocoZ >= 0 && s.z !== fuocoZ))) { fuoco = -1; fuocoZ = -1; $('tutte').style.display = 'none'; listaCostellazioni(); }
   const c = s.c !== null && s.c !== undefined ? cost[s.c] : null;
   $('sCosa').textContent = s.r && D.op.rare ? '✦ STELLA RARA DI ✦' : s.ra ? '✦ LA STELLA DEL MECENATE ✦' : 'LA STELLA DI';
-  $('sNome').textContent = s.n;
+  $('sNome').textContent = s.n; { const el = $('sNome'); el.style.fontSize = ''; const base = parseFloat(getComputedStyle(el).fontSize); el.style.whiteSpace = 'nowrap'; let fs = base; while (el.scrollWidth > el.clientWidth && fs > 14) { fs -= 1; el.style.fontSize = fs + 'px'; } }   // nomi lunghi: si rimpiccioliscono invece di andare a capo
   const righe = [s.mc ? ['Tipo', '✦ Mecenate'] : s.pu ? ['Tipo', '💚 Accesa coi punti canale' + (s.ra ? ' · ✦ mecenate' : '')] : ['Tipo di sub', (TIERS[s.t] || TIERS.t1).nome + (s.ra ? ' · ✦ mecenate' : '')], ['Costellazione', c ? (c.ch ? '✨ ' + c.n : c.n + ` (in formazione ${c.m.length}/${c.d || 7})`) : 'Stella libera'],
     ['Accesa il', data(s.d)], ['Stato', s.sp ? '🌑 Spenta (torna sub per riaccenderla)' : '⭐ Accesa'], ['Galassia', '🌌 ' + nomeGal(s.z)], ['Posizione', posizione(s)]];
   if ((s.m || 1) > 1) righe.splice(3, 0, ['Mesi di sub', s.m + (s.m >= 12 ? ' 🎉' : '')]);
