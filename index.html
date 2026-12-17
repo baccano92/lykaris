@@ -11,7 +11,7 @@
 @font-face { font-family: 'Bernoru'; src: url('fonts/bernoru-blackultraexpanded.otf') format('opentype'); }
 @font-face { font-family: 'Space Mono'; font-weight: 700; src: url('fonts/space-mono-latin-700-normal.woff2') format('woff2'); }
 @font-face { font-family: 'Space Mono'; font-weight: 400; src: url('fonts/space-mono-latin-400-normal.woff2') format('woff2'); }
-:root { --oro: #E7A622; --crema: #fff6d6; --nero: #07070f; --vetro: rgba(12,10,24,0.82); --bordo: rgba(231,166,34,0.45); }
+:root { --oro: #E7A622; --crema: #fff6d6; --nero: #07070f; --vetro: rgba(12,10,24,0.94); --bordo: rgba(231,166,34,0.45); }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--nero); color: #e8e6e1; font: 14px/1.45 'Space Mono', Consolas, monospace; overflow: hidden; }
 canvas#cielo { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
@@ -30,11 +30,11 @@ h1 { font-family: 'Bernoru'; font-weight: normal; font-size: 26px; margin: 0; co
 button { font: inherit; font-weight: 700; background: var(--oro); color: #111; border: 0; border-radius: 10px; padding: 10px 14px; cursor: pointer; }
 button.vuoto { background: var(--vetro); color: var(--crema); border: 1px solid var(--bordo); }
 button:hover { filter: brightness(1.1); }
-#suggerimenti { position: absolute; top: 46px; left: 0; right: 0; background: var(--vetro); border: 1px solid var(--bordo); border-radius: 10px; overflow: hidden; display: none; backdrop-filter: blur(6px); max-height: 50vh; overflow-y: auto; }
+#suggerimenti { position: absolute; top: 46px; left: 0; right: 0; background: var(--vetro); border: 1px solid var(--bordo); border-radius: 10px; overflow: hidden; display: none;  max-height: 50vh; overflow-y: auto; }
 #suggerimenti div { padding: 9px 14px; cursor: pointer; display: flex; justify-content: space-between; gap: 10px; }
 #suggerimenti div:hover, #suggerimenti div.sel { background: rgba(231,166,34,0.18); }
 #scheda { position: fixed; right: 18px; bottom: 18px; width: min(380px, calc(100% - 36px)); background: var(--vetro); border: 1px solid var(--bordo); border-radius: 16px;
-  padding: 18px; z-index: 3; backdrop-filter: blur(8px); box-shadow: 0 10px 40px rgba(0,0,0,0.6); display: none; }
+  padding: 18px; z-index: 3;  box-shadow: 0 10px 40px rgba(0,0,0,0.6); display: none; }
 #scheda .nome { font-family: 'Bernoru'; font-size: 24px; color: var(--crema); text-shadow: 0 0 10px #FFB21E, 0 0 2px #140d05; word-break: break-all; margin: 4px 0 10px; }
 #scheda .riga { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.07); font-size: 13px; }
 #scheda .riga span:first-child { color: #a9a294; }
@@ -42,7 +42,7 @@ button:hover { filter: brightness(1.1); }
 #scheda .allarga { display: none; position: absolute; top: 10px; right: 46px; background: rgba(231,166,34,0.12); border: 1px solid var(--bordo); color: var(--oro); border-radius: 8px; padding: 3px 10px; font-size: 13px; cursor: pointer; }
 #scheda .chiudi { position: absolute; top: 10px; right: 12px; background: none; color: #aaa; padding: 4px 8px; font-size: 18px; }
 #scheda .bottoni { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
-#lato { position: fixed; left: 18px; top: 96px; width: min(330px, calc(100% - 36px)); background: var(--vetro); border: 1px solid var(--bordo); border-radius: 16px; padding: 12px 16px; z-index: 2; backdrop-filter: blur(8px); max-height: calc(100vh - 190px); display: flex; flex-direction: column; }
+#lato { position: fixed; left: 18px; top: 96px; width: min(330px, calc(100% - 36px)); background: var(--vetro); border: 1px solid var(--bordo); border-radius: 16px; padding: 12px 16px; z-index: 2;  max-height: calc(100vh - 190px); display: flex; flex-direction: column; }
 #lato h2 { font-family: 'Bernoru'; font-weight: normal; font-size: 15px; color: var(--oro); margin: 0; letter-spacing: 1px; cursor: pointer; user-select: none; text-shadow: 0 0 8px rgba(255,178,30,0.5); }
 #lato .corpo { overflow-y: auto; margin-top: 10px; padding-right: 12px; margin-right: -6px; scrollbar-width: thin; scrollbar-color: rgba(231,166,34,0.55) transparent; }
 #lato .corpo::-webkit-scrollbar { width: 6px; } #lato .corpo::-webkit-scrollbar-thumb { background: rgba(231,166,34,0.5); border-radius: 6px; } #lato .corpo::-webkit-scrollbar-track { background: transparent; }
@@ -61,7 +61,7 @@ button:hover { filter: brightness(1.1); }
 #listaGal div { padding: 7px 6px; border-radius: 8px; cursor: pointer; font-size: 13px; border-bottom: 1px solid rgba(255,255,255,0.06); } #listaGal div:hover, #listaGal div.attiva, #listaCost div.attiva { background: rgba(231,166,34,0.14); color: var(--crema); }
 #listaGal small { color: #8f8a7f; font-size: 11px; margin-left: 6px; }
 #listaCost .titGal { cursor: default; font-size: 10.5px; letter-spacing: 1.5px; color: var(--oro); padding: 10px 2px 4px; border-bottom: 1px solid var(--bordo); background: none !important; }
-#legendaBox { position: fixed; left: 18px; bottom: 18px; z-index: 3; background: var(--vetro); border: 1px solid var(--bordo); border-radius: 12px; padding: 8px 12px; backdrop-filter: blur(8px); margin: 0; max-width: 520px; }
+#legendaBox { position: fixed; left: 18px; bottom: 18px; z-index: 3; background: var(--vetro); border: 1px solid var(--bordo); border-radius: 12px; padding: 8px 12px;  margin: 0; max-width: 520px; }
 #legendaBox:not(.aperta) { width: max-content; max-width: calc(100vw - 36px); }
 #legendaBox .riga1 { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-size: 11px; color: #bdb7a8; }
 #legendaBox .riga1 i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
@@ -100,8 +100,8 @@ button:hover { filter: brightness(1.1); }
 #lato .solo-mobile { display: none; }
 #filtroCost { background: rgba(0,0,0,0.35); border: 1px solid var(--bordo); color: #fff; border-radius: 8px; padding: 7px 10px; font: inherit; font-size: 12px; margin-bottom: 6px; outline: none; }
 #filtroCost:focus { border-color: var(--oro); }
-#tutte { position: fixed; bottom: 42px; left: 50%; transform: translateX(-50%); z-index: 3; display: none; background: var(--vetro); border: 1px solid var(--bordo); border-radius: 12px; padding: 8px 10px 8px 14px; backdrop-filter: blur(8px); white-space: nowrap; }
-#nascitaBox { position: fixed; bottom: 42px; left: 50%; transform: translateX(-50%); z-index: 3; display: none; align-items: center; gap: 12px; background: var(--vetro); border: 1px solid var(--bordo); border-radius: 12px; padding: 8px 10px 8px 16px; backdrop-filter: blur(8px); white-space: nowrap; font-size: 14px; }
+#tutte { position: fixed; bottom: 42px; left: 50%; transform: translateX(-50%); z-index: 3; display: none; background: var(--vetro); border: 1px solid var(--bordo); border-radius: 12px; padding: 8px 10px 8px 14px;  white-space: nowrap; }
+#nascitaBox { position: fixed; bottom: 42px; left: 50%; transform: translateX(-50%); z-index: 3; display: none; align-items: center; gap: 12px; background: var(--vetro); border: 1px solid var(--bordo); border-radius: 12px; padding: 8px 10px 8px 16px;  white-space: nowrap; font-size: 14px; }
 #nascitaBox b { color: #FFB21E; font-size: 17px; } #nascitaBox button { padding: 6px 10px; font-size: 12px; }
 .schede { display: flex; gap: 6px; margin-bottom: 6px; } .schede button { flex: 1; padding: 6px 4px; font-size: 11.5px; background: rgba(0,0,0,0.3); color: #cbbf9f; border: 1px solid var(--bordo); } .schede button.on { background: rgba(231,166,34,0.2); color: var(--crema); border-color: var(--oro); }
 #listaClass div { display: flex; justify-content: space-between; gap: 8px; padding: 6px 6px; font-size: 12.5px; border-bottom: 1px solid rgba(255,255,255,0.06); border-radius: 6px; } #listaClass div.clic { cursor: pointer; } #listaClass div.clic:hover { background: rgba(231,166,34,0.14); }
@@ -115,7 +115,7 @@ button:hover { filter: brightness(1.1); }
 #scheda .dedica { font-family: Georgia, serif; font-style: italic; font-size: 16px; color: #f5d27a; margin: 2px 0 8px; text-shadow: 0 0 8px rgba(255,178,30,0.35); }
 #listaDes div { padding: 6px 6px; font-size: 12.5px; border-bottom: 1px solid rgba(255,255,255,0.06); } #listaDes b { color: #f5d27a; } #listaDes i { display: block; color: #e8e2d0; font-family: Georgia, serif; } #listaDes small { color: #8f8a7f; font-size: 10.5px; }
 .nascLink { display: block; margin: 10px auto 0; background: none; border: none; color: #8f8a7f; font-size: 11.5px; text-decoration: underline; padding: 2px; cursor: pointer; } .nascLink:hover { color: #cbbf9f; }
-#nasc { position: fixed; inset: 0; z-index: 6; display: none; align-items: center; justify-content: center; background: rgba(3,3,8,0.78); backdrop-filter: blur(4px); padding: 18px; }
+#nasc { position: fixed; inset: 0; z-index: 6; display: none; align-items: center; justify-content: center; background: rgba(3,3,8,0.78);  padding: 18px; }
 #nasc .box { max-width: 460px; background: var(--vetro); border: 1px solid var(--bordo); border-radius: 16px; padding: 22px 24px; line-height: 1.6; font-size: 14px; }
 #nasc h3 { font-family: 'Bernoru'; font-weight: normal; color: var(--oro); margin: 0 0 10px; font-size: 16px; } #nasc .bottoni { margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap; }
 #nasc .cmd { display: block; text-align: center; font-size: 20px; font-weight: 700; color: #FFB21E; background: rgba(0,0,0,0.4); border: 1px dashed var(--bordo); border-radius: 10px; padding: 10px; margin: 10px 0; user-select: all; }
@@ -130,7 +130,7 @@ body.conScheda #aiuto, body:has(#scheda[style*="block"]) #aiuto { display: none;
 #vuoto { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; z-index: 1; padding: 30px; color: #bdb7a8; }
 .legenda { display: flex; gap: 10px; flex-wrap: wrap; font-size: 11px; color: #bdb7a8; margin-top: 8px; }
 .legenda i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
-#legg { position: fixed; inset: 0; z-index: 5; display: none; align-items: center; justify-content: center; background: rgba(3,3,8,0.75); backdrop-filter: blur(4px); padding: 18px; }
+#legg { position: fixed; inset: 0; z-index: 5; display: none; align-items: center; justify-content: center; background: rgba(3,3,8,0.75);  padding: 18px; }
 #legg .box { position: relative; max-width: 620px; max-height: 88vh; overflow-y: auto; background: var(--vetro); border: 1px solid var(--bordo); border-radius: 18px; padding: 26px 28px; box-shadow: 0 10px 50px rgba(0,0,0,0.7); line-height: 1.65; }
 #legg p { margin: 0 0 14px; font-size: 14.5px; } 
 #legg p.grande { text-align: center; font-family: Georgia, serif; font-style: italic; font-size: 20px; color: #f5d27a; text-shadow: 0 0 12px rgba(255,178,30,0.6); margin: 18px 0; }
@@ -178,6 +178,7 @@ body.conScheda #aiuto, body:has(#scheda[style*="block"]) #aiuto { display: none;
   <h3>✦ COME FUNZIONA</h3>
   <p>▸ Ogni sub al canale <a href="https://twitch.tv/baccano92" target="_blank" rel="noopener">BaCCaNo92</a> accende una stella col tuo nome, e resta per sempre.<br>
   ▸ Il colore dipende dalla sub: <span style="color:#cfe8ff">bianca Tier 1</span>, <span style="color:#c77dff">viola Prime</span>, <span style="color:#ffcc33">oro Tier 2</span>, <span style="color:#ff6b6b">rossa Tier 3</span>.<br>
+  ▸ Non sei sub? Puoi accendere la tua stella <span style="color:#3ff0a6">verde smeraldo</span> coi punti canale (una sola a testa). Se poi fai la sub, prende il colore della sub.<br>
   ▸ A volte la stella entra in una costellazione. Ognuna ha la sua grandezza, da 3 a 10 stelle a caso: quando è piena prende il suo nome.<br>
   ▸ Ogni tanto nasce una <b>stella rara</b>, coi colori dell'arcobaleno: è solo fortuna.<br>
   ▸ Più mesi di sub, più la stella è grande; a un anno prende l'anello d'oro.<br>
@@ -196,7 +197,7 @@ body.conScheda #aiuto, body:has(#scheda[style*="block"]) #aiuto { display: none;
 const cv = document.getElementById('cielo'), ctx = cv.getContext('2d');
 const $ = id => document.getElementById(id);
 const WW = 600, WH = 1000, SPAZIO = 120;   // ogni zona è un "pezzo di cielo" 600x1000, una accanto all'altra
-const TIERS = { t1: { col: '#cfe8ff', r: 5, nome: 'Tier 1' }, prime: { col: '#b44dff', r: 5.5, nome: 'Prime', alone: 0.7, nucleo: '#f3e2ff' }, t2: { col: '#ffcc33', r: 6.5, nome: 'Tier 2' }, t3: { col: '#ff5050', r: 8, nome: 'Tier 3' } };
+const TIERS = { t1: { col: '#cfe8ff', r: 5, nome: 'Tier 1' }, prime: { col: '#b44dff', r: 5.5, nome: 'Prime', alone: 0.7, nucleo: '#f3e2ff' }, t2: { col: '#ffcc33', r: 6.5, nome: 'Tier 2' }, t3: { col: '#ff5050', r: 8, nome: 'Tier 3' }, punti: { col: '#3ff0a6', r: 5.5, alone: 0.6, nucleo: '#e4fff2', nome: 'Punti canale' } };
 let cadenti = [], prossimaCad = performance.now() + 3000;
 let D = null, stelle = [], cost = [], zone = [], dpr = 1, W = 0, H = 0;
 let cam = { x: 0, y: 0, s: 1 }, camTo = null, scelta = -1, sceltaT = 0, now = 0;
@@ -246,7 +247,7 @@ function hsl(h) { const n = parseInt(h.slice(1), 16); let r = (n >> 16) / 255, g
 function daHsl(h, s, l) { s /= 100; l /= 100; const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l), f = n => l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));
   const x = v => Math.round(v * 255).toString(16).padStart(2, '0'); return '#' + x(f(0)) + x(f(8)) + x(f(4)); }
 function colore(s, i, t) {
-  if (s.r && D.op.rare) return daHsl(((t || now) / 14 + i * 47) % 360, 95, 70);
+  if (s.r && D.op.rare) return daHsl(Math.round(((t || now) / 14 + i * 47) % 360 / 10) * 10, 95, 70);   // a scatti di 10° (non si nota): così i timbri si riusano
   const b = (TIERS[s.t] || TIERS.t1).col; if (!D.op.sfumature) return b;
   if (!s.sf) s.sf = ((hashNome(s.n) >>> 11) % 2000) / 1000 - 1;   // stelle senza sfumatura salvata: la ricava dal nome
   // sfumatura ben visibile: tonalità ±30°, luminosità e saturazione proprie (dal nome), così non ce ne sono due uguali
@@ -335,25 +336,40 @@ function inquadraTutto(subito) {
 let fuoco = -1;   // costellazione scelta dal filtro (-1 = tutte)
 const VIVI = new Map();   // l'alone usa il colore più carico della stella, così la sfumatura si vede
 function vivo(col) { let v = VIVI.get(col); if (!v) { const [h, sa, l] = hsl(col); v = daHsl(h, Math.min(100, sa + 25), Math.min(l, 64)); VIVI.set(col, v); if (VIVI.size > 3000) VIVI.clear(); } return v; }
+// ⚡ ogni stella (alone + punte + nucleo) è un "timbro" disegnato una volta sola e poi solo copiato: così il sito resta fluido anche col cielo pieno e da telefono
+const TIMBRI = new Map(); let timbriNuovi = 0, timbriTot = 0;   // massimo pochi timbri nuovi per fotogramma: durante lo zoom si usa il più vicino già pronto, niente scatti
 function stella(x, y, r, col, spenta, T, dim, semi) {
-  const alone = (T && T.alone) || 0.42, gr = r * 4 * (T && T.alone ? 1.25 : 1), cv2 = spenta ? col : vivo(col), A = (spenta ? 0.22 : 1) * (dim || 1);
-  ctx.globalAlpha = A;
-  const g = ctx.createRadialGradient(x, y, 0, x, y, gr); g.addColorStop(0, col); g.addColorStop(0.18, hexA(cv2, alone)); g.addColorStop(0.5, hexA(cv2, alone * 0.25)); g.addColorStop(1, hexA(cv2, 0));
-  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, gr, 0, 6.283); ctx.fill();
-  if (!spenta && semi != null && r > 0.9) {   // ✧ punte di luce come le stelle vere nelle foto del telescopio: lunghezza, inclinazione e respiro diversi per ognuna
-    const L = Math.min(r * (5 + (semi % 97) / 97 * 5), 22 + (semi % 97) / 97 * 26) * (1 + 0.14 * Math.sin(now / (600 + semi % 500) + semi)), rot = ((semi >>> 8) % 100 / 100 - 0.5) * 0.5, w = Math.max(0.6, r * 0.16);
-    ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    for (let k = 0; k < 8; k++) { const a = rot + k * Math.PI / 4, lungo = k % 2 === 0, l = lungo ? L : L * 0.42, ex = x + Math.cos(a) * l, ey = y + Math.sin(a) * l, px = -Math.sin(a) * w, py = Math.cos(a) * w;
-      const sg = ctx.createLinearGradient(x, y, ex, ey); sg.addColorStop(0, 'rgba(255,255,255,0.9)'); sg.addColorStop(0.3, hexA(cv2, 0.55)); sg.addColorStop(1, hexA(cv2, 0));
-      ctx.globalAlpha = A * (lungo ? 0.85 : 0.4); ctx.fillStyle = sg; ctx.beginPath(); ctx.moveTo(x + px, y + py); ctx.lineTo(ex, ey); ctx.lineTo(x - px, y - py); ctx.closePath(); ctx.fill(); }
-    ctx.restore(); ctx.globalAlpha = A; }
-  ctx.fillStyle = spenta ? '#888' : ((T && T.nucleo) || '#fff'); ctx.beginPath(); ctx.arc(x, y, r * 0.6, 0, 6.283); ctx.fill(); ctx.globalAlpha = 1;
+  const alone = (T && T.alone) || 0.42, A = (spenta ? 0.22 : 1) * (dim || 1), nucleo = spenta ? '#888' : ((T && T.nucleo) || '#fff');
+  const rb = Math.pow(1.1, Math.round(Math.log(Math.max(0.2, r)) / Math.log(1.1))), sc = r / rb, punte = !spenta && semi != null && rb > 0.9;
+  const base = col + nucleo + alone + (T && T.alone ? 1 : 0) + (spenta ? 's' : '') + (punte ? semi : '');
+  let fam = TIMBRI.get(base); if (!fam) { fam = new Map(); TIMBRI.set(base, fam); }
+  let tb = fam.get(rb);
+  if (!tb && fam.size && timbriNuovi >= 8) { let best = null, bd = 1e9; for (const [k, v] of fam) { const d = Math.abs(Math.log(k / rb)); if (d < bd) { bd = d; best = v; } } tb = best; }
+  if (!tb) {
+    timbriNuovi++; if (++timbriTot > 900) { TIMBRI.clear(); timbriTot = 0; fam = new Map(); TIMBRI.set(base, fam); }
+    const gr = rb * 4 * (T && T.alone ? 1.25 : 1), cv2 = spenta ? col : vivo(col);
+    const L = punte ? Math.min(rb * (5 + (semi % 97) / 97 * 5), 22 + (semi % 97) / 97 * 26) * 1.07 : 0, R = Math.max(gr, L) + 2, q = Math.min(2, dpr), n = Math.ceil(R * 2 * q);
+    const c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'); g.scale(q, q); g.translate(R, R);
+    const gg = g.createRadialGradient(0, 0, 0, 0, 0, gr); gg.addColorStop(0, col); gg.addColorStop(0.18, hexA(cv2, alone)); gg.addColorStop(0.5, hexA(cv2, alone * 0.25)); gg.addColorStop(1, hexA(cv2, 0));
+    g.fillStyle = gg; g.beginPath(); g.arc(0, 0, gr, 0, 6.283); g.fill();
+    if (punte) {   // ✧ punte di luce come le stelle vere nelle foto del telescopio: lunghezza e inclinazione diverse per ognuna
+      const rot = ((semi >>> 8) % 100 / 100 - 0.5) * 0.5, w = Math.max(0.6, rb * 0.16); g.globalCompositeOperation = 'lighter';
+      for (let k = 0; k < 8; k++) { const a = rot + k * Math.PI / 4, lungo = k % 2 === 0, l = lungo ? L : L * 0.42, ex = Math.cos(a) * l, ey = Math.sin(a) * l, px = -Math.sin(a) * w, py = Math.cos(a) * w;
+        const sg = g.createLinearGradient(0, 0, ex, ey); sg.addColorStop(0, 'rgba(255,255,255,0.9)'); sg.addColorStop(0.3, hexA(cv2, 0.55)); sg.addColorStop(1, hexA(cv2, 0));
+        g.globalAlpha = lungo ? 0.85 : 0.4; g.fillStyle = sg; g.beginPath(); g.moveTo(px, py); g.lineTo(ex, ey); g.lineTo(-px, -py); g.closePath(); g.fill(); }
+      g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
+    g.fillStyle = nucleo; g.beginPath(); g.arc(0, 0, rb * 0.6, 0, 6.283); g.fill();
+    tb = { c, R, rb }; fam.set(rb, tb);
+  }
+  const lato = tb.R * 2 * (r / tb.rb); ctx.globalAlpha = A; ctx.drawImage(tb.c, x - lato / 2, y - lato / 2, lato, lato); ctx.globalAlpha = 1;
 }
 // ✦ MECENATI: chi dona (sub regalate, PayPal, bits) ha la stella coi RAGGI, ognuno coi suoi (colore, numero, verso, ritmo)
 function hashNome(n) { let h = 2166136261; for (const ch of String(n || '').toLowerCase()) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; }
+// il verde è delle stelle coi punti canale: i raggi dei mecenati non sono mai verdi
+function senzaVerde(h, alt) { h = ((h % 360) + 360) % 360; if (alt === undefined) return h >= 85 ? h + 90 : h; return h >= 85 && h < 175 ? ((alt % 360) + 360) % 360 : h; }
 function raggi(c, x, y, r, s, t, a0) {
   const liv = Math.min(4, s.ra || 0); if (!liv) return;
-  const h = hashNome(s.n || s.nome), hue = h % 360, col = daHsl(hue, 90, 70), col2 = daHsl((hue + 40) % 360, 95, 82);
+  const h = hashNome(s.n || s.nome), hue = senzaVerde(h % 280), col = daHsl(hue, 90, 70), col2 = daHsl(senzaVerde((hue + 40) % 360, hue - 40), 95, 82);
   const n = [0, 4, 6, 8, 10][liv], verso = h & 1 ? 1 : -1, rot = (h % 628) / 100 + verso * t / (9000 + (h % 5000)), L0 = r * (3.2 + liv * 1.3);
   c.save(); c.globalCompositeOperation = 'lighter';
   for (let k = 0; k < n; k++) {
@@ -378,14 +394,27 @@ function vediNascita() {
 }
 function fineNascita() { nascita = null; $('nascitaBox').style.display = 'none'; }
 const accesa = i => !nascita || (nascita.rank.has(i) && nascita.rank.get(i) < nascita.k);
+// ⚡ sfondo + galassie in un unico strato: si ridisegna solo quando la vista si muove, sennò è una copia sola (fluido anche da telefono)
+let strato = null, chiaveStrato = '';
+function sfondoConGalassie() {
+  const k = cam.s, chiave = D ? [cam.x.toFixed(2), cam.y.toFixed(2), k.toFixed(5), fuoco, fuocoZ, W, H, zone.length, gVert()].join() : 'vuoto' + W + H;
+  if (!strato || strato.width !== fondo.width || strato.height !== fondo.height) { strato = document.createElement('canvas'); strato.width = fondo.width; strato.height = fondo.height; chiaveStrato = ''; }
+  if (chiave !== chiaveStrato) { chiaveStrato = chiave; const g = strato.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.drawImage(fondo, 0, 0); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (D) zone.forEach(z => {   // 🌌 la galassia vera e propria (disegnata una volta in alta qualità), dietro alle stelle
+      const im = immagineGal(z), c = schermo(gCentro(z)), lato = im.mondo * k;
+      if (c.x + lato / 2 < 0 || c.x - lato / 2 > W || c.y + lato / 2 < 0 || c.y - lato / 2 > H) return;
+      g.globalAlpha = (fuoco >= 0 || (fuocoZ >= 0 && fuocoZ !== z) ? 0.35 : 1) * Math.max(0.2, Math.min(1, 1.45 - k * 0.3)); g.drawImage(im.cv, c.x - lato / 2, c.y - lato / 2, lato, lato); });
+    g.globalAlpha = 1; }
+  ctx.drawImage(strato, 0, 0, W, H);
+}
 function disegna(ts) {
-  now = ts;
+  now = ts; timbriNuovi = 0;
   if (nascita) { const p = Math.max(0, Math.min(1, (now - nascita.t0) / nascita.dur)); nascita.k = Math.floor(p * nascita.n + (p >= 1 ? 1 : 0));
     const ult = nascita.ord[Math.max(0, Math.min(nascita.n - 1, nascita.k - 1))]; $('nascitaTxt').innerHTML = nascita.k ? `⭐ <b>${Math.min(nascita.k, nascita.n)}</b> / ${nascita.n} · ${esc(ult.s.n)}` : '⏳ La nascita del cielo…';
     if (p >= 1 && now - nascita.t0 > nascita.dur + 2500) fineNascita(); }
   if (camTo) { const k = 0.09; cam.x += (camTo.x - cam.x) * k; cam.y += (camTo.y - cam.y) * k; cam.s += (camTo.s - cam.s) * k; if (Math.abs(camTo.s - cam.s) < 0.001 && Math.hypot(camTo.x - cam.x, camTo.y - cam.y) < 0.5) camTo = null; }
   if (!fondo || fondo.width !== Math.round(W * dpr) || fondo.height !== Math.round(H * dpr)) creaFondo();
-  ctx.drawImage(fondo, 0, 0, W, H);
+  sfondoConGalassie();
   for (const p of brilla) { const t = Math.sin(now / p.v + p.p); if (t < 0.2) continue; ctx.globalAlpha = (t - 0.2) * 0.6; ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill(); }
   // ☄️ stelle cadenti lievi, lontane, nello sfondo
   if (now > prossimaCad) { prossimaCad = now + 5000 + Math.random() * 9000; const a = 0.35 + Math.random() * 0.4; cadenti.push({ x: Math.random() * W * 0.9, y: Math.random() * H * 0.45, a, dx: Math.cos(a), dy: Math.sin(a), l: 70 + Math.random() * 110, t0: now, dur: 700 + Math.random() * 500 }); }
@@ -398,7 +427,7 @@ function disegna(ts) {
   const k = cam.s;
   // zone: cornice leggera e numero
   // nome della galassia sopra ogni isola di stelle
-  zone.forEach(z => {   // 🌌 la galassia vera e propria (disegnata una volta in alta qualità), dietro alle stelle
+  if (false) zone.forEach(z => {
     const im = immagineGal(z), c = schermo(gCentro(z)), lato = im.mondo * k;
     if (c.x + lato / 2 < 0 || c.x - lato / 2 > W || c.y + lato / 2 < 0 || c.y - lato / 2 > H) return;
     ctx.globalAlpha = (fuoco >= 0 || (fuocoZ >= 0 && fuocoZ !== z) ? 0.35 : 1) * Math.max(0.2, Math.min(1, 1.45 - k * 0.3)); ctx.drawImage(im.cv, c.x - lato / 2, c.y - lato / 2, lato, lato); ctx.globalAlpha = 1; });
@@ -571,7 +600,7 @@ function scegli(i, vola) {
   const c = s.c !== null && s.c !== undefined ? cost[s.c] : null;
   $('sCosa').textContent = s.r && D.op.rare ? '✦ STELLA RARA DI ✦' : s.ra ? '✦ LA STELLA DEL MECENATE ✦' : 'LA STELLA DI';
   $('sNome').textContent = s.n;
-  const righe = [s.mc ? ['Tipo', '✦ Mecenate'] : ['Tipo di sub', (TIERS[s.t] || TIERS.t1).nome + (s.ra ? ' · ✦ mecenate' : '')], ['Costellazione', c ? (c.ch ? '✨ ' + c.n : c.n + ` (in formazione ${c.m.length}/${c.d || 7})`) : 'Stella libera'],
+  const righe = [s.mc ? ['Tipo', '✦ Mecenate'] : s.pu ? ['Tipo', '💚 Accesa coi punti canale' + (s.ra ? ' · ✦ mecenate' : '')] : ['Tipo di sub', (TIERS[s.t] || TIERS.t1).nome + (s.ra ? ' · ✦ mecenate' : '')], ['Costellazione', c ? (c.ch ? '✨ ' + c.n : c.n + ` (in formazione ${c.m.length}/${c.d || 7})`) : 'Stella libera'],
     ['Accesa il', data(s.d)], ['Stato', s.sp ? '🌑 Spenta (torna sub per riaccenderla)' : '⭐ Accesa'], ['Galassia', '🌌 ' + nomeGal(s.z)], ['Posizione', posizione(s)]];
   if ((s.m || 1) > 1) righe.splice(3, 0, ['Mesi di sub', s.m + (s.m >= 12 ? ' 🎉' : '')]);
   $('sRighe').innerHTML = righe.map(([a, b]) => `<div class="riga"><span>${a}</span><span>${esc(b)}</span></div>`).join('') + (c && c.ch && c.st ? `<div class="storia">📜 ${esc(c.st)}</div><div class="fatti">${fattiCost(c)}</div>` : '');
@@ -630,13 +659,14 @@ function apriLegenda(si) { if (si && !$('lato').classList.contains('chiuso')) ap
  $('legendaBox').classList.toggle('aperta', si); document.body.classList.toggle('legAperta', si); }
 function legenda() {
   const b = $('legendaBox'), mob = innerWidth < 760;
-  b.innerHTML = `<div class="riga1"><span><i style="background:#cfe8ff"></i>Tier 1</span><span><i style="background:#b44dff"></i>Prime</span><span><i style="background:#ffcc33"></i>Tier 2</span><span><i style="background:#ff5050"></i>Tier 3</span><span><i style="background:linear-gradient(90deg,#f66,#fd6,#6f8,#6df,#b6f)"></i>Rara</span><span><em class="raggio">✦</em>Mecenate</span><button class="apri" onclick="apriLegenda(true)">${mob ? '🎨 Legenda ▸' : 'ℹ️ Cosa significano ▸'}</button></div>
+  b.innerHTML = `<div class="riga1"><span><i style="background:#cfe8ff"></i>Tier 1</span><span><i style="background:#b44dff"></i>Prime</span><span><i style="background:#ffcc33"></i>Tier 2</span><span><i style="background:#ff5050"></i>Tier 3</span><span><i style="background:#3ff0a6"></i>Punti</span><span><i style="background:linear-gradient(90deg,#f66,#fd6,#6f8,#6df,#b6f)"></i>Rara</span><span><em class="raggio">✦</em>Mecenate</span><button class="apri" onclick="apriLegenda(true)">${mob ? '🎨 Legenda ▸' : 'ℹ️ Cosa significano ▸'}</button></div>
   <div class="testa"><b>🎨 LEGENDA</b><button class="chiudiL" onclick="apriLegenda(false)" aria-label="Chiudi">✕</button></div>
   <div class="spiega">
     <div class="voce"><span class="ic">🎨</span><div><div class="tt">Il colore</div><div class="dd">Dice il tipo di sub:
-      <span class="lc"><i style="background:#cfe8ff"></i><b style="color:#cfe8ff">Azzurra</b> → Tier 1</span><span class="lc"><i style="background:#b44dff"></i><b style="color:#c77dff">Viola</b> → Prime</span><span class="lc"><i style="background:#ffcc33"></i><b style="color:#ffcc33">Oro</b> → Tier 2</span><span class="lc"><i style="background:#ff5050"></i><b style="color:#ff6a6a">Rossa</b> → Tier 3</span>
+      <span class="lc"><i style="background:#cfe8ff"></i><b style="color:#cfe8ff">Azzurra</b> → Tier 1</span><span class="lc"><i style="background:#b44dff"></i><b style="color:#c77dff">Viola</b> → Prime</span><span class="lc"><i style="background:#ffcc33"></i><b style="color:#ffcc33">Oro</b> → Tier 2</span><span class="lc"><i style="background:#ff5050"></i><b style="color:#ff6a6a">Rossa</b> → Tier 3</span><span class="lc"><i style="background:#3ff0a6"></i><b style="color:#3ff0a6">Verde smeraldo</b> → accesa coi punti canale</span>
       Ogni stella ha anche una sua <b>sfumatura</b>: non ce ne sono due identiche.</div></div></div>
     <div class="voce"><span class="ic">🌈</span><div><div class="tt">Stella rara</div><div class="dd">Ogni tanto, per pura fortuna, una stella nasce coi colori dell'arcobaleno e un anellino che le gira attorno. Non si compra e non si sceglie: capita e basta.</div></div></div>
+    <div class="voce"><span class="ic" style="color:#3ff0a6">●</span><div><div class="tt">Stella verde smeraldo</div><div class="dd">È la stella di chi <b>non è sub</b> e l'ha accesa coi <b>punti canale</b>. Una sola a testa, per sempre: entra nelle costellazioni come le altre. Non cresce coi mesi; se poi fai la sub, prende il colore della tua sub.</div></div></div>
     <div class="voce"><span class="ic"><em class="raggio" style="margin:0;font-size:19px">✦</em></span><div><div class="tt">Raggi · Mecenate</div><div class="dd">È la stella di chi sostiene il canale regalando sub, bits o donazioni. Più sostiene, più i raggi crescono: <b>4</b>, poi <b>6</b>, poi <b>8</b> con le scintille che girano, fino a <b>10</b>. Ogni mecenate ha i <b>suoi</b> raggi: colore, numero e ritmo sono solo suoi. Anche chi dona senza essere sub riceve la sua stella.</div></div></div>
     <div class="voce"><span class="ic">⭐</span><div><div class="tt">La grandezza</div><div class="dd">Più mesi di sub, più la stella <b>cresce</b>.</div></div></div>
     <div class="voce"><span class="ic" style="color:#ffd36b">◯</span><div><div class="tt">Anello d'oro</div><div class="dd">Dopo <b>un anno</b> di sub la stella riceve una <b>corona di raggi d'oro</b> che le gira intorno. Il branco non dimentica chi resta.</div></div></div>
@@ -699,7 +729,7 @@ async function certificato() {
   g.fillStyle = '#cfc8b8'; g.font = "26px 'Space Mono'"; g.fillText(s.r && D.op.rare ? '✦ Questa STELLA RARA appartiene a ✦' : 'Questa stella appartiene a', tx, 380);
   neon(g, s.n.toUpperCase(), tx, 470, 76, 880);
   g.font = "24px 'Space Mono'"; g.fillStyle = '#cfc8b8'; g.fillText("e brilla per sempre nel cielo di Lykaris, sul canale BaCCaNo92", tx, 525);
-  const righe = [s.mc ? ['TIPO', '✦ MECENATE'] : ['TIPO DI SUB', (TIERS[s.t] || TIERS.t1).nome.toUpperCase() + (s.ra ? ' · ✦ MECENATE' : '')], ['COSTELLAZIONE', c ? c.n.toUpperCase() + (c.ch ? '' : ' (IN FORMAZIONE)') : 'STELLA LIBERA'], ['ACCESA IL', data(s.d)], ['GALASSIA', nomeGal(s.z).toUpperCase()], ['POSIZIONE', posizione(s).toUpperCase()]];
+  const righe = [s.mc ? ['TIPO', '✦ MECENATE'] : s.pu ? ['TIPO', '💚 PUNTI CANALE' + (s.ra ? ' · ✦ MECENATE' : '')] : ['TIPO DI SUB', (TIERS[s.t] || TIERS.t1).nome.toUpperCase() + (s.ra ? ' · ✦ MECENATE' : '')], ['COSTELLAZIONE', c ? c.n.toUpperCase() + (c.ch ? '' : ' (IN FORMAZIONE)') : 'STELLA LIBERA'], ['ACCESA IL', data(s.d)], ['GALASSIA', nomeGal(s.z).toUpperCase()], ['POSIZIONE', posizione(s).toUpperCase()]];
   if ((s.m || 1) > 1) righe.splice(2, 0, ['MESI DI SUB', String(s.m)]);
   if (s.de) { g.font = "italic 30px Georgia, serif"; g.fillStyle = '#f5d27a'; adatta(g, '«' + s.de + '»', tx, 578, 900); }
   righe.forEach(([a, b], k) => { const y = (s.de ? 630 : 600) + k * (s.de ? 60 : righe.length > 5 ? 64 : 72); g.font = "bold 20px 'Space Mono'"; g.fillStyle = '#E7A622'; spaziato(g, a, tx, y, 4); g.font = "bold 30px 'Space Mono'"; g.fillStyle = '#fff6d6'; adatta(g, b, tx, y + 36, 860); });
@@ -755,7 +785,7 @@ function classifica(t) { if (t) tabClass = t; $('tabMesi').classList.toggle('on'
   const medaglia = (k, pari) => pari <= 3 && k < 3 ? ['🥇', '🥈', '🥉'][k] : (k + 1) + '.';
   let righe = [];
   if (tabClass === 'mesi') { const visti = new Set();
-    const l = stelle.map((s, i) => ({ s, i })).filter(x => x.s && !x.s.sp).sort((a, b) => (b.s.m || 1) - (a.s.m || 1) || a.s.n.localeCompare(b.s.n)).filter(x => { const k = x.s.n.toLowerCase(); if (visti.has(k)) return false; visti.add(k); return true; });
+    const l = stelle.map((s, i) => ({ s, i })).filter(x => x.s && !x.s.sp && !x.s.pu).sort((a, b) => (b.s.m || 1) - (a.s.m || 1) || a.s.n.localeCompare(b.s.n)).filter(x => { const k = x.s.n.toLowerCase(); if (visti.has(k)) return false; visti.add(k); return true; });
     // a pari merito stesso posto: con gli stessi mesi nessuno è davanti a nessuno
     righe = l.map(x => { const pos = l.filter(y => (y.s.m || 1) > (x.s.m || 1)).length; const pari = l.filter(y => (y.s.m || 1) === (x.s.m || 1)).length; return `<div class="clic" data-i="${x.i}"><span><b>${medaglia(pos, pari)}</b>${esc(x.s.n)}</span><i>${x.s.m || 1} ${(x.s.m || 1) === 1 ? 'mese' : 'mesi'}</i></div>`; }); }
   else righe = (D[tabClass] || []).map(([n, q], k, tutti) => { k = tutti.filter(t => t[1] > q).length; const pari = tutti.filter(t => t[1] === q).length; const i = stelle.findIndex(s => s && s.n.toLowerCase() === String(n).toLowerCase());
