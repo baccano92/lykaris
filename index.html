@@ -158,7 +158,7 @@ body.conScheda #aiuto, body:has(#scheda[style*="block"]) #aiuto { display: none;
     <div class="sez" data-s="class"><h3>🏆 CLASSIFICHE <span class="fr">▸</span></h3><div class="cont"><div class="schede"><button id="tabMesi" class="on" onclick="classifica('mesi')">🐺 Più fedeli</button><button id="tabDon" onclick="classifica('don')">🎁 Più generosi</button><button id="tabBits" onclick="classifica('bits')">💎 Bits</button></div><div id="listaClass"></div><div class="nota" id="notaClass"></div></div></div>
     <div class="sez" data-s="des"><h3>🌠 DESIDERI DEL BRANCO <span class="fr">▸</span></h3><div class="cont"><div id="listaDes"></div></div></div>
   </div></div>
-<div id="musVol" onpointermove="rimandaChiusura()" onpointerdown="rimandaChiusura()"><span id="musIco" onclick="mutaVol()" style="cursor:pointer" title="Muto">🔉</span><input type="range" id="musSl" min="0" max="100" oninput="volume(+this.value)"><button onclick="musica()" title="Spegni la musica">✕</button></div><div id="desBox"><div class="t">🌠 LA STELLA CADENTE DICE…</div><div class="f" id="desFrase"></div><div class="n" id="desNum"></div></div><div id="fintoBanner">🧪 ANTEPRIMA · STELLE FINTE</div><div id="legSfondo" onclick="apriLegenda(false)"></div><div id="legendaBox"></div>
+<div id="musVol" onpointermove="rimandaChiusura()" onpointerdown="rimandaChiusura()"><span id="musIco" onclick="mutaVol()" style="cursor:pointer" title="Muto">🔉</span><input type="range" id="musSl" min="0" max="100" oninput="volume(+this.value)"><button onclick="event.stopPropagation(); clearTimeout(timerVol); $('musVol').style.display = 'none';" title="Chiudi">✕</button></div><div id="desBox"><div class="t">🌠 LA STELLA CADENTE DICE…</div><div class="f" id="desFrase"></div><div class="n" id="desNum"></div></div><div id="fintoBanner">🧪 ANTEPRIMA · STELLE FINTE</div><div id="legSfondo" onclick="apriLegenda(false)"></div><div id="legendaBox"></div>
 <div id="scheda"><button class="chiudi" onclick="chiudiScheda()">✕</button><button class="allarga" id="sAllarga" onclick="allargaScheda()">▲</button><div class="sotto" id="sCosa">LA STELLA DI</div><div class="nome" id="sNome"></div><div id="sRighe"></div>
   <div class="bottoni"><button onclick="certificato()">⬇ SCARICA IL CERTIFICATO</button><button class="vuoto" onclick="storia()">📱 Per le storie</button><button class="vuoto" onclick="condividi()">🔗 Condividi</button></div><button class="nascLink" onclick="nascondimi(1)">🙈 Non voglio comparire sul sito</button></div>
 <div id="nasc" onclick="if(event.target===this)nascondimi(0)"><div class="box" id="nascBox"></div></div>
@@ -565,10 +565,10 @@ const GRANELLI_ORO = (() => { let q = 9173; const rnd = () => ((q = (q * 1664525
 function corona(c, x, y, r, t, a0) {
   const R = Math.max(r, 2.2), tt = (typeof now === 'number' ? now : performance.now());
   c.save(); c.globalCompositeOperation = 'lighter';
-  const alo = c.createRadialGradient(x, y, R * 1.6, x, y, R * 3.1); alo.addColorStop(0, 'rgba(255,205,110,0)'); alo.addColorStop(0.45, 'rgba(255,205,110,0.10)'); alo.addColorStop(1, 'rgba(255,205,110,0)');
-  c.globalAlpha = a0; c.fillStyle = alo; c.beginPath(); c.arc(x, y, R * 3.1, 0, 6.2832); c.fill();   // un velo dorato leggerissimo che tiene insieme i granelli
+  const alo = c.createRadialGradient(x, y, R * 0.7, x, y, R * 1.6); alo.addColorStop(0, 'rgba(255,205,110,0)'); alo.addColorStop(0.45, 'rgba(255,205,110,0.10)'); alo.addColorStop(1, 'rgba(255,205,110,0)');
+  c.globalAlpha = a0; c.fillStyle = alo; c.beginPath(); c.arc(x, y, R * 1.6, 0, 6.2832); c.fill();   // un velo dorato leggerissimo che tiene insieme i granelli
   c.fillStyle = '#ffe2a0';
-  for (const p of GRANELLI_ORO) { const a = p.a + t * 0.35 * (p.d > 0.5 ? 1 : 0.7), dist = R * (1.9 + Math.pow(p.d, 1.6) * 1.0), px = Math.max(0.6, R * 0.11 * p.s);
+  for (const p of GRANELLI_ORO) { const a = p.a + t * 0.35 * (p.d > 0.5 ? 1 : 0.7), dist = R * (0.95 + Math.pow(p.d, 1.6) * 0.45), px = Math.max(0.5, R * 0.075 * p.s);
     c.globalAlpha = a0 * (0.35 + 0.65 * (0.5 + 0.5 * Math.sin(tt / (520 / p.v) + p.f)));
     c.beginPath(); c.arc(x + Math.cos(a) * dist, y + Math.sin(a) * dist, px, 0, 6.2832); c.fill(); }
   c.restore(); c.globalAlpha = 1;
@@ -752,6 +752,7 @@ function scegli(i, vola) {
   const righe = [s.mc ? ['Tipo', '✦ Mecenate'] : s.pu ? ['Tipo', '💚 Accesa coi punti canale' + (s.ra ? ' · ✦ mecenate' : '')] : ['Tipo di sub', (TIERS[s.t] || TIERS.t1).nome + (s.ra ? ' · ✦ mecenate' : '')], ['Costellazione', c ? (c.ch ? '✨ ' + c.n : c.n + ` (in formazione ${c.m.length}/${c.d || 7})`) : 'Stella libera'],
     ['Accesa il', data(s.d)], ['Stato', s.sp ? '🌑 Spenta (torna sub per riaccenderla)' : '⭐ Accesa'], ['Galassia', '🌌 ' + nomeGal(s.z)], ['Posizione', posizione(s)]];
   if ((s.m || 1) > 1) righe.splice(3, 0, ['Mesi di sub', s.m + (s.m >= 12 ? ' 🎉' : '')]);
+  if (s.r && D.op.rare) righe.splice(1, 0, ['Rarità', '🌈 Rara · colori arcobaleno (1 su 10)']);
   $('sRighe').innerHTML = righe.map(([a, b]) => `<div class="riga"><span>${a}</span><span>${esc(b)}</span></div>`).join('') + (c && c.ch && c.st ? `<div class="storia">📜 ${esc(c.st)}</div><div class="fatti">${fattiCost(c)}</div>` : '');
   {   // ✨ chi ti è vicino: compagni di costellazione e le 3 stelle più vicine (si toccano per andarci)
     const chip = j => `<button class="chipV" data-i="${j}">${esc(stelle[j].n)}</button>`;
