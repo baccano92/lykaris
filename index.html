@@ -15,6 +15,7 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--nero); color: #e8e6e1; font: 14px/1.45 'Space Mono', Consolas, monospace; overflow: hidden; }
 canvas#cielo { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+canvas#scritte { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }   /* le scritte sempre nitide, sopra al cielo */
 canvas#cielo.trascino { cursor: grabbing; }
 header { position: fixed; top: 0; left: 0; right: 0; padding: 14px 18px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; pointer-events: none; z-index: 2;
   background: linear-gradient(180deg, rgba(7,7,15,0.92), rgba(7,7,15,0)); }
@@ -143,7 +144,7 @@ body.conScheda #aiuto, body:has(#scheda[style*="block"]) #aiuto { display: none;
 </style>
 </head>
 <body>
-<canvas id="cielo"></canvas>
+<canvas id="cielo"></canvas><canvas id="scritte"></canvas>
 <header>
   <div><h1>LYKARIS</h1><div class="sotto">Il cielo del branco di <a href="https://twitch.tv/baccano92" target="_blank" rel="noopener" style="color:var(--oro)">BaCCaNo92</a> · <span id="numeri">…</span></div></div>
   <button class="vuoto leggBtn" onclick="leggenda(true)">📜<span class="tb"> La leggenda</span></button>
@@ -196,6 +197,8 @@ body.conScheda #aiuto, body:has(#scheda[style*="block"]) #aiuto { display: none;
 // SITO DEL CIELO DEI SUB — legge stelle.json (lo aggiorna il programma "Cielo dei Sub" sul PC di Bacca)
 // ============================================================
 const cv = document.getElementById('cielo'), ctx = cv.getContext('2d');
+// ✍️ le scritte (nomi, costellazioni, galassie) hanno un foglio tutto loro a risoluzione piena: restano nitide anche quando il cielo, per andare fluido, si disegna un po' più leggero
+const cvT = document.getElementById('scritte'), txVero = cvT.getContext('2d'), txFinto = document.createElement('canvas').getContext('2d'); let tx = txVero, dprT = 1, chiaveT = '', verScritte = 0;   // le scritte si ridisegnano solo quando la vista cambia
 const $ = id => document.getElementById(id);
 const WW = 600, WH = 1000, SPAZIO = 120;   // ogni zona è un "pezzo di cielo" 600x1000, una accanto all'altra
 const TIERS = { t1: { col: '#cfe8ff', r: 5, nome: 'Tier 1' }, prime: { col: '#b44dff', r: 5.5, nome: 'Prime', alone: 0.7, nucleo: '#f3e2ff' }, t2: { col: '#ffcc33', r: 6.5, nome: 'Tier 2' }, t3: { col: '#ff5050', r: 8, nome: 'Tier 3' }, punti: { col: '#3ff0a6', r: 5.5, alone: 0.6, nucleo: '#e4fff2', nome: 'Punti canale' } };
@@ -324,7 +327,8 @@ const dalloSchermo = (x, y) => ({ x: (x - W / 2) / cam.s + cam.x, y: (y - H / 2)
 // un pelo più morbido ma fluido. Se il dispositivo fa comunque fatica (sotto i ~40 fotogrammi al secondo) scala da solo ancora un po'.
 let qualita = 1;
 function ridimensiona() { W = innerWidth; H = innerHeight;
-  dpr = Math.min(matchMedia('(pointer: coarse)').matches ? 1.5 : 2, window.devicePixelRatio || 1, Math.sqrt(2.1e6 * qualita / (W * H))); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  dpr = Math.min(matchMedia('(pointer: coarse)').matches ? 1.5 : 2, window.devicePixelRatio || 1, Math.sqrt(2.1e6 * qualita / (W * H))); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  dprT = Math.min(2, window.devicePixelRatio || 1); cvT.width = Math.round(W * dprT); cvT.height = Math.round(H * dprT); }
 addEventListener('resize', () => { ridimensiona(); });
 const tempiF = []; let ultimoF = 0, cali = 0;
 function controllaFluidita(ts) { if (ultimoF && !document.hidden) { const d = ts - ultimoF; if (d < 250) tempiF.push(d); } ultimoF = ts;
@@ -434,6 +438,9 @@ function sfondoConGalassie() {
 }
 function disegna(ts) {
   now = ts; controllaFluidita(ts); timbriNuovi = 0;
+  { const ch = [cam.x.toFixed(2), cam.y.toFixed(2), cam.s.toFixed(5), scelta, fuoco, fuocoZ, W, H, cvT.width, stelle.length, verScritte].join();
+    if (ch !== chiaveT || nascita) { chiaveT = ch; tx = txVero; tx.setTransform(1, 0, 0, 1, 0, 0); tx.clearRect(0, 0, cvT.width, cvT.height); tx.setTransform(dprT, 0, 0, dprT, 0, 0); tx.globalAlpha = 1; }
+    else tx = txFinto; }   // niente è cambiato: le scritte di prima restano lì, ferme e nitide
   if (nascita) { const p = Math.max(0, Math.min(1, (now - nascita.t0) / nascita.dur)); nascita.k = Math.floor(p * nascita.n + (p >= 1 ? 1 : 0));
     /* niente contatore né nomi sotto: si vede già a schermo */
     if (p >= 1 && now - nascita.t0 > nascita.dur + 2500) fineNascita(); }
@@ -460,9 +467,9 @@ function disegna(ts) {
   zone.forEach(z => { const ys = stelle.filter(s => s && s.z === z).map(s => mondo(s).y); if (!ys.length) return;
     const p = schermo({ x: gCentro(z).x, y: Math.min(...ys) }), px = Math.round(Math.max(11, Math.min(26, 17 * k)));
     if (k > 1.7 || scelta >= 0) return;   // dentro la galassia (o con una stella aperta) il titolo non serve
-    ctx.globalAlpha = fuoco >= 0 || (fuocoZ >= 0 && fuocoZ !== z) ? 0.35 : 0.95; ctx.textAlign = 'center'; let tg = 'GALASSIA DI ' + nomeGal(z).toUpperCase(), fpx = px; ctx.font = `${fpx}px Bernoru, 'Arial Black', sans-serif`;
-    const maxW = 2 * GRX * k * 0.92, w0 = ctx.measureText(tg).width; if (w0 > maxW) { fpx = Math.max(8, Math.floor(px * maxW / w0)); if (fpx < 10) { tg = nomeGal(z).toUpperCase(); fpx = Math.max(9, Math.min(px, Math.floor(fpx * 1.6))); } ctx.font = `${fpx}px Bernoru, 'Arial Black', sans-serif`; }   // da lontano i titoli non si accavallano
-    ctx.shadowColor = '#FFB21E'; ctx.shadowBlur = 12; ctx.fillStyle = '#f5d27a'; ctx.fillText(tg, p.x, p.y - Math.max(30, 46 * k)); ctx.shadowBlur = 0; ctx.globalAlpha = 1; });
+    tx.globalAlpha = fuoco >= 0 || (fuocoZ >= 0 && fuocoZ !== z) ? 0.35 : 0.95; tx.textAlign = 'center'; let tg = 'GALASSIA DI ' + nomeGal(z).toUpperCase(), fpx = px; tx.font = `${fpx}px Bernoru, 'Arial Black', sans-serif`;
+    const maxW = 2 * GRX * k * 0.92, w0 = tx.measureText(tg).width; if (w0 > maxW) { fpx = Math.max(8, Math.floor(px * maxW / w0)); if (fpx < 10) { tg = nomeGal(z).toUpperCase(); fpx = Math.max(9, Math.min(px, Math.floor(fpx * 1.6))); } tx.font = `${fpx}px Bernoru, 'Arial Black', sans-serif`; }   // da lontano i titoli non si accavallano
+    tx.shadowColor = '#FFB21E'; tx.shadowBlur = 12; tx.fillStyle = '#f5d27a'; tx.fillText(tg, p.x, p.y - Math.max(30, 46 * k)); tx.shadowBlur = 0; tx.globalAlpha = 1; });
   // linee e nomi delle costellazioni
   cost.forEach((c, ci) => {
     const chiusa = c.ch; ctx.globalAlpha = (fuoco >= 0 && fuoco !== ci) || (fuocoZ >= 0 && c.z !== fuocoZ) || (scelta >= 0 && stelle[scelta] && stelle[scelta].c !== ci) ? 0.1 : 1;
@@ -474,9 +481,9 @@ function disegna(ts) {
       const rMax = Math.max(...c.m.filter(j => stelle[j]).map(j => (TIERS[stelle[j].t] || TIERS.t1).r * (1 + Math.min(Math.max((stelle[j].m || 1) - 1, 0), 24) / 24 * 0.7))) * Math.max(0.6, Math.min(2.4, k * 1.1));
       const fsC = Math.round(Math.max(11, Math.min(30, 22 * k))), p = schermo({ x: mm.reduce((a, q) => a + q.x, 0) / mm.length, y: 0 }); p.y = Math.max(basso + 34 * k, basso + rMax * 1.12 + 18 + 10 + fsC);
       const evid = fuoco === ci || (scelta >= 0 && stelle[scelta] && stelle[scelta].c === ci), fuocoAttivo = scelta >= 0 || fuoco >= 0 || fuocoZ >= 0, la = ctx.globalAlpha;
-      ctx.font = `italic bold ${Math.round(Math.max(11, Math.min(30, 22 * k)) * (evid ? 1.12 : 1))}px Georgia, serif`; ctx.textAlign = 'center';
-      if (evid) { ctx.globalAlpha = 1; ctx.fillStyle = '#ffd36b'; ctx.shadowColor = '#FFB21E'; ctx.shadowBlur = 14; } else { ctx.globalAlpha = fuocoAttivo ? 0.2 : la; ctx.fillStyle = 'rgba(245,210,122,0.9)'; }
-      ctx.fillText(c.n, Math.round(p.x), Math.round(p.y)); ctx.shadowBlur = 0; ctx.globalAlpha = la; }
+      tx.font = `italic bold ${Math.round(Math.max(11, Math.min(30, 22 * k)) * (evid ? 1.12 : 1))}px Georgia, serif`; tx.textAlign = 'center';
+      if (evid) { tx.globalAlpha = 1; tx.fillStyle = '#ffd36b'; tx.shadowColor = '#FFB21E'; tx.shadowBlur = 14; } else { tx.globalAlpha = fuocoAttivo ? 0.2 : la; tx.fillStyle = 'rgba(245,210,122,0.9)'; }
+      tx.fillText(c.n, Math.round(p.x), Math.round(p.y)); tx.shadowBlur = 0; tx.globalAlpha = la; }
     ctx.globalAlpha = 1;
   });
   // stelle
@@ -492,15 +499,15 @@ function disegna(ts) {
     if (nascita && appena < 1) { ctx.globalAlpha = 0.8; ctx.strokeStyle = colore(s, i); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.x, p.y, r * 4, 0, 6.283); ctx.stroke(); ctx.globalAlpha = 1; }
     if ((s.m || 1) >= 12 && !s.sp) corona(ctx, p.x, p.y, rFermo, now / 4000 + i * 1.7, dim);   // ✨ un anno di sub: polvere d'oro
     const nomeSi = nascita ? nataDa < 2000 : fuoco >= 0 ? s.c === fuoco : fuocoZ >= 0 ? s.z === fuocoZ : k > 1.15;
-    if (nascita && nomeSi) { ctx.globalAlpha = Math.min(1, nataDa / 250, (2000 - nataDa) / 400); ctx.fillStyle = '#f5d27a'; ctx.shadowColor = '#FFB21E'; ctx.shadowBlur = 10; ctx.font = "bold 15px 'Space Mono'"; ctx.textAlign = 'center'; ctx.fillText(s.n, Math.round(p.x), yNome + 18); ctx.shadowBlur = 0; ctx.globalAlpha = 1; }
+    if (nascita && nomeSi) { tx.globalAlpha = Math.min(1, nataDa / 250, (2000 - nataDa) / 400); tx.fillStyle = '#f5d27a'; tx.shadowColor = '#FFB21E'; tx.shadowBlur = 10; tx.font = "bold 15px 'Space Mono'"; tx.textAlign = 'center'; tx.fillText(s.n, Math.round(p.x), yNome + 18); tx.shadowBlur = 0; tx.globalAlpha = 1; }
     else { const fuocoAttivo = scelta >= 0 || fuoco >= 0 || fuocoZ >= 0, nelGruppo = dim === 1, vicino = k > 1.15;
       let a = 0, col = '#e8e6e1', px = 12;
       if (i === scelta) { a = 1; col = '#ffd36b'; px = 16; }   // ⭐ la stella scelta: oro, più grande
       else if (fuocoAttivo && nelGruppo) { a = s.sp ? 0.5 : 0.95; col = '#f6e3b0'; }   // le sue compagne: crema chiaro
       else if (fuocoAttivo) { a = vicino ? 0.16 : 0; }   // tutte le altre: si vedono appena
       else if (vicino) a = Math.min(1, (k - 1.15) * 2) * (s.sp ? 0.4 : 0.85);
-      if (a > 0) { ctx.globalAlpha = a; ctx.fillStyle = col; ctx.font = `bold ${px}px 'Space Mono'`; ctx.textAlign = 'center';
-        if (i === scelta) { ctx.shadowColor = '#FFB21E'; ctx.shadowBlur = 10; } ctx.fillText(s.n, Math.round(p.x), yNome + (i === scelta ? 18 : 15)); ctx.shadowBlur = 0; ctx.globalAlpha = 1; } }
+      if (a > 0) { tx.globalAlpha = a; tx.fillStyle = col; tx.font = `bold ${px}px 'Space Mono'`; tx.textAlign = 'center';
+        if (i === scelta) { tx.shadowColor = '#FFB21E'; tx.shadowBlur = 10; } tx.fillText(s.n, Math.round(p.x), yNome + (i === scelta ? 18 : 15)); tx.shadowBlur = 0; tx.globalAlpha = 1; } }
   });
   disegnaPunte();
   // stella scelta: cerchi che pulsano
@@ -749,10 +756,12 @@ function scegli(i, vola) {
   const c = s.c !== null && s.c !== undefined ? cost[s.c] : null;
   $('sCosa').textContent = s.r && D.op.rare ? '✦ STELLA RARA DI ✦' : s.ra ? '✦ LA STELLA DEL MECENATE ✦' : 'LA STELLA DI';
   $('sNome').textContent = s.n; { const el = $('sNome'); el.style.fontSize = ''; el.style.whiteSpace = 'nowrap'; const adatta = () => { if (!el.clientWidth) return; let fs = parseFloat(getComputedStyle(el).fontSize); while (el.scrollWidth > el.clientWidth && fs > 13) { fs -= 1; el.style.fontSize = fs + 'px'; } }; adatta(); requestAnimationFrame(adatta); }   // nomi lunghi: si rimpiccioliscono invece di andare a capo
-  const righe = [s.mc ? ['Tipo', '✦ Mecenate'] : s.pu ? ['Tipo', '💚 Accesa coi punti canale' + (s.ra ? ' · ✦ mecenate' : '')] : ['Tipo di sub', (TIERS[s.t] || TIERS.t1).nome + (s.ra ? ' · ✦ mecenate' : '')], ['Costellazione', c ? (c.ch ? '✨ ' + c.n : c.n + ` (in formazione ${c.m.length}/${c.d || 7})`) : 'Stella libera'],
+  const righe = [s.mc ? ['Tipo', '✦ Mecenate'] : s.pu ? ['Tipo', '💚 Punti canale'] : ['Tipo di sub', (TIERS[s.t] || TIERS.t1).nome], ['Costellazione', c ? (c.ch ? '✨ ' + c.n : c.n + ` (in formazione ${c.m.length}/${c.d || 7})`) : 'Stella libera'],
     ['Accesa il', data(s.d)], ['Stato', s.sp ? '🌑 Spenta (torna sub per riaccenderla)' : '⭐ Accesa'], ['Galassia', '🌌 ' + nomeGal(s.z)], ['Posizione', posizione(s)]];
   if ((s.m || 1) > 1) righe.splice(3, 0, ['Mesi di sub', s.m + (s.m >= 12 ? ' 🎉' : '')]);
-  if (s.r && D.op.rare) righe.splice(1, 0, ['Rarità', '🌈 Rara · colori arcobaleno (1 su 10)']);
+  { const sp = [];   // ✦ SPECIALE: le etichette di quello che ha in più (la spiegazione è nella legenda)
+    if (s.r && D.op.rare) sp.push('🌈 Rara'); if (s.ra && !s.mc) sp.push('✦ Mecenate'); if ((s.m || 1) >= 12 && !s.pu && !s.mc) sp.push('✨ Un anno di sub');   // tipo Mecenate o Punti canale è già scritto sopra
+    if (sp.length) righe.splice(1, 0, ['Speciale', sp.join(' · ')]); }
   $('sRighe').innerHTML = righe.map(([a, b]) => `<div class="riga"><span>${a}</span><span>${esc(b)}</span></div>`).join('') + (c && c.ch && c.st ? `<div class="storia">📜 ${esc(c.st)}</div><div class="fatti">${fattiCost(c)}</div>` : '');
   {   // ✨ chi ti è vicino: compagni di costellazione e le 3 stelle più vicine (si toccano per andarci)
     const chip = j => `<button class="chipV" data-i="${j}">${esc(stelle[j].n)}</button>`;
@@ -1031,7 +1040,7 @@ document.addEventListener('input', e => { if (e.target.id === 'filtroCost') list
 async function carica(primaVolta) {
   try {
     const j = await (await fetch('stelle.json?v=' + Date.now(), { cache: 'no-store' })).json();
-    D = j; D.op = D.op || {}; if (j.finto && !D0finto) prossimoDes = Math.min(prossimoDes, performance.now() + 5000); D0finto = !!j.finto; $('fintoBanner').style.display = j.finto ? 'block' : 'none'; stelle = j.stelle || []; cost = j.cost || []; zone = [...new Set(stelle.filter(Boolean).map(s => s.z))].sort((a, b) => a - b); if (!zone.length) zone = [1];
+    D = j; D.op = D.op || {}; verScritte++; if (j.finto && !D0finto) prossimoDes = Math.min(prossimoDes, performance.now() + 5000); D0finto = !!j.finto; $('fintoBanner').style.display = j.finto ? 'block' : 'none'; stelle = j.stelle || []; cost = j.cost || []; zone = [...new Set(stelle.filter(Boolean).map(s => s.z))].sort((a, b) => a - b); if (!zone.length) zone = [1];
     const vive = stelle.filter(s => s && !s.sp).length;
     $('numeri').textContent = `${vive} stelle accese · ${cost.filter(c => c.ch).length} costellazioni`; sottoTestata(); classifica();
     $('vuoto').style.display = stelle.filter(Boolean).length ? 'none' : 'flex';
