@@ -469,7 +469,10 @@ function disegna(ts) {
     for (const [a, b] of lineeBelle(c, ci)) { const A = stelle[a], B = stelle[b]; if (!A || !B || !accesa(a) || !accesa(b)) continue; const pa = schermo(mondo(A)), pb = schermo(mondo(B));
       ctx.strokeStyle = chiusa ? (A.sp && B.sp ? 'rgba(245,210,122,0.18)' : 'rgba(245,210,122,0.55)') : 'rgba(200,220,255,0.28)'; ctx.lineWidth = Math.max(0.8, 1.4 * Math.min(2, k));
       ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y); ctx.stroke(); }
-    if (chiusa && c.m.length && c.m.every(accesa)) { const mm = c.m.filter(j => stelle[j]).map(j => mondo(stelle[j])), ys = Math.max(...mm.map(q => q.y)) + 34, p = schermo({ x: mm.reduce((a, q) => a + q.x, 0) / mm.length, y: ys });
+    if (chiusa && c.m.length && c.m.every(accesa)) { const mm = c.m.filter(j => stelle[j]).map(j => mondo(stelle[j])), basso = schermo({ x: 0, y: Math.max(...mm.map(q => q.y)) }).y;
+      // il nome della costellazione va SOTTO il nome della stella più in basso (mai sopra): stella + suo nome + un po' d'aria
+      const rMax = Math.max(...c.m.filter(j => stelle[j]).map(j => (TIERS[stelle[j].t] || TIERS.t1).r * (1 + Math.min(Math.max((stelle[j].m || 1) - 1, 0), 24) / 24 * 0.7))) * Math.max(0.6, Math.min(2.4, k * 1.1));
+      const fsC = Math.round(Math.max(11, Math.min(30, 22 * k))), p = schermo({ x: mm.reduce((a, q) => a + q.x, 0) / mm.length, y: 0 }); p.y = Math.max(basso + 34 * k, basso + rMax * 1.12 + 18 + 10 + fsC);
       const evid = fuoco === ci || (scelta >= 0 && stelle[scelta] && stelle[scelta].c === ci), fuocoAttivo = scelta >= 0 || fuoco >= 0 || fuocoZ >= 0, la = ctx.globalAlpha;
       ctx.font = `italic bold ${Math.round(Math.max(11, Math.min(30, 22 * k)) * (evid ? 1.12 : 1))}px Georgia, serif`; ctx.textAlign = 'center';
       if (evid) { ctx.globalAlpha = 1; ctx.fillStyle = '#ffd36b'; ctx.shadowColor = '#FFB21E'; ctx.shadowBlur = 14; } else { ctx.globalAlpha = fuocoAttivo ? 0.2 : la; ctx.fillStyle = 'rgba(245,210,122,0.9)'; }
@@ -745,7 +748,7 @@ function scegli(i, vola) {
   if (vola && ((fuoco >= 0 && s.c !== fuoco) || (fuocoZ >= 0 && s.z !== fuocoZ))) { fuoco = -1; fuocoZ = -1; $('tutte').style.display = 'none'; listaCostellazioni(); }
   const c = s.c !== null && s.c !== undefined ? cost[s.c] : null;
   $('sCosa').textContent = s.r && D.op.rare ? '✦ STELLA RARA DI ✦' : s.ra ? '✦ LA STELLA DEL MECENATE ✦' : 'LA STELLA DI';
-  $('sNome').textContent = s.n; { const el = $('sNome'); el.style.fontSize = ''; const base = parseFloat(getComputedStyle(el).fontSize); el.style.whiteSpace = 'nowrap'; let fs = base; while (el.scrollWidth > el.clientWidth && fs > 14) { fs -= 1; el.style.fontSize = fs + 'px'; } }   // nomi lunghi: si rimpiccioliscono invece di andare a capo
+  $('sNome').textContent = s.n; { const el = $('sNome'); el.style.fontSize = ''; el.style.whiteSpace = 'nowrap'; const adatta = () => { if (!el.clientWidth) return; let fs = parseFloat(getComputedStyle(el).fontSize); while (el.scrollWidth > el.clientWidth && fs > 13) { fs -= 1; el.style.fontSize = fs + 'px'; } }; adatta(); requestAnimationFrame(adatta); }   // nomi lunghi: si rimpiccioliscono invece di andare a capo
   const righe = [s.mc ? ['Tipo', '✦ Mecenate'] : s.pu ? ['Tipo', '💚 Accesa coi punti canale' + (s.ra ? ' · ✦ mecenate' : '')] : ['Tipo di sub', (TIERS[s.t] || TIERS.t1).nome + (s.ra ? ' · ✦ mecenate' : '')], ['Costellazione', c ? (c.ch ? '✨ ' + c.n : c.n + ` (in formazione ${c.m.length}/${c.d || 7})`) : 'Stella libera'],
     ['Accesa il', data(s.d)], ['Stato', s.sp ? '🌑 Spenta (torna sub per riaccenderla)' : '⭐ Accesa'], ['Galassia', '🌌 ' + nomeGal(s.z)], ['Posizione', posizione(s)]];
   if ((s.m || 1) > 1) righe.splice(3, 0, ['Mesi di sub', s.m + (s.m >= 12 ? ' 🎉' : '')]);
