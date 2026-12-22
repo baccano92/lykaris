@@ -26,13 +26,20 @@ h1 { font-family: 'Bernoru'; font-weight: normal; font-size: 26px; margin: 0; co
   text-shadow: 0 0 3px #140d05, 0 2px 0 #140d05, 0 0 10px #FFB21E, 0 0 22px #FFB21E; white-space: nowrap; }
 .sotto { font-size: 12px; color: #bdb7a8; }
 .cerca { display: flex; gap: 6px; flex: 1; min-width: 240px; max-width: 460px; margin-left: auto; position: relative; }
-.cerca input { flex: 1; background: var(--vetro); border: 1px solid var(--bordo); color: #fff; border-radius: 10px; padding: 10px 14px; font: inherit; font-size: 15px; outline: none; }
+.cerca input { flex: 1; min-width: 0; width: 0; background: var(--vetro); border: 1px solid var(--bordo); color: #fff; border-radius: 10px; padding: 10px 14px; font: inherit; font-size: 15px; outline: none; }
 .cerca input:focus { border-color: var(--oro); box-shadow: 0 0 0 3px rgba(231,166,34,0.2); }
 button { font: inherit; font-weight: 700; background: var(--oro); color: #111; border: 0; border-radius: 10px; padding: 10px 14px; cursor: pointer; }
 button.vuoto { background: var(--vetro); color: var(--crema); border: 1px solid var(--bordo); }
 button:hover { filter: brightness(1.1); }
 #suggerimenti { position: absolute; top: 46px; left: 0; right: 0; background: var(--vetro); border: 1px solid var(--bordo); border-radius: 10px; overflow: hidden; display: none;  max-height: 50vh; overflow-y: auto; }
 #suggerimenti div { padding: 9px 14px; cursor: pointer; display: flex; justify-content: space-between; gap: 10px; }
+#suggerimenti { overflow-x: hidden; }
+.cerca #vai { flex-shrink: 0; }
+@media (max-width: 760px) { .cerca { min-width: 0; flex-basis: 100%; } }
+@media (max-width: 380px) { header .sotto { font-size: 12px; } }
+@media (max-width: 345px) { header h1 { font-size: 16px !important; } }   /* telefoni stretti: niente esce dallo schermo */
+#suggerimenti div span { min-width: 0; overflow-wrap: anywhere; }   /* nomi lunghi: vanno a capo invece di uscire dalla tendina */
+#suggerimenti div small { flex-shrink: 0; white-space: nowrap; align-self: center; }
 #suggerimenti div:hover, #suggerimenti div.sel { background: rgba(231,166,34,0.18); }
 #scheda { position: fixed; right: 18px; bottom: 18px; width: min(380px, calc(100% - 36px)); background: var(--vetro); border: 1px solid var(--bordo); border-radius: 16px;
   padding: 18px; z-index: 3;  box-shadow: 0 10px 40px rgba(0,0,0,0.6); display: none; }
